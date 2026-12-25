@@ -237,7 +237,7 @@ export default function HeroSection({
 
           {/* Back-Right Slim Dark Curved Carousel Rim */}
           <div
-            className="pointer-events-none absolute bottom-[28%] right-[10%] z-[7] hidden h-[132px] w-[96px] overflow-hidden rounded-[22px] border border-white/70 opacity-85 shadow-md sm:block md:right-[12%]"
+            className="pointer-events-none absolute bottom-[31%] right-[6%] z-[7] hidden h-[132px] w-[96px] overflow-hidden rounded-[22px] border border-white/70 opacity-85 shadow-md sm:block md:right-[8.5%]"
             style={{
               transformOrigin: 'left center',
               transform: 'perspective(460px) rotateY(-64deg) rotateZ(4deg) skewY(11deg)',
@@ -260,7 +260,7 @@ export default function HeroSection({
 
           {/* [2] LEFT-LOWER REAL B&W MOUNTAIN PHOTO — dramatic wide curved bend! */}
           <div
-            className="pointer-events-none absolute bottom-[16%] left-[10%] z-[16] hidden h-[132px] w-[196px] overflow-hidden rounded-[24px] border border-white/85 bg-white shadow-[0_26px_54px_-22px_rgba(17,17,16,0.34)] sm:block md:left-[12%]"
+            className="pointer-events-none absolute bottom-[22%] left-[10%] z-[16] hidden h-[132px] w-[196px] overflow-hidden rounded-[24px] border border-white/85 bg-white shadow-[0_26px_54px_-22px_rgba(17,17,16,0.34)] sm:block md:left-[12%]"
             style={{
               transformOrigin: 'right center',
               transform: 'perspective(490px) rotateY(46deg) rotateZ(-5deg) skewY(-8deg)',
@@ -351,7 +351,7 @@ export default function HeroSection({
 
           {/* [5] RIGHT LOWER REAL B&W CRESCENT MOON — sleek curved card cleanly spaced BELOW Card 6! */}
           <div
-            className="pointer-events-none absolute bottom-[11%] right-[15%] z-[18] hidden h-[106px] w-[160px] overflow-hidden rounded-[22px] border border-white/75 bg-[#121211] shadow-[0_26px_52px_-18px_rgba(17,17,16,0.44)] sm:block md:right-[17%]"
+            className="pointer-events-none absolute bottom-[16%] right-[15%] z-[18] hidden h-[106px] w-[160px] overflow-hidden rounded-[22px] border border-white/75 bg-[#121211] shadow-[0_26px_52px_-18px_rgba(17,17,16,0.44)] sm:block md:right-[17%]"
             style={{
               transformOrigin: 'left center',
               transform: 'perspective(490px) rotateY(-38deg) rotateZ(5deg) skewY(7deg)',

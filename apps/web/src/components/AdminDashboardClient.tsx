@@ -23,6 +23,10 @@ import { API_BASE_URL } from '@/lib/api';
 import { DEFAULT_PORTFOLIO } from '@/lib/default-data';
 import type { PortfolioPayload, InquiryItem } from '@/lib/types';
 
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, '') || '';
+const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+const USE_NEST = Boolean(API_BASE_URL);
+
 type TabKey =
   | 'overview'
   | 'settings'
@@ -46,7 +50,7 @@ const TABS: { key: TabKey; label: string; icon: any }[] = [
 
 export default function AdminDashboardClient() {
   const [token, setToken] = useState<string>('');
-  const [email, setEmail] = useState('admin@irfanhasan.xyz');
+  const [email, setEmail] = useState('ridoy101090@gmail.com');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -56,11 +60,8 @@ export default function AdminDashboardClient() {
   const [inquiries, setInquiries] = useState<InquiryItem[]>([]);
   const [apiConnected, setApiConnected] = useState(false);
   const [toast, setToast] = useState('');
-
-  // Settings form state
   const [settingsForm, setSettingsForm] = useState<Record<string, any>>(DEFAULT_PORTFOLIO.site_settings);
 
-  // Quick add project form
   const [newProject, setNewProject] = useState({
     title: '',
     slug: '',
@@ -74,7 +75,6 @@ export default function AdminDashboardClient() {
     is_open_source: false,
   });
 
-  // Quick add blog form
   const [newPost, setNewPost] = useState({
     title: '',
     slug: '',
@@ -86,7 +86,6 @@ export default function AdminDashboardClient() {
     featured_on_home: true,
   });
 
-  // Quick add testimonial form
   const [newTestimonial, setNewTestimonial] = useState({
     author_name: '',
     initials: '',
@@ -96,7 +95,6 @@ export default function AdminDashboardClient() {
     full_quote: '',
   });
 
-  // Quick add experience form
   const [newExperience, setNewExperience] = useState({
     job_title: '',
     company_name: '',
@@ -110,29 +108,90 @@ export default function AdminDashboardClient() {
 
   const notify = (msg: string) => {
     setToast(msg);
-    setTimeout(() => setToast(''), 2600);
+    setTimeout(() => setToast(''), 2800);
   };
 
-  const loadData = useCallback(async (authToken: string) => {
-    try {
-      const res = await fetch(`${API_BASE_URL}/portfolio`, { cache: 'no-store' });
-      if (res.ok) {
-        const data = await res.json();
-        setPortfolio(data);
-        setSettingsForm(data.site_settings || DEFAULT_PORTFOLIO.site_settings);
-        setApiConnected(true);
+  const supaHeaders = useCallback(
+    (authToken: string) => ({
+      'Content-Type': 'application/json',
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${authToken || SUPABASE_ANON_KEY}`,
+    }),
+    [],
+  );
+
+  const loadData = useCallback(
+    async (authToken: string) => {
+      if (USE_NEST) {
+        try {
+          const res = await fetch(`${API_BASE_URL}/portfolio`, { cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            setPortfolio(data);
+            setSettingsForm(data.site_settings || DEFAULT_PORTFOLIO.site_settings);
+            setApiConnected(true);
+          }
+          if (authToken) {
+            const inqRes = await fetch(`${API_BASE_URL}/admin/inquiries`, {
+              headers: { Authorization: `Bearer ${authToken}` },
+              cache: 'no-store',
+            });
+            if (inqRes.ok) setInquiries(await inqRes.json());
+          }
+          return;
+        } catch {
+          setApiConnected(false);
+        }
       }
-      if (authToken) {
-        const inqRes = await fetch(`${API_BASE_URL}/admin/inquiries`, {
-          headers: { Authorization: `Bearer ${authToken}` },
-          cache: 'no-store',
-        });
-        if (inqRes.ok) setInquiries(await inqRes.json());
+
+      if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+        try {
+          const fetchTbl = async (tbl: string, q = 'select=*&order=display_order.asc') => {
+            const r = await fetch(`${SUPABASE_URL}/rest/v1/${tbl}?${q}`, {
+              headers: supaHeaders(authToken),
+              cache: 'no-store',
+            });
+            return r.ok ? r.json() : null;
+          };
+          const [
+            settingsRows,
+            projects,
+            experiences,
+            blog_posts,
+            testimonials,
+            skill_categories,
+            inqs,
+          ] = await Promise.all([
+            fetchTbl('site_settings', 'select=*&id=eq.1'),
+            fetchTbl('projects'),
+            fetchTbl('experiences'),
+            fetchTbl('blog_posts'),
+            fetchTbl('testimonials'),
+            fetchTbl('skill_categories'),
+            authToken ? fetchTbl('contact_inquiries', 'select=*&order=created_at.desc') : Promise.resolve([]),
+          ]);
+          if (settingsRows && settingsRows[0]) {
+            setPortfolio((prev) => ({
+              ...prev,
+              mode: 'supabase',
+              site_settings: settingsRows[0],
+              projects: projects || prev.projects,
+              experiences: experiences || prev.experiences,
+              blog_posts: blog_posts || prev.blog_posts,
+              testimonials: testimonials || prev.testimonials,
+              skill_categories: skill_categories || prev.skill_categories,
+            }));
+            setSettingsForm(settingsRows[0]);
+            if (Array.isArray(inqs)) setInquiries(inqs);
+            setApiConnected(true);
+          }
+        } catch {
+          setApiConnected(false);
+        }
       }
-    } catch {
-      setApiConnected(false);
-    }
-  }, []);
+    },
+    [supaHeaders],
+  );
 
   useEffect(() => {
     const saved = window.localStorage.getItem('irfan_admin_token') || '';
@@ -149,23 +208,49 @@ export default function AdminDashboardClient() {
     setLoginError('');
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE_URL}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        setLoginError(err.message || 'Invalid credentials');
-        setLoading(false);
-        return;
+      if (USE_NEST) {
+        const res = await fetch(`${API_BASE_URL}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          setLoginError(err.message || 'Invalid credentials');
+          setLoading(false);
+          return;
+        }
+        const data = await res.json();
+        window.localStorage.setItem('irfan_admin_token', data.token);
+        setToken(data.token);
+        await loadData(data.token);
+      } else if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: SUPABASE_ANON_KEY,
+          },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.access_token) {
+          setLoginError(
+            data.error_description ||
+              data.msg ||
+              'Invalid Supabase admin login. Create your user once in Supabase Auth -> Users.',
+          );
+          setLoading(false);
+          return;
+        }
+        window.localStorage.setItem('irfan_admin_token', data.access_token);
+        setToken(data.access_token);
+        await loadData(data.access_token);
+      } else {
+        setLoginError('No backend API or Supabase URL configured.');
       }
-      const data = await res.json();
-      window.localStorage.setItem('irfan_admin_token', data.token);
-      setToken(data.token);
-      await loadData(data.token);
     } catch {
-      setLoginError(`Cannot reach NestJS API at ${API_BASE_URL}. Start it with "npm run dev:api".`);
+      setLoginError('Unable to sign in right now. Please try again.');
     }
     setLoading(false);
   };
@@ -175,25 +260,42 @@ export default function AdminDashboardClient() {
     setToken('');
   };
 
-  const authHeaders = () => ({
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${token}`,
-  });
-
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const res = await fetch(`${API_BASE_URL}/settings`, {
-        method: 'PUT',
-        headers: authHeaders(),
-        body: JSON.stringify(settingsForm),
-      });
+      const payload: Record<string, any> = { ...settingsForm, updated_at: new Date().toISOString() };
+      delete payload.id;
+      const res = USE_NEST
+        ? await fetch(`${API_BASE_URL}/settings`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify(settingsForm),
+          })
+        : await fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.1`, {
+            method: 'PATCH',
+            headers: { ...supaHeaders(token), Prefer: 'return=representation' },
+            body: JSON.stringify(payload),
+          });
       if (!res.ok) throw new Error('Save failed');
-      notify('Hero & profile settings saved.');
+      notify('Hero & profile saved to database.');
       await loadData(token);
     } catch {
-      notify('Failed to save — check NestJS API connection.');
+      notify('Could not save — verify admin permissions.');
     }
+  };
+
+  const createRow = async (collection: string, body: Record<string, any>) => {
+    return USE_NEST
+      ? fetch(`${API_BASE_URL}/${collection}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify(body),
+        })
+      : fetch(`${SUPABASE_URL}/rest/v1/${collection}`, {
+          method: 'POST',
+          headers: { ...supaHeaders(token), Prefer: 'return=representation' },
+          body: JSON.stringify(body),
+        });
   };
 
   const handleCreateProject = async (e: React.FormEvent) => {
@@ -202,21 +304,17 @@ export default function AdminDashboardClient() {
     const slug =
       newProject.slug ||
       newProject.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const res = await fetch(`${API_BASE_URL}/projects`, {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify({
-        ...newProject,
-        slug,
-        tagline: newProject.problem_headline.slice(0, 90),
-        status: 'Live',
-        role: 'Lead Full-Stack Engineer',
-        date_range: '2026',
-        tech_stack: newProject.tech_stack.split(',').map((s) => s.trim()).filter(Boolean),
-        highlights: [],
-        case_study: { in_short: newProject.problem_headline },
-        display_order: portfolio.projects.length + 1,
-      }),
+    const res = await createRow('projects', {
+      ...newProject,
+      slug,
+      tagline: newProject.problem_headline.slice(0, 90),
+      status: 'Live',
+      role: 'Lead Full-Stack Engineer',
+      date_range: '2026',
+      tech_stack: newProject.tech_stack.split(',').map((s) => s.trim()).filter(Boolean),
+      highlights: [],
+      case_study: { in_short: newProject.problem_headline },
+      display_order: portfolio.projects.length + 1,
     });
     if (res.ok) {
       setNewProject({
@@ -231,7 +329,7 @@ export default function AdminDashboardClient() {
         featured_on_home: true,
         is_open_source: false,
       });
-      notify('Project added.');
+      notify('Project saved.');
       await loadData(token);
     }
   };
@@ -242,15 +340,11 @@ export default function AdminDashboardClient() {
     const slug =
       newPost.slug ||
       newPost.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const res = await fetch(`${API_BASE_URL}/blog_posts`, {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify({
-        ...newPost,
-        slug,
-        published_at: new Date().toISOString().slice(0, 10),
-        display_order: portfolio.blog_posts.length + 1,
-      }),
+    const res = await createRow('blog_posts', {
+      ...newPost,
+      slug,
+      published_at: new Date().toISOString().slice(0, 10),
+      display_order: portfolio.blog_posts.length + 1,
     });
     if (res.ok) {
       setNewPost({
@@ -279,16 +373,12 @@ export default function AdminDashboardClient() {
         .join('')
         .slice(0, 2)
         .toUpperCase();
-    const res = await fetch(`${API_BASE_URL}/testimonials`, {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify({
-        ...newTestimonial,
-        initials,
-        relationship: 'Client',
-        full_quote: newTestimonial.full_quote || newTestimonial.highlight_quote,
-        display_order: portfolio.testimonials.length + 1,
-      }),
+    const res = await createRow('testimonials', {
+      ...newTestimonial,
+      initials,
+      relationship: 'Client',
+      full_quote: newTestimonial.full_quote || newTestimonial.highlight_quote,
+      display_order: portfolio.testimonials.length + 1,
     });
     if (res.ok) {
       setNewTestimonial({
@@ -307,17 +397,13 @@ export default function AdminDashboardClient() {
   const handleCreateExperience = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newExperience.job_title || !newExperience.company_name) return;
-    const res = await fetch(`${API_BASE_URL}/experiences`, {
-      method: 'POST',
-      headers: authHeaders(),
-      body: JSON.stringify({
-        ...newExperience,
-        company_type: 'Software Engineering',
-        scope_tags: [],
-        responsibilities: [],
-        linked_products: [],
-        display_order: portfolio.experiences.length + 1,
-      }),
+    const res = await createRow('experiences', {
+      ...newExperience,
+      company_type: 'Software Engineering',
+      scope_tags: [],
+      responsibilities: [],
+      linked_products: [],
+      display_order: portfolio.experiences.length + 1,
     });
     if (res.ok) {
       setNewExperience({
@@ -336,10 +422,15 @@ export default function AdminDashboardClient() {
   };
 
   const handleDelete = async (collection: string, id: string) => {
-    const res = await fetch(`${API_BASE_URL}/${collection}/${id}`, {
-      method: 'DELETE',
-      headers: authHeaders(),
-    });
+    const res = USE_NEST
+      ? await fetch(`${API_BASE_URL}/${collection}/${id}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` },
+        })
+      : await fetch(`${SUPABASE_URL}/rest/v1/${collection}?id=eq.${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          headers: supaHeaders(token),
+        });
     if (res.ok) {
       notify('Deleted.');
       await loadData(token);
@@ -361,7 +452,7 @@ export default function AdminDashboardClient() {
             Admin <span className="italic">studio</span>
           </h1>
           <p className="mt-2 text-[14px] text-[#5f5e59]">
-            Sign in to manage projects, hero copy, blog posts, and inquiries in real time.
+            Sign in to manage hero copy, projects, blog posts, and inquiries directly in Supabase PostgreSQL.
           </p>
 
           <form onSubmit={handleLogin} className="mt-7 space-y-4">
@@ -386,7 +477,7 @@ export default function AdminDashboardClient() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Default: ChangeMe123!"
+                placeholder="Your Supabase admin password"
                 className="w-full rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-4 py-2.5 text-[14px] outline-none focus:border-[#111110]"
               />
             </div>
@@ -405,7 +496,7 @@ export default function AdminDashboardClient() {
           </form>
 
           <div className="mt-6 rounded-xl bg-[#fafaf8] p-3.5 text-[12px] text-[#5f5e59]">
-            API endpoint: <code className="text-[#111110]">{API_BASE_URL}</code>
+            Backend: <code className="text-[#111110]">{USE_NEST ? API_BASE_URL : 'Supabase Auth & Postgres'}</code>
           </div>
         </div>
       </div>
@@ -422,7 +513,6 @@ export default function AdminDashboardClient() {
       )}
 
       <div className="mx-auto grid max-w-7xl gap-6 px-5 py-8 md:px-8 lg:grid-cols-12">
-        {/* Sidebar */}
         <aside className="rounded-[26px] border border-[#e7e5df] bg-white p-5 lg:col-span-3 lg:self-start">
           <div className="flex items-center justify-between px-2">
             <Link href="/" className="text-[19px] font-semibold tracking-tight text-[#111110]">
@@ -454,7 +544,7 @@ export default function AdminDashboardClient() {
           <div className="mt-6 border-t border-[#f0eee8] pt-4">
             <div className="mb-3 flex items-center gap-2 px-2 text-[12px] text-[#5f5e59]">
               <Database className="h-3.5 w-3.5" />
-              {apiConnected ? `Connected (${portfolio.mode})` : 'API offline'}
+              {apiConnected ? `Connected (${portfolio.mode})` : 'Offline'}
             </div>
             <Link
               href="/"
@@ -474,35 +564,29 @@ export default function AdminDashboardClient() {
           </div>
         </aside>
 
-        {/* Main Content */}
         <section className="space-y-6 lg:col-span-9">
           {tab === 'overview' && (
-            <>
-              <div className="rounded-[26px] border border-[#e7e5df] bg-white p-8">
-                <h1 className="font-editorial text-[42px] leading-none text-[#111110]">
-                  Portfolio <span className="italic">overview</span>
-                </h1>
-                <p className="mt-2 text-[14.5px] text-[#5f5e59]">
-                  Every change made here updates your NestJS API and Supabase PostgreSQL database live.
-                </p>
-
-                <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  {[
-                    { label: 'Projects', count: portfolio.projects.length },
-                    { label: 'Experience roles', count: portfolio.experiences.length },
-                    { label: 'Blog posts', count: portfolio.blog_posts.length },
-                    { label: 'Inquiries', count: inquiries.length },
-                  ].map((s) => (
-                    <div key={s.label} className="rounded-2xl border border-[#e7e5df] bg-[#fafaf8] p-5">
-                      <p className="font-editorial text-[40px] leading-none text-[#111110]">
-                        {s.count}
-                      </p>
-                      <p className="mt-2 text-[13px] text-[#5f5e59]">{s.label}</p>
-                    </div>
-                  ))}
-                </div>
+            <div className="rounded-[26px] border border-[#e7e5df] bg-white p-8">
+              <h1 className="font-editorial text-[42px] leading-none text-[#111110]">
+                Portfolio <span className="italic">overview</span>
+              </h1>
+              <p className="mt-2 text-[14.5px] text-[#5f5e59]">
+                Connected live to Supabase PostgreSQL (`irfan-portfolio`). Every update reflects immediately on `irfanhasan.xyz`.
+              </p>
+              <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {[
+                  { label: 'Projects', count: portfolio.projects.length },
+                  { label: 'Experience roles', count: portfolio.experiences.length },
+                  { label: 'Blog posts', count: portfolio.blog_posts.length },
+                  { label: 'Inquiries', count: inquiries.length },
+                ].map((s) => (
+                  <div key={s.label} className="rounded-2xl border border-[#e7e5df] bg-[#fafaf8] p-5">
+                    <p className="font-editorial text-[40px] leading-none text-[#111110]">{s.count}</p>
+                    <p className="mt-2 text-[13px] text-[#5f5e59]">{s.label}</p>
+                  </div>
+                ))}
               </div>
-            </>
+            </div>
           )}
 
           {tab === 'settings' && (
@@ -583,91 +667,28 @@ export default function AdminDashboardClient() {
                 onSubmit={handleCreateProject}
                 className="space-y-4 rounded-[26px] border border-[#e7e5df] bg-white p-7"
               >
-                <h2 className="font-editorial text-[34px] leading-none text-[#111110]">
-                  Add project
-                </h2>
+                <h2 className="font-editorial text-[34px] leading-none text-[#111110]">Add project</h2>
                 <div className="grid gap-3 md:grid-cols-2">
-                  <input
-                    required
-                    placeholder="Project title *"
-                    value={newProject.title}
-                    onChange={(e) => setNewProject((p) => ({ ...p, title: e.target.value }))}
-                    className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]"
-                  />
-                  <input
-                    placeholder="Type (SaaS product / Client platform / Open source)"
-                    value={newProject.project_type}
-                    onChange={(e) => setNewProject((p) => ({ ...p, project_type: e.target.value }))}
-                    className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]"
-                  />
-                  <input
-                    placeholder="Impact summary (e.g. 40% faster checkout)"
-                    value={newProject.impact_summary}
-                    onChange={(e) => setNewProject((p) => ({ ...p, impact_summary: e.target.value }))}
-                    className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]"
-                  />
-                  <input
-                    placeholder="Tech stack (comma separated)"
-                    value={newProject.tech_stack}
-                    onChange={(e) => setNewProject((p) => ({ ...p, tech_stack: e.target.value }))}
-                    className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]"
-                  />
+                  <input required placeholder="Project title *" value={newProject.title} onChange={(e) => setNewProject((p) => ({ ...p, title: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
+                  <input placeholder="Type (SaaS product / Client platform / Open source)" value={newProject.project_type} onChange={(e) => setNewProject((p) => ({ ...p, project_type: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
+                  <input placeholder="Impact summary" value={newProject.impact_summary} onChange={(e) => setNewProject((p) => ({ ...p, impact_summary: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
+                  <input placeholder="Tech stack (comma separated)" value={newProject.tech_stack} onChange={(e) => setNewProject((p) => ({ ...p, tech_stack: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
                 </div>
-                <textarea
-                  required
-                  rows={2}
-                  placeholder="Problem-led headline / short description *"
-                  value={newProject.problem_headline}
-                  onChange={(e) => setNewProject((p) => ({ ...p, problem_headline: e.target.value }))}
-                  className="w-full rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]"
-                />
+                <textarea required rows={2} placeholder="Problem-led headline / short description *" value={newProject.problem_headline} onChange={(e) => setNewProject((p) => ({ ...p, problem_headline: e.target.value }))} className="w-full rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
                 <div className="flex flex-wrap items-center gap-4 text-[13px]">
-                  <label className="inline-flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={newProject.featured_on_home}
-                      onChange={(e) => setNewProject((p) => ({ ...p, featured_on_home: e.target.checked }))}
-                    />
-                    Featured on home
-                  </label>
-                  <label className="inline-flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={newProject.is_open_source}
-                      onChange={(e) => setNewProject((p) => ({ ...p, is_open_source: e.target.checked }))}
-                    />
-                    Open source
-                  </label>
-                  <button
-                    type="submit"
-                    className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-[#111110] px-5 py-2 text-[13px] font-medium text-white"
-                  >
-                    <Plus className="h-4 w-4" />
-                    Add project
-                  </button>
+                  <label className="inline-flex items-center gap-2"><input type="checkbox" checked={newProject.featured_on_home} onChange={(e) => setNewProject((p) => ({ ...p, featured_on_home: e.target.checked }))} /> Featured on home</label>
+                  <label className="inline-flex items-center gap-2"><input type="checkbox" checked={newProject.is_open_source} onChange={(e) => setNewProject((p) => ({ ...p, is_open_source: e.target.checked }))} /> Open source</label>
+                  <button type="submit" className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-[#111110] px-5 py-2 text-[13px] font-medium text-white"><Plus className="h-4 w-4" /> Add project</button>
                 </div>
               </form>
-
               <div className="space-y-3">
                 {portfolio.projects.map((p) => (
-                  <div
-                    key={p.id}
-                    className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e7e5df] bg-white px-5 py-4"
-                  >
+                  <div key={p.id} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e7e5df] bg-white px-5 py-4">
                     <div>
                       <p className="text-[15px] font-semibold text-[#111110]">{p.title}</p>
-                      <p className="text-[12.5px] text-[#5f5e59]">
-                        {p.project_type} · {p.slug}
-                      </p>
+                      <p className="text-[12.5px] text-[#5f5e59]">{p.project_type} · {p.slug}</p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete('projects', p.id)}
-                      className="inline-flex items-center gap-1 rounded-full border border-[#e7e5df] px-3.5 py-1.5 text-[12px] text-red-700 hover:bg-red-50"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      Delete
-                    </button>
+                    <button type="button" onClick={() => handleDelete('projects', p.id)} className="inline-flex items-center gap-1 rounded-full border border-[#e7e5df] px-3.5 py-1.5 text-[12px] text-red-700 hover:bg-red-50"><Trash2 className="h-3.5 w-3.5" /> Delete</button>
                   </div>
                 ))}
               </div>
@@ -676,76 +697,25 @@ export default function AdminDashboardClient() {
 
           {tab === 'experiences' && (
             <div className="space-y-6">
-              <form
-                onSubmit={handleCreateExperience}
-                className="space-y-4 rounded-[26px] border border-[#e7e5df] bg-white p-7"
-              >
-                <h2 className="font-editorial text-[34px] leading-none text-[#111110]">
-                  Add experience
-                </h2>
+              <form onSubmit={handleCreateExperience} className="space-y-4 rounded-[26px] border border-[#e7e5df] bg-white p-7">
+                <h2 className="font-editorial text-[34px] leading-none text-[#111110]">Add experience</h2>
                 <div className="grid gap-3 md:grid-cols-2">
-                  <input
-                    required
-                    placeholder="Job title *"
-                    value={newExperience.job_title}
-                    onChange={(e) => setNewExperience((x) => ({ ...x, job_title: e.target.value }))}
-                    className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]"
-                  />
-                  <input
-                    required
-                    placeholder="Company name *"
-                    value={newExperience.company_name}
-                    onChange={(e) => setNewExperience((x) => ({ ...x, company_name: e.target.value }))}
-                    className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]"
-                  />
-                  <input
-                    placeholder="Start date"
-                    value={newExperience.start_date}
-                    onChange={(e) => setNewExperience((x) => ({ ...x, start_date: e.target.value }))}
-                    className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]"
-                  />
-                  <input
-                    placeholder="End date"
-                    value={newExperience.end_date}
-                    onChange={(e) => setNewExperience((x) => ({ ...x, end_date: e.target.value }))}
-                    className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]"
-                  />
+                  <input required placeholder="Job title *" value={newExperience.job_title} onChange={(e) => setNewExperience((x) => ({ ...x, job_title: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
+                  <input required placeholder="Company name *" value={newExperience.company_name} onChange={(e) => setNewExperience((x) => ({ ...x, company_name: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
+                  <input placeholder="Start date" value={newExperience.start_date} onChange={(e) => setNewExperience((x) => ({ ...x, start_date: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
+                  <input placeholder="End date" value={newExperience.end_date} onChange={(e) => setNewExperience((x) => ({ ...x, end_date: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
                 </div>
-                <textarea
-                  rows={2}
-                  placeholder="Role summary"
-                  value={newExperience.summary}
-                  onChange={(e) => setNewExperience((x) => ({ ...x, summary: e.target.value }))}
-                  className="w-full rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]"
-                />
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#111110] px-5 py-2 text-[13px] font-medium text-white"
-                >
-                  <Plus className="h-4 w-4" />
-                  Add role
-                </button>
+                <textarea rows={2} placeholder="Role summary" value={newExperience.summary} onChange={(e) => setNewExperience((x) => ({ ...x, summary: e.target.value }))} className="w-full rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
+                <button type="submit" className="inline-flex items-center gap-1.5 rounded-full bg-[#111110] px-5 py-2 text-[13px] font-medium text-white"><Plus className="h-4 w-4" /> Add role</button>
               </form>
-
               <div className="space-y-3">
                 {portfolio.experiences.map((exp) => (
-                  <div
-                    key={exp.id}
-                    className="flex items-center justify-between gap-4 rounded-2xl border border-[#e7e5df] bg-white px-5 py-4"
-                  >
+                  <div key={exp.id} className="flex items-center justify-between gap-4 rounded-2xl border border-[#e7e5df] bg-white px-5 py-4">
                     <div>
                       <p className="text-[15px] font-semibold text-[#111110]">{exp.job_title}</p>
-                      <p className="text-[12.5px] text-[#5f5e59]">
-                        {exp.company_name} · {exp.start_date} – {exp.end_date}
-                      </p>
+                      <p className="text-[12.5px] text-[#5f5e59]">{exp.company_name} · {exp.start_date} – {exp.end_date}</p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete('experiences', exp.id)}
-                      className="rounded-full border border-[#e7e5df] px-3.5 py-1.5 text-[12px] text-red-700 hover:bg-red-50"
-                    >
-                      Delete
-                    </button>
+                    <button type="button" onClick={() => handleDelete('experiences', exp.id)} className="rounded-full border border-[#e7e5df] px-3.5 py-1.5 text-[12px] text-red-700 hover:bg-red-50">Delete</button>
                   </div>
                 ))}
               </div>
@@ -754,69 +724,24 @@ export default function AdminDashboardClient() {
 
           {tab === 'blog_posts' && (
             <div className="space-y-6">
-              <form
-                onSubmit={handleCreatePost}
-                className="space-y-4 rounded-[26px] border border-[#e7e5df] bg-white p-7"
-              >
-                <h2 className="font-editorial text-[34px] leading-none text-[#111110]">
-                  Write blog post
-                </h2>
+              <form onSubmit={handleCreatePost} className="space-y-4 rounded-[26px] border border-[#e7e5df] bg-white p-7">
+                <h2 className="font-editorial text-[34px] leading-none text-[#111110]">Write blog post</h2>
                 <div className="grid gap-3 md:grid-cols-2">
-                  <input
-                    required
-                    placeholder="Article title *"
-                    value={newPost.title}
-                    onChange={(e) => setNewPost((p) => ({ ...p, title: e.target.value }))}
-                    className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]"
-                  />
-                  <input
-                    placeholder="Category (NestJS / PostgreSQL / AI)"
-                    value={newPost.category}
-                    onChange={(e) => setNewPost((p) => ({ ...p, category: e.target.value }))}
-                    className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]"
-                  />
+                  <input required placeholder="Article title *" value={newPost.title} onChange={(e) => setNewPost((p) => ({ ...p, title: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
+                  <input placeholder="Category" value={newPost.category} onChange={(e) => setNewPost((p) => ({ ...p, category: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
                 </div>
-                <input
-                  placeholder="Short excerpt"
-                  value={newPost.excerpt}
-                  onChange={(e) => setNewPost((p) => ({ ...p, excerpt: e.target.value }))}
-                  className="w-full rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]"
-                />
-                <textarea
-                  rows={5}
-                  placeholder="Content (supports ## Headings and paragraphs)"
-                  value={newPost.content}
-                  onChange={(e) => setNewPost((p) => ({ ...p, content: e.target.value }))}
-                  className="w-full rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]"
-                />
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#111110] px-5 py-2 text-[13px] font-medium text-white"
-                >
-                  <Plus className="h-4 w-4" />
-                  Publish post
-                </button>
+                <input placeholder="Short excerpt" value={newPost.excerpt} onChange={(e) => setNewPost((p) => ({ ...p, excerpt: e.target.value }))} className="w-full rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
+                <textarea rows={5} placeholder="Content" value={newPost.content} onChange={(e) => setNewPost((p) => ({ ...p, content: e.target.value }))} className="w-full rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
+                <button type="submit" className="inline-flex items-center gap-1.5 rounded-full bg-[#111110] px-5 py-2 text-[13px] font-medium text-white"><Plus className="h-4 w-4" /> Publish post</button>
               </form>
-
               <div className="space-y-3">
                 {portfolio.blog_posts.map((post) => (
-                  <div
-                    key={post.id}
-                    className="flex items-center justify-between gap-4 rounded-2xl border border-[#e7e5df] bg-white px-5 py-4"
-                  >
+                  <div key={post.id} className="flex items-center justify-between gap-4 rounded-2xl border border-[#e7e5df] bg-white px-5 py-4">
                     <div>
                       <p className="text-[15px] font-semibold text-[#111110]">{post.title}</p>
-                      <p className="text-[12.5px] text-[#5f5e59]">
-                        {post.category} · {post.published_at}
-                      </p>
+                      <p className="text-[12.5px] text-[#5f5e59]">{post.category} · {post.published_at}</p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete('blog_posts', post.id)}
-                      className="rounded-full border border-[#e7e5df] px-3.5 py-1.5 text-[12px] text-red-700 hover:bg-red-50"
-                    >
-                      Delete
-                    </button>
+                    <button type="button" onClick={() => handleDelete('blog_posts', post.id)} className="rounded-full border border-[#e7e5df] px-3.5 py-1.5 text-[12px] text-red-700 hover:bg-red-50">Delete</button>
                   </div>
                 ))}
               </div>
@@ -825,67 +750,24 @@ export default function AdminDashboardClient() {
 
           {tab === 'testimonials' && (
             <div className="space-y-6">
-              <form
-                onSubmit={handleCreateTestimonial}
-                className="space-y-4 rounded-[26px] border border-[#e7e5df] bg-white p-7"
-              >
-                <h2 className="font-editorial text-[34px] leading-none text-[#111110]">
-                  Add testimonial
-                </h2>
+              <form onSubmit={handleCreateTestimonial} className="space-y-4 rounded-[26px] border border-[#e7e5df] bg-white p-7">
+                <h2 className="font-editorial text-[34px] leading-none text-[#111110]">Add testimonial</h2>
                 <div className="grid gap-3 md:grid-cols-3">
-                  <input
-                    required
-                    placeholder="Author name *"
-                    value={newTestimonial.author_name}
-                    onChange={(e) => setNewTestimonial((t) => ({ ...t, author_name: e.target.value }))}
-                    className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]"
-                  />
-                  <input
-                    placeholder="Role title"
-                    value={newTestimonial.role_title}
-                    onChange={(e) => setNewTestimonial((t) => ({ ...t, role_title: e.target.value }))}
-                    className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]"
-                  />
-                  <input
-                    placeholder="Company"
-                    value={newTestimonial.company_name}
-                    onChange={(e) => setNewTestimonial((t) => ({ ...t, company_name: e.target.value }))}
-                    className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]"
-                  />
+                  <input required placeholder="Author name *" value={newTestimonial.author_name} onChange={(e) => setNewTestimonial((t) => ({ ...t, author_name: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
+                  <input placeholder="Role title" value={newTestimonial.role_title} onChange={(e) => setNewTestimonial((t) => ({ ...t, role_title: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
+                  <input placeholder="Company" value={newTestimonial.company_name} onChange={(e) => setNewTestimonial((t) => ({ ...t, company_name: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
                 </div>
-                <input
-                  required
-                  placeholder="Highlight quote *"
-                  value={newTestimonial.highlight_quote}
-                  onChange={(e) => setNewTestimonial((t) => ({ ...t, highlight_quote: e.target.value }))}
-                  className="w-full rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]"
-                />
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#111110] px-5 py-2 text-[13px] font-medium text-white"
-                >
-                  <Plus className="h-4 w-4" />
-                  Add testimonial
-                </button>
+                <input required placeholder="Highlight quote *" value={newTestimonial.highlight_quote} onChange={(e) => setNewTestimonial((t) => ({ ...t, highlight_quote: e.target.value }))} className="w-full rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
+                <button type="submit" className="inline-flex items-center gap-1.5 rounded-full bg-[#111110] px-5 py-2 text-[13px] font-medium text-white"><Plus className="h-4 w-4" /> Add testimonial</button>
               </form>
-
               <div className="space-y-3">
                 {portfolio.testimonials.map((t) => (
-                  <div
-                    key={t.id}
-                    className="flex items-center justify-between gap-4 rounded-2xl border border-[#e7e5df] bg-white px-5 py-4"
-                  >
+                  <div key={t.id} className="flex items-center justify-between gap-4 rounded-2xl border border-[#e7e5df] bg-white px-5 py-4">
                     <div>
                       <p className="text-[14.5px] font-semibold text-[#111110]">{t.author_name}</p>
                       <p className="text-[12.5px] text-[#5f5e59]">“{t.highlight_quote}”</p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete('testimonials', t.id)}
-                      className="rounded-full border border-[#e7e5df] px-3.5 py-1.5 text-[12px] text-red-700 hover:bg-red-50"
-                    >
-                      Delete
-                    </button>
+                    <button type="button" onClick={() => handleDelete('testimonials', t.id)} className="rounded-full border border-[#e7e5df] px-3.5 py-1.5 text-[12px] text-red-700 hover:bg-red-50">Delete</button>
                   </div>
                 ))}
               </div>
@@ -900,17 +782,9 @@ export default function AdminDashboardClient() {
                   <div key={cat.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
                     <div>
                       <p className="text-[15px] font-semibold text-[#111110]">{cat.name}</p>
-                      <p className="mt-1 text-[13px] text-[#5f5e59]">
-                        {[...(cat.primary_skills || []), ...(cat.secondary_skills || [])].join(' · ')}
-                      </p>
+                      <p className="mt-1 text-[13px] text-[#5f5e59]">{[...(cat.primary_skills || []), ...(cat.secondary_skills || [])].join(' · ')}</p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete('skill_categories', cat.id)}
-                      className="rounded-full border border-[#e7e5df] px-3.5 py-1.5 text-[12px] text-red-700 hover:bg-red-50"
-                    >
-                      Remove
-                    </button>
+                    <button type="button" onClick={() => handleDelete('skill_categories', cat.id)} className="rounded-full border border-[#e7e5df] px-3.5 py-1.5 text-[12px] text-red-700 hover:bg-red-50">Remove</button>
                   </div>
                 ))}
               </div>
@@ -919,31 +793,16 @@ export default function AdminDashboardClient() {
 
           {tab === 'inquiries' && (
             <div className="space-y-4 rounded-[26px] border border-[#e7e5df] bg-white p-8">
-              <h1 className="font-editorial text-[38px] leading-none text-[#111110]">
-                Contact inquiries
-              </h1>
+              <h1 className="font-editorial text-[38px] leading-none text-[#111110]">Contact inquiries</h1>
               {inquiries.length === 0 ? (
-                <p className="rounded-2xl bg-[#fafaf8] p-6 text-[14px] text-[#5f5e59]">
-                  No messages yet. Inquiries submitted from your portfolio contact form will appear here.
-                </p>
+                <p className="rounded-2xl bg-[#fafaf8] p-6 text-[14px] text-[#5f5e59]">No messages yet.</p>
               ) : (
                 <div className="space-y-3">
                   {inquiries.map((inq) => (
-                    <div
-                      key={inq.id}
-                      className="rounded-2xl border border-[#e7e5df] bg-[#fafaf8] p-5"
-                    >
+                    <div key={inq.id} className="rounded-2xl border border-[#e7e5df] bg-[#fafaf8] p-5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-[14.5px] font-semibold text-[#111110]">
-                          {inq.name || 'Visitor'} · {inq.email}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete('contact_inquiries', inq.id)}
-                          className="text-[12px] text-red-700 hover:underline"
-                        >
-                          Delete
-                        </button>
+                        <p className="text-[14.5px] font-semibold text-[#111110]">{inq.name || 'Visitor'} · {inq.email}</p>
+                        <button type="button" onClick={() => handleDelete('contact_inquiries', inq.id)} className="text-[12px] text-red-700 hover:underline">Delete</button>
                       </div>
                       <p className="mt-1 text-[13px] font-medium text-[#5f5e59]">{inq.subject}</p>
                       <p className="mt-2 text-[14px] text-[#111110]">{inq.message}</p>

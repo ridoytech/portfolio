@@ -23,7 +23,6 @@ import {
   Terminal,
 } from 'lucide-react';
 import type { PortfolioPayload } from '@/lib/types';
-import { API_BASE_URL } from '@/lib/api';
 
 function SectionEyebrow({ children }: { children: React.ReactNode }) {
   return (
@@ -81,7 +80,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
     if (!contactForm.email || !contactForm.message) return;
     setContactStatus('sending');
     try {
-      const res = await fetch(`${API_BASE_URL}/contact`, {
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(contactForm),

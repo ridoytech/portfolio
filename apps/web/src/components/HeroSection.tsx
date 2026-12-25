@@ -25,26 +25,23 @@ export default function HeroSection({
       id="home"
       className="relative overflow-hidden border-b border-[#eceae4] bg-[#fafaf8] pt-5 md:pt-7"
     >
-      {/* Full-Width Balanced Canvas (matches reference edge-to-edge on wide monitors) */}
-      <div className="relative mx-auto min-h-[700px] w-full max-w-[1800px] px-6 sm:min-h-[740px] md:px-10 lg:min-h-[790px] lg:px-16">
-        {/* Delicate Curved SVG Connector Lines spanning card -> orbit */}
+      <div className="relative mx-auto min-h-[710px] w-full max-w-[1800px] px-6 sm:min-h-[750px] md:px-10 lg:min-h-[800px] lg:px-16">
+        {/* Delicate Curved SVG Connector Lines */}
         <svg
-          viewBox="0 0 1800 790"
+          viewBox="0 0 1800 800"
           fill="none"
           preserveAspectRatio="none"
           className="pointer-events-none absolute inset-0 z-[2] hidden h-full w-full lg:block"
           aria-hidden="true"
         >
-          {/* Left card bottom -> outer left orbit ring */}
           <path
-            d="M 218 402 C 218 545, 420 580, 620 532"
+            d="M 218 408 C 218 555, 385 592, 550 548"
             stroke="#d8d5cc"
             strokeWidth="1.25"
             fill="none"
           />
-          {/* Right card bottom -> outer right orbit ring */}
           <path
-            d="M 1572 478 C 1510 600, 1320 620, 1140 572"
+            d="M 1572 482 C 1510 605, 1365 628, 1215 582"
             stroke="#d8d5cc"
             strokeWidth="1.25"
             fill="none"
@@ -202,46 +199,48 @@ export default function HeroSection({
           </div>
         </div>
 
-        {/* === CENTER BOTTOM: Exact 7-Card Revolving Orbit Ring (NO preserve-3d Z-slicing!) === */}
-        <div className="relative mx-auto mt-4 flex h-[360px] w-full max-w-[920px] items-end justify-center sm:h-[420px] md:mt-0 md:h-[468px] lg:h-[480px]">
-          {/* Soft ambient halo behind skull */}
+        {/* === CENTER BOTTOM: WIDE 7-CARD CURVED CYLINDRICAL ORBIT (low perspective = REAL curved bend!) === */}
+        <div className="relative mx-auto mt-2 flex h-[370px] w-full max-w-[1060px] items-end justify-center sm:h-[430px] md:mt-0 md:h-[480px] lg:h-[495px]">
+          {/* Soft ambient white glow behind head */}
           <div
-            className="pointer-events-none absolute bottom-10 left-1/2 z-[1] h-[320px] w-[480px] -translate-x-1/2 rounded-full bg-white/90 blur-3xl"
+            className="pointer-events-none absolute bottom-10 left-1/2 z-[1] h-[340px] w-[540px] -translate-x-1/2 rounded-full bg-white/95 blur-3xl"
             aria-hidden="true"
           />
 
-          {/* CARD [1] — Far Left Upper Back (strict z-index behind portrait) */}
+          {/* [1] FAR-LEFT UPPER CURVED CARD — sharp 3D bend curving away into the back */}
           <div
-            className="pointer-events-none absolute bottom-[40%] left-[10%] z-[5] hidden h-[116px] w-[112px] overflow-hidden rounded-[20px] border border-white/80 bg-white/75 opacity-70 shadow-[0_18px_36px_-18px_rgba(17,17,16,0.22)] sm:block md:left-[12%]"
+            className="pointer-events-none absolute bottom-[37%] left-[8%] z-[6] hidden h-[132px] w-[138px] overflow-hidden rounded-[22px] border border-white/80 bg-white/75 opacity-80 shadow-[0_20px_40px_-20px_rgba(17,17,16,0.2)] sm:block md:left-[10.5%]"
             style={{
               transformOrigin: 'right center',
-              transform: 'perspective(900px) rotateY(56deg) rotateZ(-4deg) skewY(-8deg)',
+              transform: 'perspective(460px) rotateY(58deg) rotateZ(-3deg) skewY(-8deg)',
             }}
             aria-hidden="true"
           >
             <img
               src="/images/orbit-mountain.jpg"
               alt=""
-              className="h-full w-full scale-125 object-cover object-top grayscale opacity-55"
+              className="h-full w-full scale-125 object-cover object-top grayscale opacity-50"
             />
           </div>
 
-          {/* CARD [7] — Top-Right Back Faded Frosted Glass Card (behind portrait crown) */}
+          {/* [7] TOP-RIGHT BACK FROSTED CARD — sharp curved fade behind crown */}
           <div
-            className="pointer-events-none absolute bottom-[47%] right-[19%] z-[5] hidden h-[112px] w-[118px] rounded-[22px] border border-white/85 bg-gradient-to-br from-[#e2e0da]/75 via-[#f4f3ef]/70 to-white/35 backdrop-blur-md sm:block md:right-[21%]"
+            className="pointer-events-none absolute bottom-[47%] right-[16%] z-[6] hidden h-[126px] w-[124px] rounded-[24px] border border-white/90 backdrop-blur-md sm:block md:right-[19%]"
             style={{
               transformOrigin: 'left center',
-              transform: 'perspective(900px) rotateY(-46deg) rotateZ(5deg) skewY(6deg)',
+              transform: 'perspective(480px) rotateY(-48deg) rotateZ(4deg) skewY(6deg)',
+              background:
+                'linear-gradient(155deg, rgba(226,225,220,0.82) 0%, rgba(246,246,243,0.68) 65%, rgba(255,255,255,0.28) 100%)',
             }}
             aria-hidden="true"
           />
 
-          {/* Back Right Slim Dark Curved Rim Sliver (behind Architecture) */}
+          {/* Back-Right Slim Dark Curved Carousel Rim */}
           <div
-            className="pointer-events-none absolute bottom-[31%] right-[12%] z-[6] hidden h-[122px] w-[76px] overflow-hidden rounded-[20px] border border-white/65 opacity-80 shadow-md sm:block md:right-[14%]"
+            className="pointer-events-none absolute bottom-[28%] right-[10%] z-[7] hidden h-[132px] w-[96px] overflow-hidden rounded-[22px] border border-white/70 opacity-85 shadow-md sm:block md:right-[12%]"
             style={{
               transformOrigin: 'left center',
-              transform: 'perspective(900px) rotateY(-64deg) rotateZ(6deg) skewY(10deg)',
+              transform: 'perspective(460px) rotateY(-64deg) rotateZ(4deg) skewY(11deg)',
             }}
             aria-hidden="true"
           >
@@ -252,19 +251,19 @@ export default function HeroSection({
             />
           </div>
 
-          {/* USER'S CROPPED B&W PORTRAIT — Strictly z-10 (front cards at z-20+ NEVER slice into it!) */}
+          {/* USER'S CROPPED B&W PORTRAIT — BIG, HEROIC, 100% OPEN FACE */}
           <img
             src={settings.portrait_url || '/images/irfan-portrait.png'}
             alt={`${settings.owner_name} portrait`}
-            className="pointer-events-none relative z-10 h-full max-h-[472px] w-auto select-none object-contain object-bottom mix-blend-multiply [filter:contrast(1.06)]"
+            className="pointer-events-none relative z-10 h-full max-h-[490px] w-auto select-none object-contain object-bottom mix-blend-multiply [filter:contrast(1.06)]"
           />
 
-          {/* CARD [2] — Left Lower REAL B&W Mountain Photo (z-15, curving inward!) */}
+          {/* [2] LEFT-LOWER REAL B&W MOUNTAIN PHOTO — dramatic wide curved bend! */}
           <div
-            className="pointer-events-none absolute bottom-[17%] left-[8%] z-[15] hidden h-[138px] w-[166px] overflow-hidden rounded-[24px] border border-white/85 bg-white shadow-[0_26px_54px_-22px_rgba(17,17,16,0.36)] sm:block md:left-[10%]"
+            className="pointer-events-none absolute bottom-[16%] left-[10%] z-[16] hidden h-[132px] w-[196px] overflow-hidden rounded-[24px] border border-white/85 bg-white shadow-[0_26px_54px_-22px_rgba(17,17,16,0.34)] sm:block md:left-[12%]"
             style={{
               transformOrigin: 'right center',
-              transform: 'perspective(900px) rotateY(42deg) rotateZ(-6deg) skewY(-7deg)',
+              transform: 'perspective(490px) rotateY(46deg) rotateZ(-5deg) skewY(-8deg)',
             }}
             aria-hidden="true"
           >
@@ -275,87 +274,87 @@ export default function HeroSection({
             />
           </div>
 
-          {/* CARD [3] — Upper-Left Front Curved Frosted Card (`Applied AI`, z-22, completely crisp & clear!) */}
+          {/* [3] UPPER-LEFT CURVED FROSTED CARD — Applied AI (wide, sleek, clear of face & lips!) */}
           <div
-            className="pointer-events-none absolute bottom-[52%] left-[13%] z-[22] hidden w-[212px] rounded-[22px] border border-white/95 px-4 py-4 shadow-[0_24px_50px_-22px_rgba(17,17,16,0.22)] backdrop-blur-xl sm:block md:left-[15%]"
+            className="pointer-events-none absolute bottom-[52%] left-[11%] z-[22] hidden h-[86px] w-[224px] items-center rounded-[22px] border border-white/95 px-4 shadow-[0_24px_48px_-22px_rgba(17,17,16,0.20)] backdrop-blur-xl sm:flex md:left-[13%]"
             style={{
               transformOrigin: 'right center',
-              transform: 'perspective(900px) rotateY(22deg) rotateZ(-6deg) skewY(-3deg)',
+              transform: 'perspective(540px) rotateY(28deg) rotateZ(-6deg) skewY(-4deg)',
               background:
-                'linear-gradient(112deg, rgba(255,255,255,0.98) 0%, rgba(248,247,244,0.94) 68%, rgba(226,224,218,0.88) 100%)',
+                'linear-gradient(108deg, rgba(255,255,255,0.98) 0%, rgba(246,245,241,0.92) 55%, rgba(214,212,206,0.74) 100%)',
             }}
           >
             <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#d9f99d] text-[#111110] shadow-xs">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#d9f99d] text-[#111110]">
                 <Cpu className="h-4 w-4" />
               </span>
               <div>
-                <p className="text-[14px] font-semibold leading-tight text-[#111110]">
+                <p className="text-[13.5px] font-semibold leading-tight text-[#111110]">
                   Applied AI
                 </p>
-                <p className="mt-0.5 text-[11px] leading-tight text-[#4c4b46]">
+                <p className="mt-0.5 text-[10.5px] leading-tight text-[#4c4b46]">
                   RAG &amp; grounded agents
                 </p>
               </div>
             </div>
           </div>
 
-          {/* CARD [4] — Lower-Left Front Focal Curved Card (`Full-Stack`, z-24, 100% legible over portrait!) */}
+          {/* [4] LOWER-LEFT FOCAL CURVED FROSTED CARD — Full-Stack (sleek horizontal glass curve over neck/collar!) */}
           <div
-            className="pointer-events-none absolute bottom-[22%] left-[19%] z-[24] hidden w-[228px] rounded-[24px] border border-white px-5 py-4 shadow-[0_28px_56px_-22px_rgba(17,17,16,0.28)] backdrop-blur-xl sm:block md:left-[21%]"
+            className="pointer-events-none absolute bottom-[22%] left-[21%] z-[24] hidden h-[92px] w-[238px] items-center rounded-[24px] border border-white px-5 shadow-[0_28px_56px_-22px_rgba(17,17,16,0.26)] backdrop-blur-xl sm:flex md:left-[23%]"
             style={{
               transformOrigin: 'center center',
-              transform: 'perspective(900px) rotateY(14deg) rotateZ(-3deg) skewY(-2deg)',
+              transform: 'perspective(560px) rotateY(18deg) rotateZ(-4deg) skewY(-2deg)',
               background:
-                'linear-gradient(115deg, rgba(255,255,255,0.99) 0%, rgba(248,247,244,0.95) 70%, rgba(228,226,220,0.90) 100%)',
+                'linear-gradient(112deg, rgba(255,255,255,0.98) 0%, rgba(245,244,240,0.92) 60%, rgba(208,206,200,0.78) 100%)',
             }}
           >
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ddd6fe] text-[#111110] shadow-xs">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ddd6fe] text-[#111110]">
                 <Code2 className="h-4 w-4" />
               </span>
               <div>
-                <p className="text-[15px] font-semibold leading-tight text-[#111110]">
+                <p className="text-[14.5px] font-semibold leading-tight text-[#111110]">
                   Full-Stack
                 </p>
-                <p className="mt-0.5 text-[11.5px] leading-tight text-[#4c4b46]">
+                <p className="mt-0.5 text-[11px] leading-tight text-[#4c4b46]">
                   Next.js, NestJS &amp; Postgres
                 </p>
               </div>
             </div>
           </div>
 
-          {/* CARD [6] — Right Upper Front Curved Card (`Architecture`, z-22) */}
+          {/* [6] RIGHT UPPER CURVED FROSTED CARD — Architecture (sharper inward bend, clear gap above Moon!) */}
           <div
-            className="pointer-events-none absolute bottom-[34%] right-[16%] z-[22] hidden w-[212px] rounded-[22px] border border-white/95 px-4 py-4 shadow-[0_24px_50px_-22px_rgba(17,17,16,0.22)] backdrop-blur-xl sm:block md:right-[18%]"
+            className="pointer-events-none absolute bottom-[36%] right-[13%] z-[22] hidden h-[106px] w-[198px] items-center rounded-[24px] border border-white/95 px-4 shadow-[0_24px_48px_-22px_rgba(17,17,16,0.20)] backdrop-blur-xl sm:flex md:right-[15%]"
             style={{
               transformOrigin: 'left center',
-              transform: 'perspective(900px) rotateY(-24deg) rotateZ(5deg) skewY(3deg)',
+              transform: 'perspective(500px) rotateY(-34deg) rotateZ(5deg) skewY(5deg)',
               background:
-                'linear-gradient(248deg, rgba(255,255,255,0.98) 0%, rgba(248,247,244,0.94) 68%, rgba(226,224,218,0.88) 100%)',
+                'linear-gradient(250deg, rgba(255,255,255,0.98) 0%, rgba(246,245,241,0.92) 62%, rgba(214,212,206,0.76) 100%)',
             }}
           >
             <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#fed7aa] text-[#111110] shadow-xs">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#fed7aa] text-[#111110]">
                 <Layers className="h-4 w-4" />
               </span>
               <div>
-                <p className="text-[14px] font-semibold leading-tight text-[#111110]">
+                <p className="text-[13.5px] font-semibold leading-tight text-[#111110]">
                   Architecture
                 </p>
-                <p className="mt-0.5 text-[11px] leading-tight text-[#4c4b46]">
+                <p className="mt-0.5 text-[10.5px] leading-tight text-[#4c4b46]">
                   Ideas turned into systems
                 </p>
               </div>
             </div>
           </div>
 
-          {/* CARD [5] — Right Lower REAL B&W Crescent Moon Photo (pulled up cleanly inside 900px fold!) */}
+          {/* [5] RIGHT LOWER REAL B&W CRESCENT MOON — sleek curved card cleanly spaced BELOW Card 6! */}
           <div
-            className="pointer-events-none absolute bottom-[12%] right-[17%] z-[18] hidden h-[116px] w-[154px] overflow-hidden rounded-[22px] border border-white/75 bg-[#121211] shadow-[0_28px_56px_-18px_rgba(17,17,16,0.44)] sm:block md:right-[19%]"
+            className="pointer-events-none absolute bottom-[11%] right-[15%] z-[18] hidden h-[106px] w-[160px] overflow-hidden rounded-[22px] border border-white/75 bg-[#121211] shadow-[0_26px_52px_-18px_rgba(17,17,16,0.44)] sm:block md:right-[17%]"
             style={{
               transformOrigin: 'left center',
-              transform: 'perspective(900px) rotateY(-28deg) rotateZ(5deg) skewY(4deg)',
+              transform: 'perspective(490px) rotateY(-38deg) rotateZ(5deg) skewY(7deg)',
             }}
             aria-hidden="true"
           >

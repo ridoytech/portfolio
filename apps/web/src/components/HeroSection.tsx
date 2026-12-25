@@ -23,37 +23,37 @@ export default function HeroSection({
   return (
     <section
       id="home"
-      className="relative overflow-hidden border-b border-[#eceae4] bg-[#fafaf8] pt-6 md:pt-8"
+      className="relative overflow-hidden border-b border-[#eceae4] bg-[#fafaf8] pt-5 md:pt-7"
     >
-      {/* Full-Canvas Exact Reference Hero Stage */}
-      <div className="relative mx-auto min-h-[700px] max-w-[1400px] px-5 sm:min-h-[740px] md:px-8 lg:min-h-[790px]">
-        {/* Delicate Curved SVG Connector Lines (exact left & right arcs) */}
+      {/* Full-Width Balanced Canvas (no squeezed middle gap on wide monitors!) */}
+      <div className="relative mx-auto min-h-[700px] w-full max-w-[1800px] px-6 sm:min-h-[740px] md:px-10 lg:min-h-[790px] lg:px-16">
+        {/* Delicate Curved SVG Connector Lines spanning edge-to-orbit */}
         <svg
-          viewBox="0 0 1400 790"
+          viewBox="0 0 1800 790"
           fill="none"
           preserveAspectRatio="none"
           className="pointer-events-none absolute inset-0 z-10 hidden h-full w-full lg:block"
           aria-hidden="true"
         >
-          {/* Left card bottom -> outer left orbit card */}
+          {/* Left card bottom -> outer left orbit ring (Card 1/2) */}
           <path
-            d="M 185 385 C 185 505, 290 545, 425 510"
+            d="M 218 402 C 218 545, 420 580, 620 532"
             stroke="#d8d5cc"
             strokeWidth="1.25"
             fill="none"
           />
-          {/* Right card bottom -> outer right orbit card */}
+          {/* Right card bottom -> outer right orbit ring (Card 6) */}
           <path
-            d="M 1190 455 C 1150 560, 1045 585, 935 552"
+            d="M 1572 478 C 1510 600, 1320 620, 1140 572"
             stroke="#d8d5cc"
             strokeWidth="1.25"
             fill="none"
           />
         </svg>
 
-        {/* === RIGHT TOP: Rotating Circular Badge === */}
-        <div className="pointer-events-none absolute right-[6%] top-[10%] z-20 hidden lg:block xl:right-[8.5%]">
-          <div className="relative flex h-[106px] w-[106px] items-center justify-center">
+        {/* === RIGHT TOP: Rotating Circular Badge (balanced right margin) === */}
+        <div className="pointer-events-none absolute right-[5%] top-[9%] z-20 hidden lg:block xl:right-[6%]">
+          <div className="relative flex h-[112px] w-[112px] items-center justify-center">
             <svg
               viewBox="0 0 120 120"
               className="animate-spin-slow h-full w-full"
@@ -82,24 +82,24 @@ export default function HeroSection({
           </div>
         </div>
 
-        {/* === LEFT TOP: Tilted Floating White Card === */}
-        <div className="animate-float-gentle absolute left-[5.5%] top-[23%] z-30 hidden min-h-[208px] w-[186px] -rotate-[8deg] flex-col justify-between rounded-[26px] border border-[#eeece6] bg-white p-5 shadow-[0_22px_50px_-24px_rgba(17,17,16,0.14)] lg:flex xl:left-[7.5%]">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#f5f4f0] text-[#111110]">
+        {/* === LEFT TOP: Tall Tilted White Card === */}
+        <div className="animate-float-gentle absolute left-[4.5%] top-[23%] z-30 hidden min-h-[224px] w-[204px] -rotate-[8deg] flex-col justify-between rounded-[28px] border border-[#eeece6] bg-white p-6 shadow-[0_24px_54px_-24px_rgba(17,17,16,0.14)] lg:flex xl:left-[6%]">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f5f4f0] text-[#111110]">
             <AudioLines className="h-5 w-5" />
           </div>
-          <div className="mt-4">
-            <p className="text-[15px] font-semibold leading-[1.22] tracking-[-0.015em] text-[#111110]">
+          <div className="mt-5">
+            <p className="text-[16px] font-semibold leading-[1.22] tracking-[-0.015em] text-[#111110]">
               {settings.hero_left_card_title}
             </p>
-            <p className="mt-2 text-[11.5px] leading-[1.45] text-[#75736c]">
+            <p className="mt-2 text-[12px] leading-[1.45] text-[#75736c]">
               {settings.hero_left_card_subtitle}
             </p>
           </div>
         </div>
 
-        {/* === RIGHT MID: Tilted Floating White Card === */}
+        {/* === RIGHT MID: Tall Tilted White Card === */}
         <div
-          className="animate-float-gentle absolute right-[5.5%] top-[33%] z-30 hidden min-h-[208px] w-[186px] rotate-[7deg] flex-col justify-between rounded-[26px] border border-[#eeece6] bg-white p-5 shadow-[0_22px_50px_-24px_rgba(17,17,16,0.14)] lg:flex xl:right-[7.5%]"
+          className="animate-float-gentle absolute right-[4.5%] top-[33%] z-30 hidden min-h-[224px] w-[204px] rotate-[7deg] flex-col justify-between rounded-[28px] border border-[#eeece6] bg-white p-6 shadow-[0_24px_54px_-24px_rgba(17,17,16,0.14)] lg:flex xl:right-[6%]"
           style={{ animationDelay: '1.1s' }}
         >
           <div className="flex items-center -space-x-2">
@@ -116,20 +116,20 @@ export default function HeroSection({
               <Plus className="h-3.5 w-3.5" />
             </span>
           </div>
-          <div className="mt-4">
-            <p className="text-[15px] font-semibold leading-[1.22] tracking-[-0.015em] text-[#111110]">
+          <div className="mt-5">
+            <p className="text-[16px] font-semibold leading-[1.22] tracking-[-0.015em] text-[#111110]">
               {settings.hero_right_card_title}
             </p>
-            <p className="mt-2 text-[11.5px] leading-[1.45] text-[#75736c]">
+            <p className="mt-2 text-[12px] leading-[1.45] text-[#75736c]">
               {settings.hero_right_card_subtitle}
             </p>
           </div>
         </div>
 
         {/* === LEFT BOTTOM: Social Proof + Avatars === */}
-        <div className="absolute bottom-[9%] left-[5.5%] z-30 hidden max-w-[185px] lg:block xl:left-[7.5%]">
-          <span className="mb-2.5 block h-px w-5 bg-[#d4d1c9]" />
-          <p className="text-[12px] leading-[1.45] text-[#5f5e59]">
+        <div className="absolute bottom-[9%] left-[4.5%] z-30 hidden max-w-[205px] lg:block xl:left-[6%]">
+          <span className="mb-2.5 block h-px w-6 bg-[#d4d1c9]" />
+          <p className="text-[12.5px] leading-[1.45] text-[#5f5e59]">
             {settings.hero_social_proof}
           </p>
           <div className="mt-3 flex items-center -space-x-1.5">
@@ -150,7 +150,7 @@ export default function HeroSection({
         </div>
 
         {/* === RIGHT BOTTOM: Sparkle + Tagline === */}
-        <div className="absolute bottom-[10%] right-[5.5%] z-30 hidden text-left lg:block xl:right-[7.5%]">
+        <div className="absolute bottom-[10%] right-[4.5%] z-30 hidden text-left lg:block xl:right-[6%]">
           <svg
             viewBox="0 0 24 24"
             className="mb-2.5 h-5 w-5 text-[#111110]"
@@ -160,8 +160,8 @@ export default function HeroSection({
             <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z" />
           </svg>
           <div className="flex items-start gap-2.5">
-            <span className="mt-2 block h-px w-5 bg-[#d4d1c9]" />
-            <p className="text-[12.5px] font-medium leading-[1.35] text-[#5f5e59]">
+            <span className="mt-2 block h-px w-6 bg-[#d4d1c9]" />
+            <p className="text-[13px] font-medium leading-[1.35] text-[#5f5e59]">
               {taglineLines.map((line, i) => (
                 <span key={i} className="block">
                   {line}
@@ -172,13 +172,13 @@ export default function HeroSection({
         </div>
 
         {/* === CENTER TOP: Editorial Serif Headline, Subtitle & CTAs === */}
-        <div className="relative z-20 mx-auto max-w-[720px] pt-2 text-center md:pt-4">
-          <h1 className="font-editorial text-[52px] font-normal leading-[0.94] tracking-[-0.028em] text-[#111110] sm:text-[68px] md:text-[84px]">
+        <div className="relative z-20 mx-auto max-w-[780px] pt-2 text-center md:pt-4">
+          <h1 className="font-editorial text-[54px] font-normal leading-[0.94] tracking-[-0.028em] text-[#111110] sm:text-[72px] md:text-[88px]">
             <span className="block">{settings.hero_title_line1}</span>
             <span className="block italic text-[#171715]">{settings.hero_title_line2}</span>
           </h1>
 
-          <p className="mx-auto mt-4 max-w-[500px] text-[15px] leading-[1.55] text-[#5f5e59] md:text-[16px]">
+          <p className="mx-auto mt-4 max-w-[540px] text-[15px] leading-[1.55] text-[#5f5e59] md:text-[16.5px]">
             {settings.hero_subtitle}
           </p>
 
@@ -202,168 +202,177 @@ export default function HeroSection({
           </div>
         </div>
 
-        {/* === CENTER BOTTOM: Cropped Portrait + EXACT 7-Card Curved 3D Orbit Ring === */}
+        {/* === CENTER BOTTOM: Exact 7-Card Revolving Cylindrical Orbit Ring Around Portrait === */}
         <div
-          className="relative mx-auto mt-4 flex h-[340px] w-full max-w-[820px] items-end justify-center sm:h-[410px] md:mt-1 md:h-[455px] lg:h-[468px]"
-          style={{ perspective: '980px' }}
+          className="relative mx-auto mt-4 flex h-[360px] w-full max-w-[920px] items-end justify-center sm:h-[420px] md:mt-0 md:h-[468px] lg:h-[480px]"
+          style={{ perspective: '880px' }}
         >
-          {/* Soft ambient glow behind head */}
+          {/* Soft ambient halo behind skull so curved frosted cards pop */}
           <div
-            className="pointer-events-none absolute bottom-10 left-1/2 h-[300px] w-[420px] -translate-x-1/2 rounded-full bg-white/85 blur-3xl"
+            className="pointer-events-none absolute bottom-10 left-1/2 h-[320px] w-[480px] -translate-x-1/2 rounded-full bg-white/90 blur-3xl"
             aria-hidden="true"
           />
 
-          {/* [1] BACK-LEFT UPPER CURVED PHOTO CARD (Faded mist landscape) */}
+          {/* Orbit Cylinder Wrapper */}
           <div
-            className="pointer-events-none absolute bottom-[44%] left-[4%] z-[6] hidden h-[96px] w-[112px] overflow-hidden rounded-[18px] border border-white/75 opacity-60 shadow-sm sm:block md:left-[8%]"
-            style={{
-              transform: 'rotateY(52deg) rotateZ(-6deg) skewY(-8deg)',
-              transformStyle: 'preserve-3d',
-            }}
-            aria-hidden="true"
+            className="relative flex h-full w-full items-end justify-center"
+            style={{ transformStyle: 'preserve-3d' }}
           >
-            <img
-              src="/images/orbit-mountain.jpg"
-              alt=""
-              className="h-full w-full scale-125 object-cover object-top grayscale opacity-45 blur-[0.5px]"
+            {/* CARD [1] — Far Left Upper, curving AWAY into the background cylinder */}
+            <div
+              className="pointer-events-none absolute bottom-[40%] left-[12%] z-[6] hidden h-[116px] w-[112px] overflow-hidden rounded-[20px] border border-white/80 bg-white/75 opacity-75 shadow-[0_18px_36px_-18px_rgba(17,17,16,0.22)] sm:block md:left-[15%]"
+              style={{
+                transformOrigin: 'right center',
+                transform: 'rotateY(62deg) rotateZ(-4deg) skewY(-10deg) translateZ(-24px)',
+              }}
+              aria-hidden="true"
+            >
+              <img
+                src="/images/orbit-mountain.jpg"
+                alt=""
+                className="h-full w-full scale-125 object-cover object-top grayscale opacity-55"
+              />
+            </div>
+
+            {/* CARD [2] — Left Lower, REAL B&W Mountain Photo curving around lower-left arc */}
+            <div
+              className="pointer-events-none absolute bottom-[16%] left-[11%] z-[13] hidden h-[138px] w-[166px] overflow-hidden rounded-[24px] border border-white/85 bg-white shadow-[0_26px_54px_-22px_rgba(17,17,16,0.36)] sm:block md:left-[13%]"
+              style={{
+                transformOrigin: 'right center',
+                transform: 'rotateY(46deg) rotateZ(-6deg) skewY(-8deg)',
+              }}
+              aria-hidden="true"
+            >
+              <img
+                src="/images/orbit-mountain.jpg"
+                alt=""
+                className="h-full w-full object-cover grayscale contrast-125"
+              />
+            </div>
+
+            {/* CARD [7] — Top-Right Back Faded Frosted Glass Card (curving away behind crown) */}
+            <div
+              className="pointer-events-none absolute bottom-[47%] right-[19%] z-[7] hidden h-[112px] w-[118px] rounded-[22px] border border-white/85 bg-gradient-to-br from-[#e2e0da]/75 via-[#f4f3ef]/70 to-white/35 backdrop-blur-md sm:block md:right-[21%]"
+              style={{
+                transformOrigin: 'left center',
+                transform: 'rotateY(-48deg) rotateZ(5deg) skewY(7deg) translateZ(-18px)',
+              }}
+              aria-hidden="true"
             />
-          </div>
 
-          {/* [2] MID-LEFT REAL B&W MOUNTAIN PHOTO CARD (curved inward) */}
-          <div
-            className="pointer-events-none absolute bottom-[22%] left-[5%] z-[13] hidden h-[126px] w-[138px] overflow-hidden rounded-[22px] border border-white/80 bg-white shadow-[0_24px_48px_-20px_rgba(17,17,16,0.34)] sm:block md:left-[7%]"
-            style={{
-              transform: 'rotateY(42deg) rotateZ(-10deg) skewY(-6deg)',
-              transformStyle: 'preserve-3d',
-            }}
-            aria-hidden="true"
-          >
+            {/* Back Right Slim Dark Curved Rim Sliver (completes revolving 360° carousel illusion) */}
+            <div
+              className="pointer-events-none absolute bottom-[30%] right-[12%] z-[8] hidden h-[126px] w-[82px] overflow-hidden rounded-[20px] border border-white/65 opacity-85 shadow-md sm:block md:right-[14%]"
+              style={{
+                transformOrigin: 'left center',
+                transform: 'rotateY(-66deg) rotateZ(6deg) skewY(11deg) translateZ(-14px)',
+              }}
+              aria-hidden="true"
+            >
+              <img
+                src="/images/orbit-moon.jpg"
+                alt=""
+                className="h-full w-full object-cover grayscale contrast-125"
+              />
+            </div>
+
+            {/* USER'S CROPPED B&W PORTRAIT — Centerpiece */}
             <img
-              src="/images/orbit-mountain.jpg"
-              alt=""
-              className="h-full w-full object-cover grayscale contrast-115"
+              src={settings.portrait_url || '/images/irfan-portrait.png'}
+              alt={`${settings.owner_name} portrait`}
+              className="pointer-events-none relative z-10 h-full max-h-[472px] w-auto select-none object-contain object-bottom mix-blend-multiply [filter:contrast(1.06)]"
             />
-          </div>
 
-          {/* [5] TOP-RIGHT BACK FADED GLASS CARD (tucked behind right crown) */}
-          <div
-            className="pointer-events-none absolute bottom-[55%] right-[16%] z-[6] hidden h-[94px] w-[108px] rounded-[20px] border border-white/75 bg-gradient-to-br from-[#e2e0da]/75 via-white/60 to-white/35 backdrop-blur-md sm:block md:right-[19%]"
-            style={{
-              transform: 'rotateY(-36deg) rotateZ(10deg) skewY(6deg)',
-              transformStyle: 'preserve-3d',
-            }}
-            aria-hidden="true"
-          />
-
-          {/* [Extra right-edge sliver dark curved card for full 360° carousel depth] */}
-          <div
-            className="pointer-events-none absolute bottom-[38%] right-[7%] z-[7] hidden h-[108px] w-[72px] overflow-hidden rounded-[18px] border border-white/65 opacity-75 sm:block md:right-[9%]"
-            style={{
-              transform: 'rotateY(-64deg) rotateZ(8deg) skewY(8deg)',
-              transformStyle: 'preserve-3d',
-            }}
-            aria-hidden="true"
-          >
-            <img
-              src="/images/orbit-moon.jpg"
-              alt=""
-              className="h-full w-full object-cover grayscale contrast-125"
-            />
-          </div>
-
-          {/* USER'S CROPPED B&W PORTRAIT — Dead-Center, Heroic, Seamless Multiply Blend */}
-          <img
-            src={settings.portrait_url || '/images/irfan-portrait.png'}
-            alt={`${settings.owner_name} portrait`}
-            className="pointer-events-none relative z-10 h-full max-h-[465px] w-auto select-none object-contain object-bottom mix-blend-multiply [filter:contrast(1.06)]"
-          />
-
-          {/* [3] FRONT-LEFT UPPER FROSTED GLASS CARD — Applied AI (Lime badge, clear of face & lips) */}
-          <div
-            className="glass-orbit-card pointer-events-none absolute bottom-[52%] left-[7%] z-20 hidden w-[198px] rounded-[22px] px-4 py-3.5 sm:block md:left-[9%]"
-            style={{
-              transform: 'rotateY(24deg) rotateZ(-9deg) skewY(-3deg)',
-              background:
-                'linear-gradient(125deg, rgba(255,255,255,0.97) 0%, rgba(255,255,255,0.92) 60%, rgba(255,255,255,0.78) 100%)',
-            }}
-          >
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#d9f99d] text-[#111110]">
-                <Cpu className="h-4 w-4" />
-              </span>
-              <div>
-                <p className="text-[13.5px] font-semibold leading-tight text-[#111110]">
-                  Applied AI
-                </p>
-                <p className="mt-0.5 text-[10.5px] leading-tight text-[#5a5954]">
-                  RAG &amp; grounded agents
-                </p>
+            {/* CARD [3] — Upper-Left Front Curved Frosted Glass Card (`Applied AI` / Lime badge) */}
+            <div
+              className="pointer-events-none absolute bottom-[52%] left-[19%] z-20 hidden w-[212px] rounded-[22px] border border-white/90 px-4 py-4 shadow-[0_24px_50px_-22px_rgba(17,17,16,0.22)] backdrop-blur-xl sm:block md:left-[21%]"
+              style={{
+                transformOrigin: 'right center',
+                transform: 'rotateY(24deg) rotateZ(-6deg) skewY(-3deg)',
+                background:
+                  'linear-gradient(112deg, rgba(255,255,255,0.96) 0%, rgba(246,245,241,0.88) 58%, rgba(210,209,204,0.68) 100%)',
+              }}
+            >
+              <div className="flex items-center gap-3">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#d9f99d] text-[#111110] shadow-xs">
+                  <Cpu className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="text-[14px] font-semibold leading-tight text-[#111110]">
+                    Applied AI
+                  </p>
+                  <p className="mt-0.5 text-[11px] leading-tight text-[#4c4b46]">
+                    RAG &amp; grounded agents
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* [4] FRONT-LEFT LOWER FOCAL FROSTED GLASS CARD — Full-Stack (Lavender badge) */}
-          <div
-            className="glass-orbit-card pointer-events-none absolute bottom-[22%] left-[19%] z-20 hidden w-[216px] rounded-[24px] px-5 py-4 sm:block md:left-[21%]"
-            style={{
-              transform: 'rotateY(14deg) rotateZ(-5deg) skewY(-2deg)',
-              background:
-                'linear-gradient(120deg, rgba(255,255,255,0.96) 0%, rgba(250,250,248,0.88) 65%, rgba(255,255,255,0.68) 100%)',
-            }}
-          >
-            <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ddd6fe] text-[#111110]">
-                <Code2 className="h-4 w-4" />
-              </span>
-              <div>
-                <p className="text-[15px] font-semibold leading-tight text-[#111110]">
-                  Full-Stack
-                </p>
-                <p className="mt-0.5 text-[11px] leading-tight text-[#5a5954]">
-                  Next.js, NestJS &amp; Postgres
-                </p>
+            {/* CARD [4] — Lower-Left Front Focal Curved Frosted Glass Card (`Full-Stack` / Lavender badge) */}
+            <div
+              className="pointer-events-none absolute bottom-[22%] left-[25%] z-20 hidden w-[228px] rounded-[24px] border border-white/95 px-5 py-4.5 shadow-[0_28px_56px_-22px_rgba(17,17,16,0.26)] backdrop-blur-xl sm:block md:left-[27%]"
+              style={{
+                transformOrigin: 'center center',
+                transform: 'rotateY(14deg) rotateZ(-3deg) skewY(-2deg)',
+                background:
+                  'linear-gradient(115deg, rgba(255,255,255,0.98) 0%, rgba(244,243,239,0.90) 64%, rgba(206,204,198,0.74) 100%)',
+              }}
+            >
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ddd6fe] text-[#111110] shadow-xs">
+                  <Code2 className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="text-[15px] font-semibold leading-tight text-[#111110]">
+                    Full-Stack
+                  </p>
+                  <p className="mt-0.5 text-[11.5px] leading-tight text-[#4c4b46]">
+                    Next.js, NestJS &amp; Postgres
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* [6] FRONT-RIGHT UPPER FROSTED GLASS CARD — Architecture (Amber badge) */}
-          <div
-            className="glass-orbit-card pointer-events-none absolute bottom-[34%] right-[11%] z-20 hidden w-[198px] rounded-[22px] px-4 py-3.5 sm:block md:right-[12%]"
-            style={{
-              transform: 'rotateY(-26deg) rotateZ(7deg) skewY(3deg)',
-              background:
-                'linear-gradient(235deg, rgba(255,255,255,0.96) 0%, rgba(250,250,248,0.88) 60%, rgba(255,255,255,0.62) 100%)',
-            }}
-          >
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#fed7aa] text-[#111110]">
-                <Layers className="h-4 w-4" />
-              </span>
-              <div>
-                <p className="text-[13.5px] font-semibold leading-tight text-[#111110]">
-                  Architecture
-                </p>
-                <p className="mt-0.5 text-[10.5px] leading-tight text-[#5a5954]">
-                  Ideas turned into systems
-                </p>
+            {/* CARD [6] — Right Upper Front Curved Frosted Glass Card (`Architecture` / Amber badge) */}
+            <div
+              className="pointer-events-none absolute bottom-[32%] right-[16%] z-20 hidden w-[212px] rounded-[22px] border border-white/92 px-4 py-4 shadow-[0_24px_50px_-22px_rgba(17,17,16,0.22)] backdrop-blur-xl sm:block md:right-[18%]"
+              style={{
+                transformOrigin: 'left center',
+                transform: 'rotateY(-28deg) rotateZ(5deg) skewY(4deg)',
+                background:
+                  'linear-gradient(248deg, rgba(255,255,255,0.96) 0%, rgba(246,245,241,0.90) 62%, rgba(214,212,206,0.72) 100%)',
+              }}
+            >
+              <div className="flex items-center gap-3">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#fed7aa] text-[#111110] shadow-xs">
+                  <Layers className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="text-[14px] font-semibold leading-tight text-[#111110]">
+                    Architecture
+                  </p>
+                  <p className="mt-0.5 text-[11px] leading-tight text-[#4c4b46]">
+                    Ideas turned into systems
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* [7] RIGHT-LOWER REAL B&W MOON/PLANET PHOTO CARD (curved inward) */}
-          <div
-            className="pointer-events-none absolute bottom-[12%] right-[11%] z-[19] hidden h-[116px] w-[142px] overflow-hidden rounded-[22px] border border-white/60 bg-[#141413] shadow-[0_24px_48px_-18px_rgba(17,17,16,0.42)] sm:block md:right-[12%]"
-            style={{
-              transform: 'rotateY(-28deg) rotateZ(8deg) skewY(4deg)',
-              transformStyle: 'preserve-3d',
-            }}
-            aria-hidden="true"
-          >
-            <img
-              src="/images/orbit-moon.jpg"
-              alt=""
-              className="h-full w-full object-cover grayscale contrast-115"
-            />
+            {/* CARD [5] — Right Lower REAL B&W Crescent Moon Photo curving directly under Card 6 */}
+            <div
+              className="pointer-events-none absolute bottom-[8%] right-[17%] z-[19] hidden h-[122px] w-[158px] overflow-hidden rounded-[22px] border border-white/70 bg-[#121211] shadow-[0_28px_56px_-18px_rgba(17,17,16,0.44)] sm:block md:right-[19%]"
+              style={{
+                transformOrigin: 'left center',
+                transform: 'rotateY(-32deg) rotateZ(6deg) skewY(5deg)',
+              }}
+              aria-hidden="true"
+            >
+              <img
+                src="/images/orbit-moon.jpg"
+                alt=""
+                className="h-full w-full object-cover grayscale contrast-125"
+              />
+            </div>
           </div>
         </div>
       </div>

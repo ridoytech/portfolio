@@ -1,0 +1,19 @@
+{
+  "name": "irfan-portfolio-monorepo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Dynamic personal portfolio for Irfan Hasan (irfanhasan.xyz) — Next.js + NestJS + Supabase PostgreSQL",
+  "workspaces": [
+    "apps/web",
+    "apps/api"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=apps/web",
+    "dev:api": "npm run start:dev --workspace=apps/api",
+    "build": "npm run build --workspace=apps/api && npm run build --workspace=apps/web",
+    "build:web": "npm run build --workspace=apps/web",
+    "build:api": "npm run build --workspace=apps/api",
+    "start:web": "npm run start --workspace=apps/web",
+    "start:api": "npm run start:prod --workspace=apps/api"
+  }
+}

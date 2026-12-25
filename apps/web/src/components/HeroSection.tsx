@@ -278,13 +278,13 @@ export default function HeroSection({
             className="pointer-events-none relative z-10 h-full max-h-[465px] w-auto select-none object-contain object-bottom mix-blend-multiply [filter:contrast(1.06)]"
           />
 
-          {/* [3] FRONT-LEFT UPPER FROSTED GLASS CARD — Applied AI (Lime badge) */}
+          {/* [3] FRONT-LEFT UPPER FROSTED GLASS CARD — Applied AI (Lime badge, clear of face & lips) */}
           <div
-            className="glass-orbit-card pointer-events-none absolute bottom-[51%] left-[12%] z-20 hidden w-[198px] rounded-[22px] px-4 py-3.5 sm:block md:left-[14%]"
+            className="glass-orbit-card pointer-events-none absolute bottom-[52%] left-[7%] z-20 hidden w-[198px] rounded-[22px] px-4 py-3.5 sm:block md:left-[9%]"
             style={{
               transform: 'rotateY(24deg) rotateZ(-9deg) skewY(-3deg)',
               background:
-                'linear-gradient(125deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.82) 55%, rgba(255,255,255,0.52) 100%)',
+                'linear-gradient(125deg, rgba(255,255,255,0.97) 0%, rgba(255,255,255,0.92) 60%, rgba(255,255,255,0.78) 100%)',
             }}
           >
             <div className="flex items-center gap-2.5">

@@ -42,13 +42,23 @@ body {
 }
 
 .glass-orbit-card {
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.82);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(250, 250, 248, 0.56) 65%,
+    rgba(255, 255, 255, 0.34) 100%
+  );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.88);
   box-shadow:
-    0 18px 40px -18px rgba(17, 17, 16, 0.14),
-    0 1px 0 rgba(255, 255, 255, 0.9) inset;
+    0 20px 44px -20px rgba(17, 17, 16, 0.18),
+    0 1px 0 rgba(255, 255, 255, 0.95) inset;
+}
+
+.orbit-dark-card {
+  box-shadow: 0 22px 44px -20px rgba(17, 17, 16, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
 .editorial-card {

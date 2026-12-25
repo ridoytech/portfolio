@@ -166,11 +166,11 @@ export default function HeroSection({
 
         {/* Centerpiece Stage: Cropped Dead-Center Portrait + True 3D Orbit Ring */}
         <div
-          className="relative mx-auto mt-4 h-[340px] w-full max-w-[1160px] sm:h-[400px] md:-mt-3 md:h-[450px] lg:h-[470px]"
+          className="relative mx-auto mt-3 h-[330px] w-full max-w-[1160px] sm:h-[385px] md:-mt-3 md:h-[420px] lg:h-[440px]"
           style={{ perspective: '1200px' }}
         >
           {/* Bottom-Left Social Proof (Horizontally aligned with Bottom-Right tagline) */}
-          <div className="absolute bottom-9 left-[1.5%] z-30 hidden max-w-[195px] md:block xl:left-[3%]">
+          <div className="absolute bottom-11 left-[1.5%] z-30 hidden max-w-[195px] lg:block xl:left-[3%]">
             <span className="mb-2.5 block h-px w-6 bg-[#d6d3cb]" />
             <p className="text-[12px] leading-[1.45] text-[#5f5e59]">
               {settings.hero_social_proof}
@@ -195,7 +195,7 @@ export default function HeroSection({
           </div>
 
           {/* Bottom-Right Sparkle + Tagline */}
-          <div className="absolute bottom-10 right-[1.5%] z-30 hidden text-left md:block xl:right-[3%]">
+          <div className="absolute bottom-12 right-[1.5%] z-30 hidden text-left lg:block xl:right-[3%]">
             <svg
               viewBox="0 0 24 24"
               className="mb-2.5 h-5 w-5 text-[#111110]"
@@ -240,7 +240,7 @@ export default function HeroSection({
 
             {/* LEFT DARK MONOCHROME VISUAL CARD (Matches mountain visual card on Mindly ref) */}
             <div
-              className="orbit-dark-card pointer-events-none absolute bottom-[18%] left-[9%] z-[12] hidden h-[112px] w-[132px] overflow-hidden rounded-[20px] bg-white sm:left-[12%] sm:block md:left-[11%]"
+              className="orbit-dark-card pointer-events-none absolute bottom-[17%] left-[2%] z-[12] hidden h-[108px] w-[126px] overflow-hidden rounded-[20px] bg-white sm:left-[4%] sm:block md:left-[5%]"
               style={{ transform: 'rotateY(36deg) rotateZ(-10deg) skewY(2deg)' }}
               aria-hidden="true"
             >
@@ -260,7 +260,7 @@ export default function HeroSection({
 
             {/* RIGHT DARK MONOCHROME VISUAL CARD (Matches moon/planet card on Mindly ref) */}
             <div
-              className="orbit-dark-card pointer-events-none absolute bottom-[16%] right-[11%] z-[12] hidden h-[106px] w-[130px] overflow-hidden rounded-[20px] bg-[#161615] sm:right-[13%] sm:block md:right-[12%]"
+              className="orbit-dark-card pointer-events-none absolute bottom-[16%] right-[4%] z-[12] hidden h-[106px] w-[128px] overflow-hidden rounded-[20px] bg-[#161615] sm:right-[6%] sm:block md:right-[7%]"
               style={{ transform: 'rotateY(-34deg) rotateZ(8deg) skewY(-2deg)' }}
               aria-hidden="true"
             >
@@ -287,9 +287,9 @@ export default function HeroSection({
               className="pointer-events-none relative z-10 h-full max-h-[455px] w-auto select-none object-contain object-bottom mix-blend-multiply [filter:contrast(1.06)]"
             />
 
-            {/* FRONT-LEFT UPPER FROSTED CARD — Applied AI (Lime Badge) */}
+            {/* FRONT-LEFT UPPER FROSTED CARD — Applied AI (Lime Badge, clear of face & glasses!) */}
             <div
-              className="glass-orbit-card pointer-events-none absolute bottom-[52%] left-[14%] z-20 hidden w-[184px] rounded-[20px] px-4 py-3.5 sm:left-[18%] sm:block md:left-[19%]"
+              className="glass-orbit-card pointer-events-none absolute bottom-[52%] left-[5%] z-20 hidden w-[184px] rounded-[20px] px-4 py-3.5 sm:left-[7%] sm:block md:left-[9%]"
               style={{ transform: 'rotateY(20deg) rotateZ(-9deg)' }}
             >
               <div className="flex items-center gap-2.5">
@@ -307,9 +307,9 @@ export default function HeroSection({
               </div>
             </div>
 
-            {/* FRONT-LEFT LOWER FROSTED CARD — Full-Stack (Lavender Badge, Signature Focal Card) */}
+            {/* FRONT-LEFT LOWER FROSTED CARD — Full-Stack (Lavender Badge, crisp readable rim placement!) */}
             <div
-              className="glass-orbit-card pointer-events-none absolute bottom-[22%] left-[16%] z-20 hidden w-[212px] rounded-[22px] px-5 py-4 sm:left-[21%] sm:block md:left-[22%]"
+              className="glass-orbit-card pointer-events-none absolute bottom-[22%] left-[12%] z-20 hidden w-[206px] rounded-[22px] px-4 py-3.5 sm:left-[14%] sm:block md:left-[14%]"
               style={{ transform: 'rotateY(12deg) rotateZ(-5deg)' }}
             >
               <div className="flex items-center gap-3">

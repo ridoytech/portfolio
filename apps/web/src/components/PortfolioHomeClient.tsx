@@ -21,7 +21,9 @@ import {
   Phone,
   Sparkles,
   Terminal,
+  TrendingUp,
 } from 'lucide-react';
+import DeviceShowcase from './DeviceShowcase';
 import type { PortfolioPayload } from '@/lib/types';
 
 function SectionEyebrow({ children }: { children: React.ReactNode }) {
@@ -127,43 +129,34 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
               className="editorial-card flex flex-col justify-between overflow-hidden rounded-[26px]"
             >
               <div>
-                {project.cover_image_url && (
-                  <Link href={`/projects/${project.slug}`} className="block overflow-hidden border-b border-[#efede7] bg-[#f6f5f1]">
-                    <img
-                      src={project.cover_image_url}
-                      alt={`${project.title} preview`}
-                      className="aspect-[16/10] w-full object-cover transition-transform duration-500 hover:scale-[1.03]"
-                    />
-                  </Link>
-                )}
-                <div className="p-7 pb-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-[#f2f1ed] px-3 py-1 text-[11.5px] font-medium text-[#5f5e59]">
-                      {project.project_type}
-                    </span>
-                    <span className="text-[12px] text-[#8e8c84]">{project.date_range}</span>
-                  </div>
+                <Link href={`/projects/${project.slug}`} className="block">
+                  <DeviceShowcase
+                    title={project.title}
+                    badge={project.project_type}
+                    coverImage={project.cover_image_url}
+                    compact
+                  />
+                </Link>
 
+                <div className="px-6 pt-5">
                   <Link href={`/projects/${project.slug}`} className="group block">
-                    <h3 className="mt-4 text-[20px] font-semibold leading-snug tracking-tight text-[#111110] group-hover:underline">
-                      {project.title}
-                    </h3>
-                    <p className="mt-2 text-[14px] leading-relaxed text-[#5f5e59]">
+                    <h3 className="text-[19px] font-semibold leading-[1.28] tracking-[-0.015em] text-[#111110] group-hover:underline">
                       {project.problem_headline}
-                    </p>
+                    </h3>
                   </Link>
 
                   {project.impact_summary && (
-                    <p className="mt-4 rounded-xl bg-[#fafaf8] px-3.5 py-2.5 text-[12.5px] font-medium text-[#111110]">
-                      {project.impact_summary}
+                    <p className="mt-3 flex items-start gap-2 text-[13px] leading-snug text-[#5f5e59]">
+                      <TrendingUp className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#111110]" />
+                      <span>{project.impact_summary}</span>
                     </p>
                   )}
 
                   <div className="mt-4 flex flex-wrap gap-1.5">
-                    {(project.tech_stack || []).slice(0, 5).map((tech) => (
+                    {(project.tech_stack || []).slice(0, 4).map((tech) => (
                       <span
                         key={tech}
-                        className="rounded-full border border-[#e7e5df] px-2.5 py-0.5 text-[11.5px] text-[#5f5e59]"
+                        className="rounded-full border border-[#e7e5df] bg-[#fafaf8] px-2.5 py-0.5 text-[11.5px] font-medium text-[#5f5e59]"
                       >
                         {tech}
                       </span>
@@ -172,24 +165,31 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                 </div>
               </div>
 
-              <div className="mt-6 flex items-center gap-2.5 border-t border-[#f0eee8] px-7 py-5">
+              <div className="mt-6 grid grid-cols-2 gap-2.5 px-6 pb-6">
                 <Link
                   href={`/projects/${project.slug}`}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#111110] px-4 py-2 text-[12.5px] font-medium text-white hover:bg-[#2a2a28]"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#111110] px-4 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-[#2a2a28]"
                 >
                   Case study
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
-                {project.live_url && (
+                {project.live_url ? (
                   <a
                     href={project.live_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center justify-center gap-1 rounded-full border border-[#e7e5df] bg-white px-4 py-2 text-[12.5px] font-medium text-[#111110] hover:border-[#111110]"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#111110] bg-white px-4 py-2.5 text-[13px] font-medium text-[#111110] transition-colors hover:bg-[#111110] hover:text-white"
                   >
-                    Live
+                    Live site
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
+                ) : (
+                  <Link
+                    href={`/projects/${project.slug}`}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#e7e5df] bg-white px-4 py-2.5 text-[13px] font-medium text-[#111110]"
+                  >
+                    Details
+                  </Link>
                 )}
               </div>
             </article>

@@ -129,11 +129,14 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
               className="editorial-card flex flex-col justify-between overflow-hidden rounded-[26px]"
             >
               <div>
-                <Link href={`/projects/${project.slug}`} className="block">
+                <Link href={`/projects/${project.slug}`} className="group block">
                   <DeviceShowcase
                     title={project.title}
                     badge={project.project_type}
                     coverImage={project.cover_image_url}
+                    desktopImage={project.case_study?.desktop_image}
+                    mobileImage={project.case_study?.mobile_image}
+                    mockupMode={project.case_study?.mockup_mode}
                     compact
                   />
                 </Link>
@@ -165,7 +168,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                 </div>
               </div>
 
-              <div className="mt-6 grid grid-cols-2 gap-2.5 px-6 pb-6">
+              <div className={`mt-6 grid gap-2.5 px-6 pb-6 ${project.live_url ? 'grid-cols-2' : 'grid-cols-1'}`}>
                 <Link
                   href={`/projects/${project.slug}`}
                   className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#111110] px-4 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-[#2a2a28]"
@@ -173,7 +176,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                   Case study
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
-                {project.live_url ? (
+                {project.live_url && (
                   <a
                     href={project.live_url}
                     target="_blank"
@@ -183,13 +186,6 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                     Live site
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
-                ) : (
-                  <Link
-                    href={`/projects/${project.slug}`}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#e7e5df] bg-white px-4 py-2.5 text-[13px] font-medium text-[#111110]"
-                  >
-                    Details
-                  </Link>
                 )}
               </div>
             </article>
@@ -228,7 +224,19 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                     {featuredAiProject.problem_headline}
                   </p>
 
-                  <div className="mt-7 grid gap-3 sm:grid-cols-2">
+                  <div className="mt-6">
+                    <DeviceShowcase
+                      title={featuredAiProject.title}
+                      badge={featuredAiProject.project_type}
+                      coverImage={featuredAiProject.cover_image_url}
+                      desktopImage={featuredAiProject.case_study?.desktop_image}
+                      mobileImage={featuredAiProject.case_study?.mobile_image}
+                      mockupMode={featuredAiProject.case_study?.mockup_mode}
+                      compact={false}
+                    />
+                  </div>
+
+                  <div className="mt-6 grid gap-3 sm:grid-cols-2">
                     {(featuredAiProject.highlights || []).map((item, idx) => (
                       <div
                         key={idx}
@@ -284,21 +292,23 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
 
                 <div className="editorial-card flex-1 rounded-[26px] bg-[#fafaf8] p-7">
                   <h3 className="text-[18px] font-semibold text-[#111110]">
-                    Open-source AI engineering
+                    {openSourceProjects.length > 0 ? 'Open-source AI engineering' : 'Recent live platforms'}
                   </h3>
                   <p className="mt-2 text-[13.5px] text-[#5f5e59]">
-                    Clean starter architectures and tools shared openly on GitHub.
+                    {openSourceProjects.length > 0
+                      ? 'Clean starter architectures and tools shared openly on GitHub.'
+                      : 'Production web platforms with booking, bilingual UX, and direct intake.'}
                   </p>
                   <div className="mt-4 space-y-2.5">
-                    {openSourceProjects.slice(0, 2).map((os) => (
+                    {(openSourceProjects.length > 0 ? openSourceProjects : projects.filter((p) => p.id !== featuredAiProject.id)).slice(0, 3).map((item) => (
                       <Link
-                        key={os.id}
-                        href={`/projects/${os.slug}`}
+                        key={item.id}
+                        href={`/projects/${item.slug}`}
                         className="flex items-center justify-between rounded-2xl border border-[#e7e5df] bg-white px-4 py-3 transition-colors hover:border-[#111110]"
                       >
                         <div>
-                          <p className="text-[13.5px] font-semibold text-[#111110]">{os.title}</p>
-                          <p className="text-[12px] text-[#8e8c84]">{os.industry}</p>
+                          <p className="text-[13.5px] font-semibold text-[#111110]">{item.title}</p>
+                          <p className="text-[12px] text-[#8e8c84]">{item.industry}</p>
                         </div>
                         <ArrowUpRight className="h-4 w-4 text-[#5f5e59]" />
                       </Link>

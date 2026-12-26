@@ -39,11 +39,14 @@ export default function ProjectsDirectoryClient({ projects }: { projects: Projec
             className="editorial-card flex flex-col justify-between overflow-hidden rounded-[26px]"
           >
             <div>
-              <Link href={`/projects/${project.slug}`} className="block">
+              <Link href={`/projects/${project.slug}`} className="group block">
                 <DeviceShowcase
                   title={project.title}
                   badge={project.project_type}
                   coverImage={project.cover_image_url}
+                  desktopImage={project.case_study?.desktop_image}
+                  mobileImage={project.case_study?.mobile_image}
+                  mockupMode={project.case_study?.mockup_mode}
                   compact
                 />
               </Link>
@@ -71,7 +74,7 @@ export default function ProjectsDirectoryClient({ projects }: { projects: Projec
                 </div>
               </div>
             </div>
-            <div className="mt-6 grid grid-cols-2 gap-2.5 px-6 pb-6">
+            <div className={`mt-6 grid gap-2.5 px-6 pb-6 ${project.live_url ? 'grid-cols-2' : 'grid-cols-1'}`}>
               <Link
                 href={`/projects/${project.slug}`}
                 className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#111110] px-4 py-2.5 text-[13px] font-medium text-white hover:bg-[#2a2a28]"

@@ -25,6 +25,7 @@ export default async function ProjectDetailPage({
     Array.isArray(cs.decisions) ? cs.decisions : [];
   const flow: string[] = Array.isArray(cs.flow) ? cs.flow : [];
   const results: string[] = Array.isArray(cs.results) ? cs.results : [];
+  const gallery: { url: string; caption?: string }[] = Array.isArray(cs.gallery) ? cs.gallery : [];
 
   return (
     <main className="min-h-screen bg-[#fafaf8]">
@@ -98,6 +99,9 @@ export default async function ProjectDetailPage({
           <DeviceShowcase
             title={project.title}
             coverImage={project.cover_image_url}
+            desktopImage={cs.desktop_image}
+            mobileImage={cs.mobile_image}
+            mockupMode={cs.mockup_mode}
             compact={false}
           />
         </div>
@@ -180,6 +184,27 @@ export default async function ProjectDetailPage({
                         <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#9c9a92]" />
                       )}
                     </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Additional Screenshots Gallery */}
+            {gallery.length > 0 && (
+              <section className="rounded-[26px] border border-[#e7e5df] bg-white p-7 md:p-8">
+                <h2 className="font-editorial text-[32px] leading-none text-[#111110]">
+                  Interface gallery
+                </h2>
+                <div className="mt-5 space-y-5">
+                  {gallery.map((g, i) => (
+                    <figure key={i} className="overflow-hidden rounded-2xl border border-[#eceae3] bg-[#fafaf8]">
+                      <img src={g.url} alt={g.caption || `${project.title} screen ${i + 1}`} className="w-full object-cover" />
+                      {g.caption && (
+                        <figcaption className="border-t border-[#eceae3] bg-white px-4 py-3 text-[13px] text-[#5f5e59]">
+                          {g.caption}
+                        </figcaption>
+                      )}
+                    </figure>
                   ))}
                 </div>
               </section>

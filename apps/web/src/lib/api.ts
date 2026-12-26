@@ -64,7 +64,7 @@ export async function fetchPortfolio(): Promise<PortfolioPayload> {
       ] = await Promise.all([
         supaSelect('site_settings', 'select=*&id=eq.1'),
         supaSelect('hero_stats'),
-        supaSelect('projects'),
+        supaSelect('projects', 'select=*&status=neq.Archived&order=display_order.asc'),
         supaSelect('impact_metrics'),
         supaSelect('experiences'),
         supaSelect('education'),

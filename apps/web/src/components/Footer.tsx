@@ -4,7 +4,7 @@ import type { SiteSettings } from '@/lib/types';
 
 export default function Footer({ settings }: { settings: SiteSettings }) {
   return (
-    <footer className="border-t border-[#e7e5df] bg-[#fafaf8] py-16">
+    <footer className="border-t border-[#e7e5df] bg-[#ffffff] py-16">
       <div className="mx-auto flex max-w-3xl flex-col items-center px-5 text-center">
         <Link href="/" className="text-[24px] font-semibold tracking-tight text-[#111110]">
           {settings.brand_name.replace('.', '')}

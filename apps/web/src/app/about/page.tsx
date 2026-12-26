@@ -9,7 +9,7 @@ export default async function AboutPage() {
   const s = data.site_settings;
 
   return (
-    <main className="min-h-screen bg-[#fafaf8]">
+    <main className="min-h-screen bg-[#ffffff]">
       <Navbar settings={s} />
       <section className="mx-auto max-w-5xl px-5 py-16 md:px-8 md:py-20">
         <span className="inline-flex rounded-full border border-[#e7e5df] bg-white px-3.5 py-1 text-[12px] font-medium text-[#5f5e59]">

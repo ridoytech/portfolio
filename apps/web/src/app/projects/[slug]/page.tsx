@@ -124,7 +124,7 @@ export default async function ProjectDetailPage({
     engineeringHighlights.length > 0;
 
   return (
-    <main className="min-h-screen bg-[#fafaf8]">
+    <main className="min-h-screen bg-[#ffffff]">
       <Navbar settings={data.site_settings} />
 
       <div className="mx-auto max-w-6xl px-5 py-10 md:px-8 md:py-14">

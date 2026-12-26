@@ -10,7 +10,7 @@ export default async function HomePage() {
   const data = await fetchPortfolio();
 
   return (
-    <main className="min-h-screen bg-[#fafaf8]">
+    <main className="min-h-screen bg-[#ffffff]">
       <Navbar settings={data.site_settings} />
       <HeroSection settings={data.site_settings} stats={data.hero_stats} />
       <PortfolioHomeClient data={data} />

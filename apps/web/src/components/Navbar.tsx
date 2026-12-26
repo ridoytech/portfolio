@@ -19,7 +19,7 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#fafaf8]/85 backdrop-blur-md">
+    <header className="sticky top-0 z-50 w-full bg-[#ffffff]/85 backdrop-blur-md">
       <div className="mx-auto flex w-full max-w-[1800px] items-center justify-between px-6 py-4 md:px-10 lg:px-16">
         {/* Left Wordmark */}
         <Link

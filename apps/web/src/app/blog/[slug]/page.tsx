@@ -20,7 +20,7 @@ export default async function BlogDetailPage({
   const paragraphs = (post.content || '').split('\n\n');
 
   return (
-    <main className="min-h-screen bg-[#fafaf8]">
+    <main className="min-h-screen bg-[#ffffff]">
       <Navbar settings={data.site_settings} />
       <article className="mx-auto max-w-3xl px-5 py-16 md:px-8 md:py-20">
         <Link

@@ -16,7 +16,7 @@ export default function HeroSection({
   return (
     <section
       id="home"
-      className="relative overflow-hidden border-b border-[#eceae4] bg-[#fafaf8] pt-5 md:pt-7"
+      className="relative overflow-hidden border-b border-[#eceae4] bg-[#ffffff] pt-5 md:pt-7"
     >
       <div className="relative mx-auto min-h-[710px] w-full max-w-[1800px] px-6 sm:min-h-[750px] md:px-10 lg:min-h-[800px] lg:px-16">
         {/* Delicate Curved SVG Connector Lines flowing cleanly from side cards into outer orbit ring */}

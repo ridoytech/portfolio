@@ -105,7 +105,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
   };
 
   return (
-    <div className="bg-[#fafaf8]">
+    <div className="bg-[#ffffff]">
       {/* 2. SELECTED WORK / COMMERCIAL PROJECTS */}
       <section id="projects" className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-24">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
@@ -136,7 +136,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
 
       {/* 3. APPLIED AI SHOWCASE — Matte Obsidian Split Stage + Elevated Warm Cards */}
       {featuredAiProject && (
-        <section id="applied-ai" className="border-y border-[#e3e0d8] bg-[#f3f2ed] py-20 md:py-24">
+        <section id="applied-ai" className="border-y border-[#eceae3] bg-[#ffffff] py-20 md:py-24">
           <div className="mx-auto max-w-7xl px-5 md:px-8">
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div>

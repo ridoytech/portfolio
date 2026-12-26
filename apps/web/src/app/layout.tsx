@@ -46,7 +46,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${instrumentSerif.variable} ${inter.variable} ${bebasNeue.variable}`}>
-      <body className="min-h-screen bg-[#fafaf8] text-[#111110] antialiased selection:bg-[#111110] selection:text-[#fafaf8]">
+      <body className="min-h-screen bg-[#ffffff] text-[#111110] antialiased selection:bg-[#111110] selection:text-[#ffffff]">
         {children}
       </body>
     </html>

@@ -115,7 +115,7 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
         />
       </svg>
 
-      {/* === CENTER UNTOUCHED B&W PORTRAIT (tight subtle fade right at the bottom edge) === */}
+      {/* === CENTER UNTOUCHED B&W PORTRAIT (organic elliptical curve fade — zero flat horizontal line) === */}
       <div className="pointer-events-none relative z-10 flex h-full w-full items-end justify-center">
         <img
           src={portraitUrl}
@@ -123,17 +123,12 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
           className="h-full max-h-[502px] w-auto select-none object-contain object-bottom mix-blend-multiply [filter:contrast(1.06)]"
           style={{
             WebkitMaskImage:
-              'linear-gradient(to bottom, #000000 0%, #000000 86%, rgba(0,0,0,0.55) 94%, transparent 100%)',
+              'radial-gradient(ellipse 62% 68% at 50% 32%, #000000 0%, #000000 58%, rgba(0,0,0,0.78) 74%, rgba(0,0,0,0.28) 88%, transparent 100%)',
             maskImage:
-              'linear-gradient(to bottom, #000000 0%, #000000 86%, rgba(0,0,0,0.55) 94%, transparent 100%)',
+              'radial-gradient(ellipse 62% 68% at 50% 32%, #000000 0%, #000000 58%, rgba(0,0,0,0.78) 74%, rgba(0,0,0,0.28) 88%, transparent 100%)',
           }}
         />
       </div>
-      {/* Light subtle bottom feather (keeps shoulders crisp & dark, only softens the cut edge) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[11] h-10 bg-gradient-to-t from-[#ffffff] via-[#ffffff]/45 to-transparent sm:h-12"
-      />
 
       {/* === 13 REAL-TIME 3D REVOLVING TECH STACK CARDS (Original Logos) === */}
       <div className="pointer-events-none absolute inset-0">

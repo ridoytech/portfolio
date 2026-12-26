@@ -1,8 +1,16 @@
+import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { fetchPortfolio } from '@/lib/api';
 
 export const revalidate = 60;
+
+export const metadata: Metadata = {
+  title: 'Applied AI Research',
+  description:
+    'Exploration areas in reliable AI agents, hybrid PostgreSQL + pgvector retrieval, safety guardrails, and human-centered software.',
+  alternates: { canonical: '/research' },
+};
 
 export default async function ResearchPage() {
   const data = await fetchPortfolio();

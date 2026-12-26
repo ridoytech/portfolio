@@ -1,8 +1,16 @@
+import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { fetchPortfolio } from '@/lib/api';
 
 export const revalidate = 60;
+
+export const metadata: Metadata = {
+  title: 'Experience & Education',
+  description:
+    'Career timeline, engineering leadership, full-stack delivery history, and technical stack of Irfan Hasan.',
+  alternates: { canonical: '/experience' },
+};
 
 export default async function ExperiencePage() {
   const data = await fetchPortfolio();

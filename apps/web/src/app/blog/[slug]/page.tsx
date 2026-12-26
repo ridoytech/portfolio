@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
@@ -11,6 +12,36 @@ import ArticleToc from '@/components/ArticleToc';
 import { fetchPortfolio, fetchBlogBySlug } from '@/lib/api';
 
 export const revalidate = 60;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const post = await fetchBlogBySlug(slug);
+  if (!post) return { title: 'Post not found' };
+  const canonical = `/blog/${post.slug}`;
+  return {
+    title: post.title,
+    description: post.excerpt,
+    alternates: { canonical },
+    openGraph: {
+      title: post.title,
+      description: post.excerpt,
+      url: `https://irfanhasan.xyz${canonical}`,
+      type: 'article',
+      publishedTime: post.published_at || undefined,
+      authors: ['Irfan Hasan'],
+      images: post.cover_image_url ? [post.cover_image_url] : undefined,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: post.title,
+      description: post.excerpt,
+    },
+  };
+}
 
 type Block =
   | { type: 'h2'; text: string; id: string }
@@ -158,8 +189,48 @@ export default async function BlogDetailPage({
         ? ['PostgreSQL', 'pgvector', 'Applied AI']
         : ['Design Craft', 'Next.js', 'Accessibility'];
 
+  const blogJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BlogPosting',
+        headline: post.title,
+        description: post.excerpt,
+        datePublished: post.published_at || undefined,
+        author: {
+          '@type': 'Person',
+          name: data.site_settings.owner_name,
+          url: 'https://irfanhasan.xyz',
+        },
+        publisher: {
+          '@type': 'Person',
+          name: data.site_settings.owner_name,
+          url: 'https://irfanhasan.xyz',
+        },
+        mainEntityOfPage: `https://irfanhasan.xyz/blog/${post.slug}`,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://irfanhasan.xyz' },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://irfanhasan.xyz/blog' },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: post.title,
+            item: `https://irfanhasan.xyz/blog/${post.slug}`,
+          },
+        ],
+      },
+    ],
+  };
+
   return (
     <main className="min-h-screen bg-[#ffffff]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogJsonLd) }}
+      />
       <ReadingProgress color={accent.hex} />
       <Navbar settings={data.site_settings} />
 

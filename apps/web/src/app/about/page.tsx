@@ -1,8 +1,16 @@
+import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { fetchPortfolio } from '@/lib/api';
 
 export const revalidate = 60;
+
+export const metadata: Metadata = {
+  title: 'About',
+  description:
+    'Learn more about Irfan Hasan — Full-Stack Software & Applied AI Engineer focused on calm UX, resilient APIs, and production software.',
+  alternates: { canonical: '/about' },
+};
 
 export default async function AboutPage() {
   const data = await fetchPortfolio();

@@ -1,9 +1,17 @@
+import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import BlogCard from '@/components/BlogCard';
 import { fetchPortfolio } from '@/lib/api';
 
 export const revalidate = 60;
+
+export const metadata: Metadata = {
+  title: 'Engineering Notes & Blog',
+  description:
+    'Practical technical essays on Next.js, NestJS multi-tenancy, PostgreSQL, pgvector hybrid RAG, and calm editorial UI engineering.',
+  alternates: { canonical: '/blog' },
+};
 
 export default async function BlogPage() {
   const data = await fetchPortfolio();

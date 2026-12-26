@@ -1,9 +1,17 @@
+import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ProjectsDirectoryClient from '@/components/ProjectsDirectoryClient';
 import { fetchPortfolio } from '@/lib/api';
 
 export const revalidate = 60;
+
+export const metadata: Metadata = {
+  title: 'Projects & Case Studies',
+  description:
+    'Selected commercial web platforms, NestJS backends, multi-tenant SaaS apps, and applied AI engineering case studies by Irfan Hasan.',
+  alternates: { canonical: '/projects' },
+};
 
 export default async function ProjectsPage() {
   const data = await fetchPortfolio();

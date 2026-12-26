@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from 'lucide-react';
@@ -11,6 +12,36 @@ import ArticleToc from '@/components/ArticleToc';
 import { fetchPortfolio, fetchProjectBySlug } from '@/lib/api';
 
 export const revalidate = 60;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const project = await fetchProjectBySlug(slug);
+  if (!project) return { title: 'Project not found' };
+  const desc = project.tagline || project.problem_headline || `${project.title} case study by Irfan Hasan.`;
+  const canonical = `/projects/${project.slug}`;
+  const ogImg = project.case_study?.desktop_image || project.cover_image_url;
+  return {
+    title: `${project.title} — Case Study`,
+    description: desc,
+    alternates: { canonical },
+    openGraph: {
+      title: `${project.title} — Case Study | Irfan Hasan`,
+      description: desc,
+      url: `https://irfanhasan.xyz${canonical}`,
+      type: 'article',
+      images: ogImg ? [ogImg] : undefined,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${project.title} — Case Study`,
+      description: desc,
+    },
+  };
+}
 
 interface ProjectAccent {
   hex: string;
@@ -214,8 +245,43 @@ export default async function ProjectDetailPage({
     ...(liveScreens.length > 0 ? [{ id: 'live-product', label: 'The live product' }] : []),
   ];
 
+  const projectJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CreativeWork',
+        name: project.title,
+        description: project.tagline || project.problem_headline,
+        url: `https://irfanhasan.xyz/projects/${project.slug}`,
+        author: {
+          '@type': 'Person',
+          name: data.site_settings.owner_name,
+          url: 'https://irfanhasan.xyz',
+        },
+        keywords: (project.tech_stack || []).join(', '),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://irfanhasan.xyz' },
+          { '@type': 'ListItem', position: 2, name: 'Projects', item: 'https://irfanhasan.xyz/projects' },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: project.title,
+            item: `https://irfanhasan.xyz/projects/${project.slug}`,
+          },
+        ],
+      },
+    ],
+  };
+
   return (
     <main className="min-h-screen bg-[#ffffff]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(projectJsonLd) }}
+      />
       <ReadingProgress color={accent.hex} />
       <Navbar settings={data.site_settings} />
 

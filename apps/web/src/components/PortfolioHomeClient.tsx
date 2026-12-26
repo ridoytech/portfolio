@@ -315,7 +315,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
       <section id="services" className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-24">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <SectionEyebrow dot="#4f46e5">Expertise</SectionEyebrow>
+            <SectionEyebrow dot="#db2777">Expertise</SectionEyebrow>
             <h2 className="font-editorial mt-4 text-[44px] leading-[1.03] text-[#111110] md:text-[54px]">
               Six areas, <span className="italic">one product mindset</span>
             </h2>
@@ -344,50 +344,50 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                       ? Terminal
                       : Code2;
 
-            /* Distinct eye-catching jewel palette per Expertise card */
+            /* Original vibrant palette per Expertise card (zero overlap with reference!) */
             const accentMap: Record<
               string,
               { iconBg: string; pill: string; solidIcon: string }
             > = {
               ai: {
-                iconBg: 'border-[#fecdd3] bg-[#fff1f2] text-[#e11d48]',
-                pill: 'border-[#fecdd3] bg-[#fff1f2] text-[#be123c] hover:border-[#e11d48]',
-                solidIcon: 'bg-[#e11d48] text-white shadow-[0_8px_20px_-6px_rgba(225,29,72,0.65)]',
+                iconBg: 'border-[#a5f3fc] bg-[#ecfeff] text-[#0891b2]',
+                pill: 'border-[#a5f3fc] bg-[#ecfeff] text-[#0e7490] hover:border-[#06b6d4]',
+                solidIcon: 'bg-[#06b6d4] text-white shadow-[0_8px_22px_-6px_rgba(6,182,212,0.7)]',
               },
               cms: {
-                iconBg: 'border-[#c7d2fe] bg-[#eef2ff] text-[#4f46e5]',
-                pill: 'border-[#c7d2fe] bg-[#eef2ff] text-[#4338ca] hover:border-[#4f46e5]',
-                solidIcon: 'bg-[#4f46e5] text-white',
+                iconBg: 'border-[#fbcfe8] bg-[#fdf2f8] text-[#db2777]',
+                pill: 'border-[#fbcfe8] bg-[#fdf2f8] text-[#be185d] hover:border-[#db2777]',
+                solidIcon: 'bg-[#db2777] text-white',
               },
               fullstack: {
-                iconBg: 'border-[#a7f3d0] bg-[#ecfdf5] text-[#059669]',
-                pill: 'border-[#a7f3d0] bg-[#ecfdf5] text-[#047857] hover:border-[#059669]',
-                solidIcon: 'bg-[#059669] text-white',
+                iconBg: 'border-[#bfdbfe] bg-[#eff6ff] text-[#2563eb]',
+                pill: 'border-[#bfdbfe] bg-[#eff6ff] text-[#1d4ed8] hover:border-[#2563eb]',
+                solidIcon: 'bg-[#2563eb] text-white',
               },
               ux: {
-                iconBg: 'border-[#ddd6fe] bg-[#f5f3ff] text-[#7c3aed]',
-                pill: 'border-[#ddd6fe] bg-[#f5f3ff] text-[#6d28d9] hover:border-[#7c3aed]',
-                solidIcon: 'bg-[#7c3aed] text-white',
+                iconBg: 'border-[#fed7aa] bg-[#fff7ed] text-[#ea580c]',
+                pill: 'border-[#fed7aa] bg-[#fff7ed] text-[#c2410c] hover:border-[#ea580c]',
+                solidIcon: 'bg-[#ea580c] text-white',
               },
               security: {
-                iconBg: 'border-[#bae6fd] bg-[#f0f9ff] text-[#0284c7]',
-                pill: 'border-[#bae6fd] bg-[#f0f9ff] text-[#0369a1] hover:border-[#0284c7]',
-                solidIcon: 'bg-[#0284c7] text-white',
+                iconBg: 'border-[#d9f99d] bg-[#f7fee7] text-[#4d7c0f]',
+                pill: 'border-[#d9f99d] bg-[#f7fee7] text-[#3f6212] hover:border-[#65a30d]',
+                solidIcon: 'bg-[#65a30d] text-white',
               },
               leadership: {
-                iconBg: 'border-[#fde68a] bg-[#fffbeb] text-[#d97706]',
-                pill: 'border-[#fde68a] bg-[#fffbeb] text-[#b45309] hover:border-[#d97706]',
-                solidIcon: 'bg-[#d97706] text-white',
+                iconBg: 'border-[#99f6e4] bg-[#f0fdfa] text-[#0d9488]',
+                pill: 'border-[#99f6e4] bg-[#f0fdfa] text-[#0f766e] hover:border-[#0d9488]',
+                solidIcon: 'bg-[#0d9488] text-white',
               },
             };
             const accent = accentMap[srv.illustration_type] || accentMap.fullstack;
 
-            /* Row 1 Featured Full-Width Card — Sleek Slate-Ink + Coral Rose AI Chat */
+            /* Row 1 Featured Full-Width Card — Deep Plum-Charcoal + Electric Cyan AI Chat */
             if (isFull) {
               return (
                 <article
                   key={srv.id}
-                  className="grid items-center gap-8 overflow-hidden rounded-[30px] border border-[#24262d] bg-gradient-to-br from-[#17181c] to-[#0f1014] p-7 text-white shadow-[0_2px_6px_rgba(17,17,16,0.12),0_26px_54px_-18px_rgba(17,17,16,0.44)] md:col-span-6 md:p-9 lg:grid-cols-12"
+                  className="grid items-center gap-8 overflow-hidden rounded-[30px] border border-[#2a2335] bg-gradient-to-br from-[#191522] to-[#100e16] p-7 text-white shadow-[0_2px_6px_rgba(17,17,16,0.12),0_26px_54px_-18px_rgba(17,17,16,0.44)] md:col-span-6 md:p-9 lg:grid-cols-12"
                 >
                   <div className="flex flex-col justify-between lg:col-span-5">
                     <div>
@@ -397,7 +397,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                       <h3 className="font-editorial mt-5 text-[36px] leading-[1.06] text-white md:text-[42px]">
                         {srv.title}
                       </h3>
-                      <p className="mt-3 max-w-md text-[14.5px] leading-relaxed text-[#b4b7bf]">
+                      <p className="mt-3 max-w-md text-[14.5px] leading-relaxed text-[#bcb7c6]">
                         {srv.description}
                       </p>
                     </div>
@@ -410,7 +410,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                             <Link
                               key={link.label}
                               href={href}
-                              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-[12px] font-medium text-white/95 transition-colors hover:border-[#fb7185] hover:bg-[#e11d48]/20"
+                              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-[12px] font-medium text-white/95 transition-colors hover:border-[#22d3ee] hover:bg-[#06b6d4]/20"
                             >
                               {link.label}
                               <ArrowUpRight className="h-3 w-3" />

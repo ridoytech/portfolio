@@ -84,7 +84,7 @@ export default function DeviceShowcase({
         >
           {upperTitle}
           <span
-            className={`ml-1 inline-block bg-[#f24c1a] align-baseline ${
+            className={`ml-1 inline-block bg-[#2347c5] align-baseline ${
               isCompact
                 ? 'h-[6px] w-[6px]'
                 : isEmbedded

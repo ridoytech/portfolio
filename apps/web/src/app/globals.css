@@ -21,6 +21,13 @@
   --ink: #111110;
   --muted: #5f5e59;
   --tertiary: #8e8c84;
+
+  /* Irfan Hasan signature brand accent — Midnight Navy + Cobalt Blue */
+  --navy: #131b2e;
+  --accent: #2347c5;
+  --accent-hover: #1b38a3;
+  --accent-soft: #eef2ff;
+  --accent-line: #d4def9;
 }
 
 html {

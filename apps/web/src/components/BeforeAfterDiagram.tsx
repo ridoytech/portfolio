@@ -32,7 +32,7 @@ export default function BeforeAfterDiagram({ data }: { data?: BeforeAfterData | 
                 isBefore
                   ? 'border border-[#e5e3dc] bg-[#f3f2ed]/80'
                   : isAfter
-                    ? 'border border-[#111110]/15 bg-white shadow-[0_8px_24px_-18px_rgba(17,17,16,0.22)]'
+                    ? 'border border-[#2347c5]/25 bg-white shadow-[0_10px_28px_-18px_rgba(35,71,197,0.22)]'
                     : 'border border-dashed border-[#c9c6bd] bg-white/70'
               }`}
             >
@@ -67,7 +67,7 @@ export default function BeforeAfterDiagram({ data }: { data?: BeforeAfterData | 
                         isBefore
                           ? 'bg-[#e5e3dc] text-[#7c7a72]'
                           : isAfter
-                            ? 'bg-[#111110] text-white'
+                            ? 'bg-[#2347c5] text-white'
                             : 'bg-[#efede7] text-[#5f5e59]'
                       }`}
                     >

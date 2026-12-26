@@ -31,7 +31,8 @@ import type { PortfolioPayload } from '@/lib/types';
 
 function SectionEyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-flex items-center rounded-full border border-[#e7e5df] bg-white px-3.5 py-1 text-[12px] font-medium text-[#5f5e59]">
+    <span className="inline-flex items-center gap-2 rounded-full border border-[#e7e5df] bg-white px-3.5 py-1 text-[12px] font-medium text-[#4c4b46]">
+      <span className="h-1.5 w-1.5 rounded-full bg-[#2347c5]" aria-hidden="true" />
       {children}
     </span>
   );
@@ -132,184 +133,180 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
         </div>
       </section>
 
-      {/* 3. APPLIED AI SHOWCASE */}
+      {/* 3. APPLIED AI SHOWCASE — Original Midnight-Navy Split Stage + Capability Strip */}
       {featuredAiProject && (
-        <section id="applied-ai" className="mockup-grid-bg border-y border-[#e7e5df] py-20 md:py-24">
+        <section id="applied-ai" className="border-y border-[#e7e5df] bg-white py-20 md:py-24">
           <div className="mx-auto max-w-7xl px-5 md:px-8">
-            <div className="grid gap-6 md:grid-cols-2 md:items-end">
+            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div>
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#e7e5df] bg-white px-3.5 py-1 text-[12px] font-medium text-[#5f5e59] shadow-[0_2px_8px_-4px_rgba(17,17,16,0.08)]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#e85a2c]" aria-hidden="true" />
-                  Applied AI
-                </span>
+                <SectionEyebrow>Applied AI &amp; Automation</SectionEyebrow>
                 <h2 className="font-editorial mt-4 text-[44px] leading-[1.03] text-[#111110] md:text-[54px]">
-                  AI that does <span className="italic">real work</span>
+                  Intelligent systems, <span className="italic text-[#2347c5]">shipped safely</span>
                 </h2>
               </div>
-              <p className="max-w-lg text-[15px] leading-relaxed text-[#5f5e59] md:justify-self-end">
-                Grounded retrieval, strict tool schemas, and human-in-the-loop workflows built to stay reliable in production.
+              <p className="max-w-md text-[15px] leading-relaxed text-[#5f5e59]">
+                Practical intake, retrieval, and workflow automation engineered inside strict business guardrails.
               </p>
             </div>
 
-            <div className="mt-10 grid items-stretch gap-6 lg:grid-cols-3">
-              {/* Wide Featured Card — Mockup on top, editorial details + 2x2 icon features below */}
-              <article className="flex flex-col overflow-hidden rounded-[28px] border border-[#e7e5df] bg-white shadow-[0_20px_50px_-30px_rgba(17,17,16,0.16)] lg:col-span-2">
-                <Link href={`/projects/${featuredAiProject.slug}`} className="group block">
-                  <DeviceShowcase
-                    title={featuredAiProject.title}
-                    coverImage={featuredAiProject.cover_image_url}
-                    desktopImage={featuredAiProject.case_study?.desktop_image}
-                    mobileImage={featuredAiProject.case_study?.mobile_image}
-                    mockupMode={featuredAiProject.case_study?.mockup_mode}
-                    size="embedded"
-                    flushTop
-                  />
-                </Link>
+            {/* Single Commanding Midnight-Navy Split Showcase Card */}
+            <article className="relative mt-12 overflow-hidden rounded-[32px] border border-[#1d2842] bg-gradient-to-br from-[#101729] via-[#131d35] to-[#0b1120] p-7 text-white shadow-[0_32px_70px_-34px_rgba(16,23,41,0.65)] md:p-10 lg:p-12">
+              <div
+                className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#2347c5]/25 blur-3xl"
+                aria-hidden="true"
+              />
+              <div
+                className="pointer-events-none absolute -bottom-24 right-10 h-64 w-64 rounded-full bg-[#4f7cff]/15 blur-3xl"
+                aria-hidden="true"
+              />
 
-                <div className="flex flex-1 flex-col justify-between p-7 md:p-8">
-                  <div>
-                    <span className="inline-flex items-center gap-2 text-[12.5px] font-medium text-[#166534]">
-                      <span className="relative flex h-2 w-2">
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-                        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-                      </span>
-                      Live in production
+              <div className="relative grid items-center gap-10 lg:grid-cols-12">
+                {/* Left Narrative Column */}
+                <div className="lg:col-span-5">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1 text-[11.5px] font-medium text-[#c7d7ff]">
+                    <span className="relative flex h-2 w-2">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#60a5fa] opacity-60" />
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-[#60a5fa]" />
                     </span>
+                    Featured production system
+                  </span>
 
-                    <h3 className="font-editorial mt-2.5 text-[32px] leading-[1.1] text-[#111110] md:text-[38px]">
-                      {featuredAiProject.title}:{' '}
-                      <span className="italic">booking, chat &amp; smart intake</span>
-                    </h3>
+                  <h3 className="font-editorial mt-5 text-[36px] leading-[1.06] text-white md:text-[44px]">
+                    {featuredAiProject.title}
+                  </h3>
+                  <p className="mt-3 text-[15px] leading-relaxed text-slate-300">
+                    Fixed-fee UK immigration booking, guided enquiry routing, and a unified PostgreSQL workspace keeping client files strictly isolated.
+                  </p>
 
-                    <div className="mt-6 grid gap-x-6 gap-y-5 sm:grid-cols-2">
-                      {[
-                        {
-                          Icon: MessageSquare,
-                          title: 'Guided web chat & booking intake',
-                          body: 'Answers common service questions, guides clients toward consultations, and captures structured leads without crossing into legal advice.',
-                        },
-                        {
-                          Icon: CalendarCheck,
-                          title: 'Fixed-fee scheduling workflow',
-                          body: 'Transparent £96 (30-min) booking flow backed by IAA regulation credentials and instant confirmations for clients and staff.',
-                        },
-                        {
-                          Icon: MessageCircle,
-                          title: 'WhatsApp & multi-channel routing',
-                          body: 'Direct WhatsApp, phone, and email touchpoints unified so enquiries never slip between scattered inbox threads.',
-                        },
-                        {
-                          Icon: ShieldCheck,
-                          title: 'Centralized dashboard & records',
-                          body: 'Leads, appointments, fees, and confidential documents stored cleanly inside one regulated PostgreSQL workspace.',
-                        },
-                      ].map(({ Icon, title, body }) => (
-                        <div key={title} className="flex items-start gap-3.5">
-                          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#f8d8cc] bg-[#fff3ee] text-[#d94b1e]">
-                            <Icon className="h-4 w-4" />
-                          </span>
-                          <div>
-                            <p className="text-[14px] font-semibold leading-snug text-[#111110]">
-                              {title}
-                            </p>
-                            <p className="mt-1 text-[12.5px] leading-relaxed text-[#5f5e59]">
-                              {body}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
+                  {/* Inline Proof Metrics */}
+                  <div className="mt-7 grid grid-cols-3 gap-4 border-y border-white/10 py-5">
+                    <div>
+                      <p className="font-editorial text-[30px] leading-none text-white">30+</p>
+                      <p className="mt-1 text-[11.5px] text-slate-400">Service pages</p>
+                    </div>
+                    <div>
+                      <p className="font-editorial text-[30px] leading-none text-white">£96</p>
+                      <p className="mt-1 text-[11.5px] text-slate-400">30-min booking</p>
+                    </div>
+                    <div>
+                      <p className="font-editorial text-[30px] leading-none text-white">24/7</p>
+                      <p className="mt-1 text-[11.5px] text-slate-400">Smart intake</p>
                     </div>
                   </div>
 
-                  <div className="mt-7 border-t border-[#f0eee8] pt-5">
+                  <div className="mt-7 flex flex-wrap items-center gap-3">
                     <Link
                       href={`/projects/${featuredAiProject.slug}`}
-                      className="group inline-flex items-center gap-2 text-[13.5px] font-semibold text-[#c2410c] transition-colors hover:text-[#9a3412]"
+                      className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-[13.5px] font-semibold text-[#101729] transition-all hover:bg-[#eef2ff] hover:text-[#1b38a3]"
                     >
-                      <span>Read the {featuredAiProject.title} case study</span>
-                      <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                      Explore case study
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <Link
+                      href="/projects"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.04] px-5 py-3 text-[13px] font-medium text-white/90 transition-colors hover:border-white/40 hover:bg-white/[0.08]"
+                    >
+                      All projects
+                      <ArrowUpRight className="h-3.5 w-3.5" />
                     </Link>
                   </div>
                 </div>
-              </article>
 
-              {/* Right Stacked Column — High-contrast Deep Forest Pine card + clean white links card */}
-              <div className="flex flex-col gap-6">
-                <div className="relative overflow-hidden rounded-[28px] border border-[#143d31] bg-gradient-to-br from-[#0d2e24] via-[#0b261e] to-[#081c16] p-7 text-white shadow-[0_24px_50px_-28px_rgba(9,35,27,0.55)]">
-                  <div
-                    className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-emerald-400/15 blur-2xl"
-                    aria-hidden="true"
-                  />
-                  <div className="relative">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-200/80">
-                        What I build with AI
-                      </p>
-                      <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] text-emerald-300">
-                        <Cpu className="h-4 w-4" />
-                      </span>
-                    </div>
-
-                    <div className="mt-5 flex flex-wrap gap-2">
-                      {[
-                        'LLM integration',
-                        'AI agents & workflows',
-                        'Conversational AI',
-                        'RAG & pgvector',
-                        'Document processing',
-                        'Automated client intake',
-                        'WhatsApp automation',
-                        'Tool calling',
-                        'Workflow automation',
-                        'AI safety & guardrails',
-                        'AI-native web apps',
-                      ].map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-[12px] font-medium text-white/90 transition-colors hover:border-emerald-300/40 hover:bg-white/[0.11]"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
+                {/* Right Mockup Stage */}
+                <div className="lg:col-span-7">
+                  <Link
+                    href={`/projects/${featuredAiProject.slug}`}
+                    className="group block overflow-hidden rounded-[22px] border border-white/15 bg-white shadow-[0_28px_60px_-24px_rgba(0,0,0,0.55)] transition-transform duration-500 hover:-translate-y-1"
+                  >
+                    <DeviceShowcase
+                      title={featuredAiProject.title}
+                      coverImage={featuredAiProject.cover_image_url}
+                      desktopImage={featuredAiProject.case_study?.desktop_image}
+                      mobileImage={featuredAiProject.case_study?.mobile_image}
+                      mockupMode={featuredAiProject.case_study?.mockup_mode}
+                      size="embedded"
+                      flushTop
+                    />
+                  </Link>
                 </div>
+              </div>
+            </article>
 
-                <div className="flex flex-1 flex-col rounded-[28px] border border-[#e7e5df] bg-white p-7 shadow-[0_14px_36px_-26px_rgba(17,17,16,0.12)]">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8e8c84]">
-                    {openSourceProjects.length > 0 ? 'Open-source AI engineering' : 'Live production builds'}
-                  </p>
-                  <p className="mt-2 text-[13.5px] leading-relaxed text-[#5f5e59]">
-                    {openSourceProjects.length > 0
-                      ? 'Public demonstrations of clean, dependable architectures.'
-                      : 'Explore other live platforms built with clear architecture and direct intake.'}
-                  </p>
-
-                  <div className="mt-5 flex flex-1 flex-col gap-3">
-                    {(openSourceProjects.length > 0
-                      ? openSourceProjects
-                      : projects.filter((p) => p.id !== featuredAiProject.id)
-                    )
-                      .slice(0, 3)
-                      .map((item) => (
-                        <Link
-                          key={item.id}
-                          href={`/projects/${item.slug}`}
-                          className="group flex items-start justify-between gap-3 rounded-2xl border border-[#eceae3] bg-[#fafaf8] px-4 py-3.5 transition-all duration-200 hover:border-[#0d2e24]/40 hover:bg-white hover:shadow-xs"
-                        >
-                          <div className="min-w-0">
-                            <p className="text-[14.5px] font-semibold text-[#111110]">
-                              {item.title}
-                            </p>
-                            <p className="mt-0.5 line-clamp-2 text-[12.5px] leading-snug text-[#5f5e59]">
-                              {item.tagline || item.industry}
-                            </p>
-                          </div>
-                          <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-[#8e8c84] transition-transform duration-200 group-hover:translate-x-[1.5px] group-hover:-translate-y-[1.5px] group-hover:text-[#0d2e24]" />
-                        </Link>
-                      ))}
+            {/* 4-Column Numbered Capability Strip */}
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                {
+                  num: '01',
+                  Icon: MessageSquare,
+                  title: 'Guided Web Chat',
+                  body: 'Answers common FAQs and directs visitors toward bookings without offering risky legal advice.',
+                },
+                {
+                  num: '02',
+                  Icon: CalendarCheck,
+                  title: 'Fixed-Fee Booking',
+                  body: 'Displays £80 + VAT upfront alongside IAA regulation proof with instant email confirmations.',
+                },
+                {
+                  num: '03',
+                  Icon: MessageCircle,
+                  title: 'WhatsApp Intake',
+                  body: 'Unifies direct WhatsApp, phone, and email inquiries inside one responsive client flow.',
+                },
+                {
+                  num: '04',
+                  Icon: ShieldCheck,
+                  title: 'Regulated Workspace',
+                  body: 'Separates public pages from private appointments, fee rules, and encrypted client records.',
+                },
+              ].map(({ num, Icon, title, body }) => (
+                <div
+                  key={num}
+                  className="group rounded-[22px] border border-[#e7e5df] bg-[#fafaf8] p-6 transition-all duration-200 hover:border-[#2347c5]/35 hover:bg-white hover:shadow-[0_14px_34px_-24px_rgba(35,71,197,0.22)]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#eef2ff] text-[#2347c5]">
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <span className="text-[11.5px] font-semibold tabular-nums text-[#8e8c84]">
+                      {num}
+                    </span>
                   </div>
+                  <h4 className="mt-4 text-[15px] font-semibold text-[#111110]">{title}</h4>
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-[#5f5e59]">{body}</p>
                 </div>
+              ))}
+            </div>
+
+            {/* Horizontal Core AI Stack Rail */}
+            <div className="mt-5 flex flex-col gap-4 rounded-[22px] border border-[#e7e5df] bg-[#fafaf8] px-6 py-5 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex shrink-0 items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#131b2e] text-white">
+                  <Cpu className="h-4 w-4" />
+                </span>
+                <span className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#131b2e]">
+                  Core AI &amp; Automation Stack
+                </span>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {[
+                  'LLM Integration',
+                  'AI Agents',
+                  'RAG & pgvector',
+                  'Tool Calling',
+                  'WhatsApp Bots',
+                  'Document Intake',
+                  'Workflow Automation',
+                  'Safety Guardrails',
+                ].map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full border border-[#d4def9] bg-[#eef2ff] px-3 py-1 text-[12px] font-medium text-[#1e3a8a]"
+                  >
+                    {tag}
+                  </span>
+                ))}
               </div>
             </div>
           </div>
@@ -353,7 +350,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                 className={`editorial-card flex flex-col justify-between rounded-[26px] p-7 ${colSpan}`}
               >
                 <div>
-                  <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f2f1ed] text-[#111110]">
+                  <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl border border-[#d4def9] bg-[#eef2ff] text-[#2347c5]">
                     <Icon className="h-5 w-5" />
                   </div>
                   <h3 className="text-[21px] font-semibold tracking-tight text-[#111110]">
@@ -459,7 +456,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
           <div className="editorial-card mt-12 grid gap-8 rounded-[28px] p-8 lg:grid-cols-5">
             <div className="lg:col-span-3">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="rounded-full bg-[#111110] px-3 py-1 text-[11.5px] font-medium text-white">
+                <span className="rounded-full bg-[#131b2e] px-3 py-1 text-[11.5px] font-medium text-white">
                   Current role
                 </span>
                 <span className="text-[13px] text-[#8e8c84]">
@@ -772,7 +769,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                   {(cat.primary_skills || []).map((sk) => (
                     <span
                       key={sk}
-                      className="rounded-full bg-[#111110] px-3.5 py-1 text-[12.5px] font-medium text-white"
+                      className="rounded-full bg-[#131b2e] px-3.5 py-1 text-[12.5px] font-medium text-white"
                     >
                       {sk}
                     </span>

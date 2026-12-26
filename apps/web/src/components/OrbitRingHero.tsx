@@ -34,8 +34,13 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
             <path d="M 108 168 Q 108 148 124 142 Q 168 128 212 122 Q 226 121 224 139 L 210 248 Q 208 265 191 268 Q 148 276 118 286 Q 104 290 105 271 Z" />
           </clipPath>
           <clipPath id="clipSliver">
-            <path d="M 700 132 Q 716 142 732 162 Q 748 184 745 204 L 732 288 Q 729 306 712 298 Q 694 288 688 272 Z" />
+            <path d="M 678 134 Q 694 128 712 138 Q 736 152 752 178 Q 760 192 758 208 L 750 270 Q 748 286 732 280 Q 704 268 680 256 Q 668 250 670 234 Z" />
           </clipPath>
+          <linearGradient id="sliverFade" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#6b6b66" stopOpacity="0.65" />
+            <stop offset="45%" stopColor="#262624" stopOpacity="0.82" />
+            <stop offset="100%" stopColor="#e8e6e1" stopOpacity="0.45" />
+          </linearGradient>
           <linearGradient id="card1Veil" x1="0" y1="0" x2="1" y2="0.4">
             <stop offset="0%" stopColor="#fafaf8" stopOpacity="0.68" />
             <stop offset="65%" stopColor="#f4f3ef" stopOpacity="0.42" />
@@ -66,8 +71,8 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
           opacity="0.48"
         />
 
-        {/* [1] Far-left upper curved landscape slice (clearly visible left of Mountain & Applied AI!) */}
-        <g>
+        {/* [1] Far-left upper curved landscape slice (peeking gracefully left of Mountain & Applied AI!) */}
+        <g transform="translate(-26, 4)">
           <g clipPath="url(#clipCard1)">
             <image
               href="/images/orbit-mountain.jpg"
@@ -98,24 +103,25 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
           strokeWidth="1.2"
         />
 
-        {/* Right outer thin curved dark sliver (receding carousel depth) */}
+        {/* Right outer curved receding card (sleek Mindly slate-glass depth!) */}
         <g>
           <g clipPath="url(#clipSliver)">
             <image
               href="/images/orbit-moon.jpg"
-              x="675"
-              y="120"
-              width="95"
-              height="195"
+              x="662"
+              y="122"
+              width="110"
+              height="172"
               preserveAspectRatio="xMidYMid slice"
+              opacity="0.72"
             />
-            <rect x="675" y="120" width="95" height="195" fill="#1a1a19" fillOpacity="0.28" />
+            <rect x="662" y="122" width="110" height="172" fill="url(#sliverFade)" />
           </g>
           <path
-            d="M 700 132 Q 716 142 732 162 Q 748 184 745 204 L 732 288 Q 729 306 712 298 Q 694 288 688 272 Z"
+            d="M 678 134 Q 694 128 712 138 Q 736 152 752 178 Q 760 192 758 208 L 750 270 Q 748 286 732 280 Q 704 268 680 256 Q 668 250 670 234 Z"
             stroke="#ffffff"
-            strokeOpacity="0.65"
-            strokeWidth="1"
+            strokeOpacity="0.75"
+            strokeWidth="1.1"
             fill="none"
           />
         </g>
@@ -208,8 +214,8 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
           />
         </g>
 
-        {/* [3] UPPER-LEFT CURVED FROSTED CARD — Applied AI (Lime badge, open face!) */}
-        <g filter="url(#glassSoftShadow)">
+        {/* [3] UPPER-LEFT CURVED FROSTED CARD — Applied AI (shifted clear of nose & glasses!) */}
+        <g filter="url(#glassSoftShadow)" transform="translate(-54, -2)">
           <path
             d="M 164 134 Q 164 114 182 108 Q 262 84 342 74 Q 360 72 359 90 L 357 154 Q 357 172 339 175 Q 260 186 182 212 Q 164 218 164 200 Z"
             fill="url(#glassApplied)"

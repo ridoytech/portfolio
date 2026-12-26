@@ -1109,43 +1109,78 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
         </section>
       )}
 
-      {/* 9. SKILLS (6 Clean Horizontal Rows) */}
-      <section id="stack" className="border-y border-[#e7e5df] bg-white py-20 md:py-24">
+      {/* 9. SKILLS — Elevated 6-Row Matrix on #FFFFFF */}
+      <section id="stack" className="border-y border-[#eceae3] bg-white py-20 md:py-24">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
-          <SectionEyebrow>Skills</SectionEyebrow>
-          <h2 className="font-editorial mt-4 text-[44px] leading-[1.03] text-[#111110] md:text-[54px]">
-            What I <span className="italic">work with</span>
-          </h2>
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div>
+              <SectionEyebrow dot="#2563eb">Skills</SectionEyebrow>
+              <h2 className="font-editorial mt-4 text-[44px] leading-[1.03] text-[#111110] md:text-[54px]">
+                What I <span className="italic">work with</span>
+              </h2>
+            </div>
+            <p className="max-w-sm text-[14.5px] leading-relaxed text-[#5f5e59]">
+              TypeScript, React, Next.js and Node.js are my core stack, with NestJS, PostgreSQL and applied AI workflows on top.
+            </p>
+          </div>
 
-          <div className="mt-10 divide-y divide-[#e7e5df] border-y border-[#e7e5df]">
-            {skill_categories.map((cat) => (
-              <div
-                key={cat.id}
-                className="grid gap-4 py-6 md:grid-cols-12 md:items-center"
-              >
-                <h3 className="text-[15px] font-semibold text-[#111110] md:col-span-3">
-                  {cat.name}
-                </h3>
-                <div className="flex flex-wrap items-center gap-2 md:col-span-9">
-                  {(cat.primary_skills || []).map((sk) => (
+          <div className="card-elevated mt-12 overflow-hidden rounded-[28px] divide-y divide-[#eceae3]">
+            {skill_categories.map((cat, idx) => {
+              const rowAccents = [
+                { dot: '#06b6d4', pill: 'border-[#a5f3fc] bg-[#ecfeff] text-[#0e7490]' },
+                { dot: '#db2777', pill: 'border-[#fbcfe8] bg-[#fdf2f8] text-[#be185d]' },
+                { dot: '#2563eb', pill: 'border-[#bfdbfe] bg-[#eff6ff] text-[#1d4ed8]' },
+                { dot: '#0d9488', pill: 'border-[#99f6e4] bg-[#f0fdfa] text-[#0f766e]' },
+                { dot: '#d97706', pill: 'border-[#fde68a] bg-[#fffbeb] text-[#b45309]' },
+                { dot: '#e11d48', pill: 'border-[#fecdd3] bg-[#fff1f2] text-[#be123c]' },
+              ];
+              const ra = rowAccents[idx % rowAccents.length];
+
+              return (
+                <div
+                  key={cat.id}
+                  className="grid gap-4 px-6 py-5 transition-colors hover:bg-[#fafaf8] md:grid-cols-12 md:items-start md:px-8 md:py-6"
+                >
+                  <h3 className="flex items-center gap-2.5 pt-1 text-[15px] font-semibold text-[#111110] md:col-span-3">
                     <span
-                      key={sk}
-                      className="rounded-full bg-[#191917] px-3.5 py-1 text-[12.5px] font-medium text-white"
-                    >
-                      {sk}
-                    </span>
-                  ))}
-                  {(cat.secondary_skills || []).map((sk) => (
-                    <span
-                      key={sk}
-                      className="rounded-full border border-[#e7e5df] bg-[#fafaf8] px-3 py-1 text-[12.5px] text-[#5f5e59]"
-                    >
-                      {sk}
-                    </span>
-                  ))}
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: ra.dot }}
+                      aria-hidden="true"
+                    />
+                    {cat.name}
+                  </h3>
+
+                  <div className="md:col-span-9">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {(cat.primary_skills || []).map((sk) => (
+                        <span
+                          key={sk}
+                          className={`rounded-full border px-3.5 py-1 text-[12.5px] font-semibold transition-transform duration-150 hover:-translate-y-0.5 ${ra.pill}`}
+                        >
+                          {sk}
+                        </span>
+                      ))}
+                    </div>
+
+                    {(cat.secondary_skills || []).length > 0 && (
+                      <p className="mt-2.5 text-[12.5px] leading-relaxed text-[#6c6a63]">
+                        {(cat.secondary_skills || []).join('  ·  ')}
+                      </p>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
+          </div>
+
+          <div className="mt-7">
+            <Link
+              href="/experience"
+              className="group inline-flex items-center gap-2 border-b border-[#111110] pb-1 text-[13.5px] font-semibold text-[#111110] transition-opacity hover:opacity-75"
+            >
+              All skills, with the projects that use them
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+            </Link>
           </div>
         </div>
       </section>

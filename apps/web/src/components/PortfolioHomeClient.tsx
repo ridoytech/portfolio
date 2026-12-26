@@ -28,6 +28,7 @@ import {
 import DeviceShowcase from './DeviceShowcase';
 import ProjectCard from './ProjectCard';
 import ServiceVisual from './ServiceVisuals';
+import ApproachVisual from './ApproachVisuals';
 import type { PortfolioPayload } from '@/lib/types';
 
 function SectionEyebrow({ children, dot = '#0891b2' }: { children: React.ReactNode; dot?: string }) {
@@ -469,52 +470,87 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
         </div>
       </section>
 
-      {/* 5. APPROACH / PHILOSOPHY (2x2 Asymmetric Bento) */}
-      <section id="approach" className="border-y border-[#e7e5df] bg-white py-20 md:py-24">
+      {/* 5. APPROACH / PHILOSOPHY (Animated 2x2 Asymmetric Bento on #FFFFFF) */}
+      <section id="approach" className="border-y border-[#eceae3] bg-white py-20 md:py-24">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
-          <div className="max-w-2xl">
-            <SectionEyebrow>How I build products</SectionEyebrow>
-            <h2 className="font-editorial mt-4 text-[44px] leading-[1.03] text-[#111110] md:text-[54px]">
-              Great software is more than <span className="italic">working code.</span>
-            </h2>
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div className="max-w-xl">
+              <SectionEyebrow dot="#0d9488">How I build products</SectionEyebrow>
+              <h2 className="font-editorial mt-4 text-[44px] leading-[1.03] text-[#111110] md:text-[54px]">
+                Great software is more than <span className="italic">working code.</span>
+              </h2>
+            </div>
+            <p className="max-w-md text-[14.5px] leading-relaxed text-[#5f5e59]">
+              It should look considered, feel intuitive, perform reliably and solve a meaningful problem — combining engineering, product thinking, and thoughtful design.
+            </p>
           </div>
 
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
-            {approaches.map((item) => (
-              <article
-                key={item.id}
-                className={`editorial-card rounded-[26px] bg-[#fafaf8] p-8 ${
-                  item.layout_span === 'wide' ? 'md:col-span-2' : 'md:col-span-1'
-                }`}
-              >
-                <h3 className="font-editorial text-[32px] leading-none text-[#111110]">
-                  {item.title}
-                </h3>
-                <p className="mt-3 text-[14.5px] leading-relaxed text-[#5f5e59]">{item.body}</p>
-                {item.bullet_points?.length > 0 && (
-                  <ul className="mt-5 space-y-2">
-                    {item.bullet_points.map((bp, i) => (
-                      <li key={i} className="flex items-start gap-2.5 text-[13.5px] text-[#111110]">
-                        <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#111110]" />
-                        {bp}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {item.tags?.length > 0 && (
-                  <div className="mt-6 flex flex-wrap gap-2">
-                    {item.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full border border-[#e7e5df] bg-white px-3 py-1 text-[12px] text-[#5f5e59]"
-                      >
-                        {tag}
-                      </span>
-                    ))}
+          <div className="mt-12 grid gap-6 md:grid-cols-12">
+            {approaches.map((item, idx) => {
+              const spanClass =
+                idx === 0 || idx === 3 ? 'md:col-span-7' : 'md:col-span-5';
+              const palette = [
+                { dot: '#0d9488', pill: 'border-[#99f6e4] bg-[#f0fdfa] text-[#0f766e]' },
+                { dot: '#db2777', pill: 'border-[#fbcfe8] bg-[#fdf2f8] text-[#be185d]' },
+                { dot: '#d97706', pill: 'border-[#fde68a] bg-[#fffbeb] text-[#b45309]' },
+                { dot: '#2563eb', pill: 'border-[#bfdbfe] bg-[#eff6ff] text-[#1d4ed8]' },
+              ][idx % 4];
+
+              return (
+                <article
+                  key={item.id}
+                  className={`card-elevated flex flex-col justify-between overflow-hidden rounded-[26px] p-4 hover:-translate-y-0.5 sm:p-5 ${spanClass}`}
+                >
+                  <div>
+                    <ApproachVisual index={idx} />
+
+                    <div className="px-1 pt-5">
+                      <h3 className="font-editorial flex items-center gap-2.5 text-[28px] leading-none text-[#111110]">
+                        <span
+                          className="h-2 w-2 rounded-full"
+                          style={{ backgroundColor: palette.dot }}
+                          aria-hidden="true"
+                        />
+                        {item.title}
+                      </h3>
+                      <p className="mt-2.5 text-[14px] leading-relaxed text-[#5f5e59]">
+                        {item.body}
+                      </p>
+
+                      {item.bullet_points?.length > 0 && (
+                        <ul className="mt-3.5 space-y-1.5">
+                          {item.bullet_points.map((bp, i) => (
+                            <li
+                              key={i}
+                              className="flex items-start gap-2 text-[13px] text-[#3b3a36]"
+                            >
+                              <span
+                                className="mt-2 h-1 w-1 shrink-0 rounded-full"
+                                style={{ backgroundColor: palette.dot }}
+                              />
+                              {bp}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
                   </div>
-                )}
-              </article>
-            ))}
+
+                  {item.tags?.length > 0 && (
+                    <div className="mt-5 flex flex-wrap gap-1.5 px-1">
+                      {item.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className={`rounded-full border px-3 py-1 text-[11.5px] font-medium ${palette.pill}`}
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>

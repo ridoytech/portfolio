@@ -16,7 +16,7 @@ export default function HeroSection({
   return (
     <section
       id="home"
-      className="relative overflow-hidden border-b border-[#eceae4] bg-[#ffffff] pt-5 md:pt-7"
+      className="relative overflow-hidden bg-[#ffffff] pt-5 md:pt-7"
     >
       <div className="relative mx-auto min-h-[710px] w-full max-w-[1800px] px-6 sm:min-h-[750px] md:px-10 lg:min-h-[800px] lg:px-16">
         {/* Delicate Curved SVG Connector Lines flowing cleanly from side cards into outer orbit ring */}
@@ -126,14 +126,14 @@ export default function HeroSection({
             {['TA', 'SJ', 'RK', 'MN'].map((init, i) => (
               <span
                 key={init}
-                className={`flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#fafaf8] text-[9.5px] font-semibold ${
+                className={`flex h-7 w-7 items-center justify-center rounded-full border-2 border-white text-[9.5px] font-semibold ${
                   i % 2 === 0 ? 'bg-[#1f1f1d] text-white' : 'bg-[#d9d6cf] text-[#111110]'
                 }`}
               >
                 {init}
               </span>
             ))}
-            <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#fafaf8] bg-white text-[#111110] shadow-xs">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-white text-[#111110] shadow-xs">
               <Plus className="h-3 w-3" />
             </span>
           </div>

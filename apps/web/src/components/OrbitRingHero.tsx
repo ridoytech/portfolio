@@ -115,14 +115,25 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
         />
       </svg>
 
-      {/* === CENTER UNTOUCHED B&W PORTRAIT (strictly z-10) === */}
+      {/* === CENTER UNTOUCHED B&W PORTRAIT (softly fades into pure #FFFFFF at the bottom) === */}
       <div className="pointer-events-none relative z-10 flex h-full w-full items-end justify-center">
         <img
           src={portraitUrl}
           alt={`${ownerName} portrait`}
           className="h-full max-h-[502px] w-auto select-none object-contain object-bottom mix-blend-multiply [filter:contrast(1.06)]"
+          style={{
+            WebkitMaskImage:
+              'linear-gradient(to bottom, #000000 0%, #000000 66%, rgba(0,0,0,0.45) 84%, transparent 100%)',
+            maskImage:
+              'linear-gradient(to bottom, #000000 0%, #000000 66%, rgba(0,0,0,0.45) 84%, transparent 100%)',
+          }}
         />
       </div>
+      {/* Safety white bottom feather right above portrait only (below z-20 front orbit cards) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[11] h-28 bg-gradient-to-t from-[#ffffff] via-[#ffffff]/75 to-transparent sm:h-32"
+      />
 
       {/* === 13 REAL-TIME 3D REVOLVING TECH STACK CARDS (Original Logos) === */}
       <div className="pointer-events-none absolute inset-0">

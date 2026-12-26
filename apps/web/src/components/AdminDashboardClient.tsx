@@ -1,23 +1,34 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import {
-  ArrowLeft,
+  ArrowUpRight,
+  Award,
+  BookOpen,
   Briefcase,
   Check,
   Database,
+  ExternalLink,
   FileText,
   FolderKanban,
+  GraduationCap,
+  HelpCircle,
   Inbox,
+  Layers,
   LayoutDashboard,
   LogOut,
+  Menu,
   MessageSquareQuote,
+  Pencil,
   Plus,
+  RefreshCw,
   Save,
+  Search,
   Settings,
   Trash2,
   Wrench,
+  X,
 } from 'lucide-react';
 import { API_BASE_URL } from '@/lib/api';
 import { DEFAULT_PORTFOLIO } from '@/lib/default-data';
@@ -32,83 +43,224 @@ type TabKey =
   | 'settings'
   | 'projects'
   | 'experiences'
+  | 'services'
   | 'blog_posts'
   | 'testimonials'
   | 'skill_categories'
+  | 'education'
+  | 'research_items'
+  | 'faqs'
   | 'inquiries';
 
-const TABS: { key: TabKey; label: string; icon: any }[] = [
-  { key: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { key: 'settings', label: 'Hero & Profile', icon: Settings },
-  { key: 'projects', label: 'Projects', icon: FolderKanban },
-  { key: 'experiences', label: 'Experience', icon: Briefcase },
-  { key: 'blog_posts', label: 'Blog Posts', icon: FileText },
-  { key: 'testimonials', label: 'Testimonials', icon: MessageSquareQuote },
-  { key: 'skill_categories', label: 'Skills', icon: Wrench },
-  { key: 'inquiries', label: 'Inquiries', icon: Inbox },
+type NavGroup = {
+  heading: string;
+  items: { key: TabKey; label: string; icon: any; countKey?: keyof PortfolioPayload | 'inquiries' }[];
+};
+
+const NAV_GROUPS: NavGroup[] = [
+  {
+    heading: 'Workspace',
+    items: [{ key: 'overview', label: 'Overview', icon: LayoutDashboard }],
+  },
+  {
+    heading: 'Site Content',
+    items: [
+      { key: 'settings', label: 'Hero & Profile', icon: Settings },
+      { key: 'projects', label: 'Projects', icon: FolderKanban, countKey: 'projects' },
+      { key: 'services', label: 'Services', icon: Layers, countKey: 'services' },
+      { key: 'blog_posts', label: 'Blog Posts', icon: FileText, countKey: 'blog_posts' },
+    ],
+  },
+  {
+    heading: 'Background & Proof',
+    items: [
+      { key: 'experiences', label: 'Experience', icon: Briefcase, countKey: 'experiences' },
+      { key: 'skill_categories', label: 'Skills', icon: Wrench, countKey: 'skill_categories' },
+      { key: 'testimonials', label: 'Testimonials', icon: MessageSquareQuote, countKey: 'testimonials' },
+      { key: 'education', label: 'Education', icon: GraduationCap, countKey: 'education' },
+      { key: 'research_items', label: 'Research', icon: BookOpen, countKey: 'research_items' },
+      { key: 'faqs', label: 'FAQs', icon: HelpCircle, countKey: 'faqs' },
+    ],
+  },
+  {
+    heading: 'Inbox',
+    items: [{ key: 'inquiries', label: 'Inquiries', icon: Inbox, countKey: 'inquiries' }],
+  },
 ];
+
+const TAB_META: Record<TabKey, { title: string; subtitle: string; creatable?: boolean; createLabel?: string }> = {
+  overview: { title: 'Overview', subtitle: 'Live database metrics, quick actions, and recent activity.' },
+  settings: { title: 'Hero & Profile', subtitle: 'Edit headlines, portrait, side cards, contact links, and footer bio.' },
+  projects: { title: 'Projects', subtitle: 'Manage portfolio case studies, featured cards, and open-source tools.', creatable: true, createLabel: 'New Project' },
+  services: { title: 'Services', subtitle: 'Manage expertise cards displayed in the bento grid.', creatable: true, createLabel: 'New Service' },
+  blog_posts: { title: 'Blog Posts', subtitle: 'Write, edit, publish, and organize engineering notes.', creatable: true, createLabel: 'New Post' },
+  experiences: { title: 'Experience', subtitle: 'Update career timeline, roles, responsibilities, and products.', creatable: true, createLabel: 'New Role' },
+  skill_categories: { title: 'Skills', subtitle: 'Manage grouped technical skill categories and pills.', creatable: true, createLabel: 'New Category' },
+  testimonials: { title: 'Testimonials', subtitle: 'Curate client and collaborator quotes.', creatable: true, createLabel: 'New Testimonial' },
+  education: { title: 'Education', subtitle: 'Update academic credentials and coursework.', creatable: true, createLabel: 'New Education' },
+  research_items: { title: 'Research', subtitle: 'Manage applied AI research focus areas.', creatable: true, createLabel: 'New Research Item' },
+  faqs: { title: 'FAQs', subtitle: 'Manage frequently asked questions shown on the About page.', creatable: true, createLabel: 'New FAQ' },
+  inquiries: { title: 'Inquiries', subtitle: 'Review and respond to messages submitted through your contact form.' },
+};
+
+const EMPTY_TEMPLATES: Record<string, Record<string, any>> = {
+  projects: {
+    title: '',
+    slug: '',
+    problem_headline: '',
+    tagline: '',
+    project_type: 'Client platform',
+    client_name: '',
+    industry: '',
+    category: 'Full-Stack',
+    role: 'Lead Full-Stack Engineer',
+    date_range: '2026',
+    status: 'Live',
+    impact_summary: '',
+    live_url: '',
+    github_url: '',
+    tech_stack: ['Next.js', 'NestJS', 'PostgreSQL', 'Supabase'],
+    highlights: [],
+    case_study: { in_short: '', challenge: '', solution: '' },
+    featured_on_home: true,
+    is_open_source: false,
+    is_ai_featured: false,
+    display_order: 1,
+  },
+  services: {
+    title: '',
+    description: '',
+    layout_tier: 'third',
+    illustration_type: 'fullstack',
+    proof_links: [],
+    display_order: 1,
+  },
+  blog_posts: {
+    title: '',
+    slug: '',
+    category: 'Engineering',
+    excerpt: '',
+    content: '',
+    published_at: new Date().toISOString().slice(0, 10),
+    read_time_minutes: 5,
+    is_published: true,
+    featured_on_home: true,
+    display_order: 1,
+  },
+  experiences: {
+    job_title: '',
+    company_name: '',
+    company_type: 'Software Engineering',
+    location: 'Dhaka, Bangladesh',
+    work_mode: 'Remote',
+    start_date: '2025',
+    end_date: 'Present',
+    is_current: false,
+    summary: '',
+    scope_tags: [],
+    responsibilities: [],
+    linked_products: [],
+    display_order: 1,
+  },
+  skill_categories: {
+    name: '',
+    primary_skills: [],
+    secondary_skills: [],
+    display_order: 1,
+  },
+  testimonials: {
+    author_name: '',
+    initials: '',
+    relationship: 'Client',
+    role_title: '',
+    company_name: '',
+    highlight_quote: '',
+    full_quote: '',
+    source_url: '',
+    linked_project_slug: '',
+    display_order: 1,
+  },
+  education: {
+    degree: '',
+    institution: '',
+    dates: '',
+    grade: '',
+    details: '',
+    display_order: 1,
+  },
+  research_items: {
+    title: '',
+    description: '',
+    item_type: 'interest',
+    display_order: 1,
+  },
+  faqs: {
+    question: '',
+    answer: '',
+    display_order: 1,
+  },
+};
+
+function toSlug(s: string) {
+  return String(s || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+function arrToCsv(val: any): string {
+  return Array.isArray(val) ? val.join(', ') : String(val || '');
+}
+
+function csvToArr(val: string): string[] {
+  return val
+    .split(',')
+    .map((x) => x.trim())
+    .filter(Boolean);
+}
+
+function arrToLines(val: any): string {
+  return Array.isArray(val) ? val.join('\n') : String(val || '');
+}
+
+function linesToArr(val: string): string[] {
+  return val
+    .split('\n')
+    .map((x) => x.trim())
+    .filter(Boolean);
+}
 
 export default function AdminDashboardClient() {
   const [token, setToken] = useState<string>('');
+  const [userEmail, setUserEmail] = useState<string>('');
   const [email, setEmail] = useState('ridoy101090@gmail.com');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const [tab, setTab] = useState<TabKey>('overview');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [portfolio, setPortfolio] = useState<PortfolioPayload>(DEFAULT_PORTFOLIO);
   const [inquiries, setInquiries] = useState<InquiryItem[]>([]);
   const [apiConnected, setApiConnected] = useState(false);
-  const [toast, setToast] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
+  const [toast, setToast] = useState<{ msg: string; kind: 'ok' | 'err' } | null>(null);
+
+  // Settings form
   const [settingsForm, setSettingsForm] = useState<Record<string, any>>(DEFAULT_PORTFOLIO.site_settings);
+  const [savingSettings, setSavingSettings] = useState(false);
 
-  const [newProject, setNewProject] = useState({
-    title: '',
-    slug: '',
-    problem_headline: '',
-    project_type: 'Client platform',
-    impact_summary: '',
-    tech_stack: 'Next.js, NestJS, PostgreSQL, Supabase',
-    live_url: '',
-    github_url: '',
-    featured_on_home: true,
-    is_open_source: false,
-  });
+  // Generic Slide-Over Create/Edit Drawer
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerCollection, setDrawerCollection] = useState<string>('');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [draft, setDraft] = useState<Record<string, any>>({});
+  const [savingDraft, setSavingDraft] = useState(false);
 
-  const [newPost, setNewPost] = useState({
-    title: '',
-    slug: '',
-    category: 'Engineering',
-    excerpt: '',
-    content: '',
-    read_time_minutes: 5,
-    is_published: true,
-    featured_on_home: true,
-  });
-
-  const [newTestimonial, setNewTestimonial] = useState({
-    author_name: '',
-    initials: '',
-    role_title: '',
-    company_name: '',
-    highlight_quote: '',
-    full_quote: '',
-  });
-
-  const [newExperience, setNewExperience] = useState({
-    job_title: '',
-    company_name: '',
-    location: 'Remote',
-    work_mode: 'Remote',
-    start_date: '2025',
-    end_date: 'Present',
-    summary: '',
-    is_current: false,
-  });
-
-  const notify = (msg: string) => {
-    setToast(msg);
-    setTimeout(() => setToast(''), 2800);
+  const notify = (msg: string, kind: 'ok' | 'err' = 'ok') => {
+    setToast({ msg, kind });
+    setTimeout(() => setToast(null), 3000);
   };
 
   const supaHeaders = useCallback(
@@ -122,6 +274,7 @@ export default function AdminDashboardClient() {
 
   const loadData = useCallback(
     async (authToken: string) => {
+      setRefreshing(true);
       if (USE_NEST) {
         try {
           const res = await fetch(`${API_BASE_URL}/portfolio`, { cache: 'no-store' });
@@ -138,6 +291,7 @@ export default function AdminDashboardClient() {
             });
             if (inqRes.ok) setInquiries(await inqRes.json());
           }
+          setRefreshing(false);
           return;
         } catch {
           setApiConnected(false);
@@ -155,32 +309,53 @@ export default function AdminDashboardClient() {
           };
           const [
             settingsRows,
+            hero_stats,
             projects,
+            impact_metrics,
             experiences,
-            blog_posts,
-            testimonials,
+            education,
+            services,
+            approaches,
             skill_categories,
+            testimonials,
+            blog_posts,
+            research_items,
+            faqs,
             inqs,
           ] = await Promise.all([
             fetchTbl('site_settings', 'select=*&id=eq.1'),
+            fetchTbl('hero_stats'),
             fetchTbl('projects'),
+            fetchTbl('impact_metrics'),
             fetchTbl('experiences'),
-            fetchTbl('blog_posts'),
-            fetchTbl('testimonials'),
+            fetchTbl('education'),
+            fetchTbl('services'),
+            fetchTbl('approaches'),
             fetchTbl('skill_categories'),
+            fetchTbl('testimonials'),
+            fetchTbl('blog_posts'),
+            fetchTbl('research_items'),
+            fetchTbl('faqs'),
             authToken ? fetchTbl('contact_inquiries', 'select=*&order=created_at.desc') : Promise.resolve([]),
           ]);
+
           if (settingsRows && settingsRows[0]) {
-            setPortfolio((prev) => ({
-              ...prev,
+            setPortfolio({
               mode: 'supabase',
               site_settings: settingsRows[0],
-              projects: projects || prev.projects,
-              experiences: experiences || prev.experiences,
-              blog_posts: blog_posts || prev.blog_posts,
-              testimonials: testimonials || prev.testimonials,
-              skill_categories: skill_categories || prev.skill_categories,
-            }));
+              hero_stats: hero_stats || [],
+              projects: projects || [],
+              impact_metrics: impact_metrics || [],
+              experiences: experiences || [],
+              education: education || [],
+              services: services || [],
+              approaches: approaches || [],
+              skill_categories: skill_categories || [],
+              testimonials: testimonials || [],
+              blog_posts: blog_posts || [],
+              research_items: research_items || [],
+              faqs: faqs || [],
+            });
             setSettingsForm(settingsRows[0]);
             if (Array.isArray(inqs)) setInquiries(inqs);
             setApiConnected(true);
@@ -189,14 +364,17 @@ export default function AdminDashboardClient() {
           setApiConnected(false);
         }
       }
+      setRefreshing(false);
     },
     [supaHeaders],
   );
 
   useEffect(() => {
     const saved = window.localStorage.getItem('irfan_admin_token') || '';
+    const savedEmail = window.localStorage.getItem('irfan_admin_email') || '';
     if (saved) {
       setToken(saved);
+      setUserEmail(savedEmail || 'Admin');
       loadData(saved);
     } else {
       loadData('');
@@ -214,23 +392,21 @@ export default function AdminDashboardClient() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, password }),
         });
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}));
-          setLoginError(err.message || 'Invalid credentials');
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.token) {
+          setLoginError(data.message || 'Invalid credentials');
           setLoading(false);
           return;
         }
-        const data = await res.json();
         window.localStorage.setItem('irfan_admin_token', data.token);
+        window.localStorage.setItem('irfan_admin_email', email);
         setToken(data.token);
+        setUserEmail(email);
         await loadData(data.token);
       } else if (SUPABASE_URL && SUPABASE_ANON_KEY) {
         const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            apikey: SUPABASE_ANON_KEY,
-          },
+          headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY },
           body: JSON.stringify({ email, password }),
         });
         const data = await res.json().catch(() => ({}));
@@ -238,30 +414,33 @@ export default function AdminDashboardClient() {
           setLoginError(
             data.error_description ||
               data.msg ||
-              'Invalid Supabase admin login. Create your user once in Supabase Auth -> Users.',
+              'Invalid login credentials. Create your admin user in Supabase Dashboard -> Authentication -> Users.',
           );
           setLoading(false);
           return;
         }
         window.localStorage.setItem('irfan_admin_token', data.access_token);
+        window.localStorage.setItem('irfan_admin_email', data.user?.email || email);
         setToken(data.access_token);
+        setUserEmail(data.user?.email || email);
         await loadData(data.access_token);
-      } else {
-        setLoginError('No backend API or Supabase URL configured.');
       }
     } catch {
-      setLoginError('Unable to sign in right now. Please try again.');
+      setLoginError('Unable to reach authentication server.');
     }
     setLoading(false);
   };
 
   const handleLogout = () => {
     window.localStorage.removeItem('irfan_admin_token');
+    window.localStorage.removeItem('irfan_admin_email');
     setToken('');
+    setUserEmail('');
   };
 
-  const handleSaveSettings = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSaveSettings = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    setSavingSettings(true);
     try {
       const payload: Record<string, any> = { ...settingsForm, updated_at: new Date().toISOString() };
       delete payload.id;
@@ -276,188 +455,178 @@ export default function AdminDashboardClient() {
             headers: { ...supaHeaders(token), Prefer: 'return=representation' },
             body: JSON.stringify(payload),
           });
-      if (!res.ok) throw new Error('Save failed');
-      notify('Hero & profile saved to database.');
+      if (!res.ok) throw new Error(await res.text());
+      notify('Hero & profile settings saved.');
       await loadData(token);
     } catch {
-      notify('Could not save — verify admin permissions.');
+      notify('Failed to save settings. Your session may have expired.', 'err');
     }
+    setSavingSettings(false);
   };
 
-  const createRow = async (collection: string, body: Record<string, any>) => {
-    return USE_NEST
-      ? fetch(`${API_BASE_URL}/${collection}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-          body: JSON.stringify(body),
-        })
-      : fetch(`${SUPABASE_URL}/rest/v1/${collection}`, {
-          method: 'POST',
-          headers: { ...supaHeaders(token), Prefer: 'return=representation' },
-          body: JSON.stringify(body),
-        });
-  };
-
-  const handleCreateProject = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newProject.title) return;
-    const slug =
-      newProject.slug ||
-      newProject.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const res = await createRow('projects', {
-      ...newProject,
-      slug,
-      tagline: newProject.problem_headline.slice(0, 90),
-      status: 'Live',
-      role: 'Lead Full-Stack Engineer',
-      date_range: '2026',
-      tech_stack: newProject.tech_stack.split(',').map((s) => s.trim()).filter(Boolean),
-      highlights: [],
-      case_study: { in_short: newProject.problem_headline },
-      display_order: portfolio.projects.length + 1,
+  const openCreateDrawer = (collection: string) => {
+    const existingList = (portfolio as any)[collection] || [];
+    setDrawerCollection(collection);
+    setEditingId(null);
+    setDraft({
+      ...structuredClone(EMPTY_TEMPLATES[collection] || {}),
+      display_order: existingList.length + 1,
     });
-    if (res.ok) {
-      setNewProject({
-        title: '',
-        slug: '',
-        problem_headline: '',
-        project_type: 'Client platform',
-        impact_summary: '',
-        tech_stack: 'Next.js, NestJS, PostgreSQL, Supabase',
-        live_url: '',
-        github_url: '',
-        featured_on_home: true,
-        is_open_source: false,
-      });
-      notify('Project saved.');
-      await loadData(token);
-    }
+    setDrawerOpen(true);
   };
 
-  const handleCreatePost = async (e: React.FormEvent) => {
+  const openEditDrawer = (collection: string, item: Record<string, any>) => {
+    setDrawerCollection(collection);
+    setEditingId(item.id);
+    setDraft(structuredClone(item));
+    setDrawerOpen(true);
+  };
+
+  const handleSaveDraft = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newPost.title) return;
-    const slug =
-      newPost.slug ||
-      newPost.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const res = await createRow('blog_posts', {
-      ...newPost,
-      slug,
-      published_at: new Date().toISOString().slice(0, 10),
-      display_order: portfolio.blog_posts.length + 1,
-    });
-    if (res.ok) {
-      setNewPost({
-        title: '',
-        slug: '',
-        category: 'Engineering',
-        excerpt: '',
-        content: '',
-        read_time_minutes: 5,
-        is_published: true,
-        featured_on_home: true,
-      });
-      notify('Blog post published.');
+    setSavingDraft(true);
+    try {
+      const payload: Record<string, any> = { ...draft };
+      delete payload.id;
+      delete payload.created_at;
+
+      if (drawerCollection === 'projects') {
+        payload.slug = payload.slug || toSlug(payload.title);
+        payload.tagline = payload.tagline || String(payload.problem_headline || '').slice(0, 90);
+        payload.updated_at = new Date().toISOString();
+      }
+      if (drawerCollection === 'blog_posts') {
+        payload.slug = payload.slug || toSlug(payload.title);
+      }
+      if (drawerCollection === 'testimonials' && !payload.initials) {
+        payload.initials = String(payload.author_name || '')
+          .split(' ')
+          .map((n) => n[0])
+          .join('')
+          .slice(0, 2)
+          .toUpperCase();
+      }
+
+      let res: Response;
+      if (editingId) {
+        res = USE_NEST
+          ? await fetch(`${API_BASE_URL}/${drawerCollection}/${editingId}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+              body: JSON.stringify(payload),
+            })
+          : await fetch(`${SUPABASE_URL}/rest/v1/${drawerCollection}?id=eq.${encodeURIComponent(editingId)}`, {
+              method: 'PATCH',
+              headers: { ...supaHeaders(token), Prefer: 'return=representation' },
+              body: JSON.stringify(payload),
+            });
+      } else {
+        res = USE_NEST
+          ? await fetch(`${API_BASE_URL}/${drawerCollection}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+              body: JSON.stringify(payload),
+            })
+          : await fetch(`${SUPABASE_URL}/rest/v1/${drawerCollection}`, {
+              method: 'POST',
+              headers: { ...supaHeaders(token), Prefer: 'return=representation' },
+              body: JSON.stringify(payload),
+            });
+      }
+
+      if (!res.ok) throw new Error(await res.text());
+      setDrawerOpen(false);
+      notify(editingId ? 'Changes saved live.' : 'New item created.');
       await loadData(token);
+    } catch (err: any) {
+      notify(err?.message?.slice(0, 90) || 'Save failed. Check required fields.', 'err');
+    }
+    setSavingDraft(false);
+  };
+
+  const handleDelete = async (collection: string, id: string, label?: string) => {
+    if (!window.confirm(`Delete "${label || 'this item'}"? This updates the live site immediately.`)) return;
+    try {
+      const res = USE_NEST
+        ? await fetch(`${API_BASE_URL}/${collection}/${id}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${token}` },
+          })
+        : await fetch(`${SUPABASE_URL}/rest/v1/${collection}?id=eq.${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+            headers: supaHeaders(token),
+          });
+      if (!res.ok) throw new Error('Delete failed');
+      notify('Deleted from database.');
+      await loadData(token);
+    } catch {
+      notify('Could not delete item.', 'err');
     }
   };
 
-  const handleCreateTestimonial = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newTestimonial.author_name || !newTestimonial.highlight_quote) return;
-    const initials =
-      newTestimonial.initials ||
-      newTestimonial.author_name
-        .split(' ')
-        .map((n) => n[0])
-        .join('')
-        .slice(0, 2)
-        .toUpperCase();
-    const res = await createRow('testimonials', {
-      ...newTestimonial,
-      initials,
-      relationship: 'Client',
-      full_quote: newTestimonial.full_quote || newTestimonial.highlight_quote,
-      display_order: portfolio.testimonials.length + 1,
-    });
-    if (res.ok) {
-      setNewTestimonial({
-        author_name: '',
-        initials: '',
-        role_title: '',
-        company_name: '',
-        highlight_quote: '',
-        full_quote: '',
-      });
-      notify('Testimonial added.');
+  const handleUpdateInquiryStatus = async (id: string, status: string) => {
+    try {
+      const res = USE_NEST
+        ? await fetch(`${API_BASE_URL}/contact_inquiries/${id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ status }),
+          })
+        : await fetch(`${SUPABASE_URL}/rest/v1/contact_inquiries?id=eq.${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            headers: { ...supaHeaders(token), Prefer: 'return=representation' },
+            body: JSON.stringify({ status }),
+          });
+      if (!res.ok) throw new Error('Update failed');
+      notify(`Marked as ${status}.`);
       await loadData(token);
+    } catch {
+      notify('Failed to update status.', 'err');
     }
   };
 
-  const handleCreateExperience = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newExperience.job_title || !newExperience.company_name) return;
-    const res = await createRow('experiences', {
-      ...newExperience,
-      company_type: 'Software Engineering',
-      scope_tags: [],
-      responsibilities: [],
-      linked_products: [],
-      display_order: portfolio.experiences.length + 1,
-    });
-    if (res.ok) {
-      setNewExperience({
-        job_title: '',
-        company_name: '',
-        location: 'Remote',
-        work_mode: 'Remote',
-        start_date: '2025',
-        end_date: 'Present',
-        summary: '',
-        is_current: false,
-      });
-      notify('Experience added.');
-      await loadData(token);
-    }
+  const getCount = (countKey?: keyof PortfolioPayload | 'inquiries') => {
+    if (!countKey) return null;
+    if (countKey === 'inquiries') return inquiries.length;
+    const val = portfolio[countKey];
+    return Array.isArray(val) ? val.length : null;
   };
 
-  const handleDelete = async (collection: string, id: string) => {
-    const res = USE_NEST
-      ? await fetch(`${API_BASE_URL}/${collection}/${id}`, {
-          method: 'DELETE',
-          headers: { Authorization: `Bearer ${token}` },
-        })
-      : await fetch(`${SUPABASE_URL}/rest/v1/${collection}?id=eq.${encodeURIComponent(id)}`, {
-          method: 'DELETE',
-          headers: supaHeaders(token),
-        });
-    if (res.ok) {
-      notify('Deleted.');
-      await loadData(token);
-    }
+  const unreadCount = useMemo(
+    () => inquiries.filter((i) => i.status === 'new' || !i.status).length,
+    [inquiries],
+  );
+
+  const q = searchQuery.trim().toLowerCase();
+
+  const filteredList = (list: any[]) => {
+    if (!q) return list;
+    return list.filter((item) => JSON.stringify(item).toLowerCase().includes(q));
   };
 
+  // === LOGIN SCREEN ===
   if (!token) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#fafaf8] px-5">
-        <div className="w-full max-w-md rounded-[28px] border border-[#e7e5df] bg-white p-8 shadow-[0_24px_60px_-30px_rgba(17,17,16,0.18)]">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-[13px] text-[#5f5e59] hover:text-[#111110]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to portfolio
-          </Link>
-          <h1 className="font-editorial mt-5 text-[42px] leading-none text-[#111110]">
-            Admin <span className="italic">studio</span>
+      <div className="flex min-h-screen w-full items-center justify-center bg-[#f6f5f1] px-5">
+        <div className="w-full max-w-md rounded-3xl border border-[#e7e5df] bg-white p-8 shadow-[0_24px_60px_-30px_rgba(17,17,16,0.16)] md:p-10">
+          <div className="flex items-center justify-between">
+            <Link href="/" className="text-[20px] font-semibold tracking-tight text-[#111110]">
+              Irfan<span className="ml-0.5 inline-block h-1.5 w-1.5 rounded-full bg-[#111110] align-super" />
+            </Link>
+            <span className="rounded-full bg-[#f2f1ed] px-3 py-1 text-[11px] font-medium text-[#5f5e59]">
+              Studio CMS
+            </span>
+          </div>
+          <h1 className="font-editorial mt-7 text-[44px] leading-none text-[#111110]">
+            Welcome <span className="italic">back.</span>
           </h1>
-          <p className="mt-2 text-[14px] text-[#5f5e59]">
-            Sign in to manage hero copy, projects, blog posts, and inquiries directly in Supabase PostgreSQL.
+          <p className="mt-2 text-[14px] leading-relaxed text-[#5f5e59]">
+            Sign in with your Supabase admin account to manage irfanhasan.xyz live.
           </p>
 
           <form onSubmit={handleLogin} className="mt-7 space-y-4">
             <div>
-              <label className="mb-1.5 block text-[12.5px] font-medium text-[#5f5e59]">
+              <label className="mb-1.5 block text-[12.5px] font-medium text-[#3b3a36]">
                 Admin Email
               </label>
               <input
@@ -465,11 +634,11 @@ export default function AdminDashboardClient() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-4 py-2.5 text-[14px] outline-none focus:border-[#111110]"
+                className="w-full rounded-xl border border-[#e2dfd7] bg-[#fafaf8] px-4 py-2.5 text-[14px] text-[#111110] outline-none transition-colors focus:border-[#111110] focus:bg-white"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-[12.5px] font-medium text-[#5f5e59]">
+              <label className="mb-1.5 block text-[12.5px] font-medium text-[#3b3a36]">
                 Password
               </label>
               <input
@@ -477,343 +646,1059 @@ export default function AdminDashboardClient() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Your Supabase admin password"
-                className="w-full rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-4 py-2.5 text-[14px] outline-none focus:border-[#111110]"
+                placeholder="Enter your password"
+                className="w-full rounded-xl border border-[#e2dfd7] bg-[#fafaf8] px-4 py-2.5 text-[14px] text-[#111110] outline-none transition-colors focus:border-[#111110] focus:bg-white"
               />
             </div>
             {loginError && (
-              <p className="rounded-xl bg-red-50 px-3.5 py-2.5 text-[12.5px] text-red-700">
+              <p className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[12.5px] text-red-700">
                 {loginError}
               </p>
             )}
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-full bg-[#111110] px-6 py-3 text-[14px] font-medium text-white hover:bg-[#2a2a28] disabled:opacity-60"
+              className="w-full rounded-full bg-[#111110] px-6 py-3 text-[14px] font-medium text-white transition-colors hover:bg-[#2a2a28] disabled:opacity-60"
             >
               {loading ? 'Signing in...' : 'Sign in to Admin'}
             </button>
           </form>
 
-          <div className="mt-6 rounded-xl bg-[#fafaf8] p-3.5 text-[12px] text-[#5f5e59]">
-            Backend: <code className="text-[#111110]">{USE_NEST ? API_BASE_URL : 'Supabase Auth & Postgres'}</code>
+          <div className="mt-6 flex items-center justify-between border-t border-[#f0eee8] pt-5 text-[12px] text-[#8e8c84]">
+            <span>Supabase Auth &amp; Postgres</span>
+            <Link href="/" className="font-medium text-[#111110] hover:underline">
+              Back to site
+            </Link>
           </div>
         </div>
       </div>
     );
   }
 
+  const activeMeta = TAB_META[tab];
+
   return (
-    <div className="min-h-screen bg-[#fafaf8]">
+    <div className="flex min-h-screen w-full bg-[#f6f5f1] text-[#111110]">
+      {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50 inline-flex items-center gap-2 rounded-full bg-[#111110] px-5 py-3 text-[13px] font-medium text-white shadow-lg">
-          <Check className="h-4 w-4 text-[#d9f99d]" />
-          {toast}
+        <div
+          className={`fixed bottom-6 right-6 z-[70] inline-flex items-center gap-2 rounded-full px-5 py-3 text-[13px] font-medium shadow-xl ${
+            toast.kind === 'err' ? 'bg-red-700 text-white' : 'bg-[#111110] text-white'
+          }`}
+        >
+          {toast.kind === 'ok' && <Check className="h-4 w-4 text-[#d9f99d]" />}
+          {toast.msg}
         </div>
       )}
 
-      <div className="mx-auto grid max-w-7xl gap-6 px-5 py-8 md:px-8 lg:grid-cols-12">
-        <aside className="rounded-[26px] border border-[#e7e5df] bg-white p-5 lg:col-span-3 lg:self-start">
-          <div className="flex items-center justify-between px-2">
-            <Link href="/" className="text-[19px] font-semibold tracking-tight text-[#111110]">
+      {/* Mobile Sidebar Backdrop */}
+      {mobileNavOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/30 backdrop-blur-[1px] lg:hidden"
+          onClick={() => setMobileNavOpen(false)}
+        />
+      )}
+
+      {/* === FIXED FULL-HEIGHT LEFT SIDEBAR === */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-[264px] shrink-0 flex-col border-r border-[#e5e3dc] bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+          mobileNavOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        {/* Sidebar Header */}
+        <div className="flex h-16 items-center justify-between border-b border-[#eceae3] px-5">
+          <Link href="/" className="flex items-center gap-2 text-[19px] font-semibold tracking-tight text-[#111110]">
+            <span>
               Irfan<span className="ml-0.5 inline-block h-1.5 w-1.5 rounded-full bg-[#111110] align-super" />
-            </Link>
-            <span className="rounded-full bg-[#f2f1ed] px-2.5 py-0.5 text-[11px] font-medium text-[#5f5e59]">
+            </span>
+            <span className="rounded-md bg-[#f2f1ed] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#5f5e59]">
               CMS
             </span>
-          </div>
+          </Link>
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(false)}
+            className="rounded-lg p-1.5 text-[#5f5e59] hover:bg-[#f2f1ed] lg:hidden"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
 
-          <nav className="mt-6 space-y-1">
-            {TABS.map(({ key, label, icon: Icon }) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setTab(key)}
-                className={`flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition-colors ${
-                  tab === key
-                    ? 'bg-[#111110] text-white'
-                    : 'text-[#5f5e59] hover:bg-[#f2f1ed] hover:text-[#111110]'
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                {label}
-              </button>
-            ))}
-          </nav>
-
-          <div className="mt-6 border-t border-[#f0eee8] pt-4">
-            <div className="mb-3 flex items-center gap-2 px-2 text-[12px] text-[#5f5e59]">
-              <Database className="h-3.5 w-3.5" />
-              {apiConnected ? `Connected (${portfolio.mode})` : 'Offline'}
+        {/* Grouped Navigation */}
+        <nav className="flex-1 overflow-y-auto px-3 py-4">
+          {NAV_GROUPS.map((group) => (
+            <div key={group.heading} className="mb-5">
+              <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-[#9c9a92]">
+                {group.heading}
+              </p>
+              <div className="space-y-0.5">
+                {group.items.map(({ key, label, icon: Icon, countKey }) => {
+                  const active = tab === key;
+                  const count = getCount(countKey);
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => {
+                        setTab(key);
+                        setSearchQuery('');
+                        setMobileNavOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-[13.5px] font-medium transition-colors ${
+                        active
+                          ? 'bg-[#111110] text-white'
+                          : 'text-[#4c4b46] hover:bg-[#f4f3ef] hover:text-[#111110]'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Icon className="h-4 w-4 shrink-0" />
+                        {label}
+                      </span>
+                      {count !== null && (
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                            key === 'inquiries' && unreadCount > 0
+                              ? active
+                                ? 'bg-[#d9f99d] text-[#111110]'
+                                : 'bg-[#111110] text-white'
+                              : active
+                                ? 'bg-white/15 text-white'
+                                : 'bg-[#f2f1ed] text-[#5f5e59]'
+                          }`}
+                        >
+                          {key === 'inquiries' && unreadCount > 0 ? unreadCount : count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <Link
-              href="/"
-              className="mb-1 flex w-full items-center gap-2 rounded-xl px-3.5 py-2 text-[13px] font-medium text-[#5f5e59] hover:bg-[#f2f1ed]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              View live site
-            </Link>
+          ))}
+        </nav>
+
+        {/* Sidebar Footer */}
+        <div className="border-t border-[#eceae3] p-4">
+          <div className="mb-3 flex items-center gap-2.5 rounded-xl bg-[#fafaf8] px-3 py-2.5">
+            <span
+              className={`h-2 w-2 shrink-0 rounded-full ${
+                apiConnected ? 'bg-emerald-500' : 'bg-amber-500'
+              }`}
+            />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[12px] font-semibold text-[#111110]">
+                {userEmail || 'Admin'}
+              </p>
+              <p className="truncate text-[11px] text-[#78766e]">
+                {apiConnected ? `Live · ${portfolio.mode}` : 'Reconnecting...'}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#e5e3dc] px-3 py-2 text-[12.5px] font-medium text-red-700 transition-colors hover:bg-red-50"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Sign out
+          </button>
+        </div>
+      </aside>
+
+      {/* === RIGHT FULL-WIDTH CONTENT SHELL === */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* STICKY FULL-WIDTH TOP BAR */}
+        <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-4 border-b border-[#e5e3dc] bg-white/95 px-5 backdrop-blur-md lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
-              onClick={handleLogout}
-              className="flex w-full items-center gap-2 rounded-xl px-3.5 py-2 text-[13px] font-medium text-red-700 hover:bg-red-50"
+              onClick={() => setMobileNavOpen(true)}
+              className="rounded-lg border border-[#e5e3dc] p-2 text-[#111110] hover:bg-[#f4f3ef] lg:hidden"
+              aria-label="Open menu"
             >
-              <LogOut className="h-3.5 w-3.5" />
-              Sign out
+              <Menu className="h-4 w-4" />
             </button>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 text-[13px] text-[#8e8c84]">
+                <span className="hidden sm:inline">Admin</span>
+                <span className="hidden sm:inline">/</span>
+                <span className="truncate font-semibold text-[#111110]">{activeMeta.title}</span>
+              </div>
+            </div>
           </div>
-        </aside>
 
-        <section className="space-y-6 lg:col-span-9">
-          {tab === 'overview' && (
-            <div className="rounded-[26px] border border-[#e7e5df] bg-white p-8">
-              <h1 className="font-editorial text-[42px] leading-none text-[#111110]">
-                Portfolio <span className="italic">overview</span>
+          <div className="flex items-center gap-2.5">
+            {/* Search Box on List Tabs */}
+            {tab !== 'overview' && tab !== 'settings' && (
+              <div className="relative hidden md:block">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8e8c84]" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={`Search ${activeMeta.title.toLowerCase()}...`}
+                  className="w-56 rounded-full border border-[#e5e3dc] bg-[#fafaf8] py-1.5 pl-8 pr-3.5 text-[12.5px] outline-none transition-colors focus:border-[#111110] focus:bg-white"
+                />
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => loadData(token)}
+              title="Refresh data"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#e5e3dc] bg-white text-[#5f5e59] hover:border-[#111110] hover:text-[#111110]"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+            </button>
+
+            <a
+              href="https://irfanhasan.xyz"
+              target="_blank"
+              rel="noreferrer"
+              className="hidden items-center gap-1.5 rounded-full border border-[#e5e3dc] bg-white px-4 py-1.5 text-[12.5px] font-medium text-[#111110] transition-colors hover:border-[#111110] sm:inline-flex"
+            >
+              Live site
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+
+            {activeMeta.creatable && (
+              <button
+                type="button"
+                onClick={() => openCreateDrawer(tab)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#111110] px-4 py-1.5 text-[12.5px] font-medium text-white transition-colors hover:bg-[#2a2a28]"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                {activeMeta.createLabel}
+              </button>
+            )}
+
+            {tab === 'settings' && (
+              <button
+                type="button"
+                onClick={() => handleSaveSettings()}
+                disabled={savingSettings}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#111110] px-4 py-1.5 text-[12.5px] font-medium text-white transition-colors hover:bg-[#2a2a28] disabled:opacity-60"
+              >
+                <Save className="h-3.5 w-3.5" />
+                {savingSettings ? 'Saving...' : 'Save changes'}
+              </button>
+            )}
+          </div>
+        </header>
+
+        {/* FULL-WIDTH WORKSPACE BODY */}
+        <main className="flex-1 px-5 py-7 lg:px-8">
+          {/* Page Header */}
+          <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 className="font-editorial text-[40px] leading-none text-[#111110] md:text-[46px]">
+                {activeMeta.title}
               </h1>
-              <p className="mt-2 text-[14.5px] text-[#5f5e59]">
-                Connected live to Supabase PostgreSQL (`irfan-portfolio`). Every update reflects immediately on `irfanhasan.xyz`.
-              </p>
-              <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <p className="mt-1.5 text-[14px] text-[#5f5e59]">{activeMeta.subtitle}</p>
+            </div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#e5e3dc] bg-white px-3.5 py-1.5 text-[12px] text-[#5f5e59]">
+              <Database className="h-3.5 w-3.5 text-emerald-600" />
+              Supabase PostgreSQL · irfan-portfolio
+            </div>
+          </div>
+
+          {/* === OVERVIEW TAB === */}
+          {tab === 'overview' && (
+            <div className="space-y-6">
+              {/* 5 Full-Width KPI Cards */}
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
                 {[
-                  { label: 'Projects', count: portfolio.projects.length },
-                  { label: 'Experience roles', count: portfolio.experiences.length },
-                  { label: 'Blog posts', count: portfolio.blog_posts.length },
-                  { label: 'Inquiries', count: inquiries.length },
-                ].map((s) => (
-                  <div key={s.label} className="rounded-2xl border border-[#e7e5df] bg-[#fafaf8] p-5">
-                    <p className="font-editorial text-[40px] leading-none text-[#111110]">{s.count}</p>
-                    <p className="mt-2 text-[13px] text-[#5f5e59]">{s.label}</p>
+                  { label: 'Projects', value: portfolio.projects.length, sub: `${portfolio.projects.filter((p) => p.featured_on_home).length} featured`, icon: FolderKanban, target: 'projects' as TabKey },
+                  { label: 'Blog Posts', value: portfolio.blog_posts.length, sub: `${portfolio.blog_posts.filter((b) => b.is_published !== false).length} published`, icon: FileText, target: 'blog_posts' as TabKey },
+                  { label: 'Experience', value: portfolio.experiences.length, sub: 'Career roles', icon: Briefcase, target: 'experiences' as TabKey },
+                  { label: 'Testimonials', value: portfolio.testimonials.length, sub: 'Client quotes', icon: Award, target: 'testimonials' as TabKey },
+                  { label: 'Inquiries', value: inquiries.length, sub: `${unreadCount} unread`, icon: Inbox, target: 'inquiries' as TabKey },
+                ].map((kpi) => {
+                  const Icon = kpi.icon;
+                  return (
+                    <button
+                      key={kpi.label}
+                      type="button"
+                      onClick={() => setTab(kpi.target)}
+                      className="group rounded-2xl border border-[#e5e3dc] bg-white p-5 text-left transition-all hover:border-[#111110]"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-[12.5px] font-medium text-[#5f5e59]">{kpi.label}</span>
+                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#f5f4f0] text-[#111110] group-hover:bg-[#111110] group-hover:text-white">
+                          <Icon className="h-4 w-4" />
+                        </span>
+                      </div>
+                      <p className="font-editorial mt-3 text-[44px] leading-none text-[#111110]">
+                        {kpi.value}
+                      </p>
+                      <p className="mt-1.5 text-[12px] text-[#8e8c84]">{kpi.sub}</p>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Quick Actions Bar */}
+              <div className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-[#e5e3dc] bg-white p-4">
+                <span className="mr-2 text-[12.5px] font-semibold text-[#5f5e59]">Quick actions:</span>
+                <button
+                  type="button"
+                  onClick={() => setTab('settings')}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#e5e3dc] bg-[#fafaf8] px-4 py-2 text-[12.5px] font-medium text-[#111110] hover:border-[#111110]"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                  Edit Hero &amp; Bio
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openCreateDrawer('projects')}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#111110] px-4 py-2 text-[12.5px] font-medium text-white hover:bg-[#2a2a28]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Add Project
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openCreateDrawer('blog_posts')}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#e5e3dc] bg-[#fafaf8] px-4 py-2 text-[12.5px] font-medium text-[#111110] hover:border-[#111110]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Write Blog Post
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTab('inquiries')}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#e5e3dc] bg-[#fafaf8] px-4 py-2 text-[12.5px] font-medium text-[#111110] hover:border-[#111110]"
+                >
+                  <Inbox className="h-3.5 w-3.5" />
+                  View Inquiries
+                </button>
+              </div>
+
+              {/* 2-Column Live Tables */}
+              <div className="grid gap-6 xl:grid-cols-3">
+                {/* Recent Projects */}
+                <div className="overflow-hidden rounded-2xl border border-[#e5e3dc] bg-white xl:col-span-2">
+                  <div className="flex items-center justify-between border-b border-[#eceae3] px-6 py-4">
+                    <h2 className="text-[15px] font-semibold text-[#111110]">Recent Projects</h2>
+                    <button
+                      type="button"
+                      onClick={() => setTab('projects')}
+                      className="text-[12.5px] font-medium text-[#5f5e59] hover:text-[#111110]"
+                    >
+                      Manage all
+                    </button>
                   </div>
-                ))}
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-[13.5px]">
+                      <thead className="border-b border-[#eceae3] bg-[#fafaf8] text-[11.5px] uppercase tracking-wider text-[#8e8c84]">
+                        <tr>
+                          <th className="px-6 py-3 font-medium">Project</th>
+                          <th className="px-4 py-3 font-medium">Type</th>
+                          <th className="px-4 py-3 font-medium">Status</th>
+                          <th className="px-6 py-3 text-right font-medium">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#f2f0ea]">
+                        {portfolio.projects.slice(0, 6).map((p) => (
+                          <tr key={p.id} className="hover:bg-[#fafaf8]">
+                            <td className="px-6 py-3.5">
+                              <p className="font-semibold text-[#111110]">{p.title}</p>
+                              <p className="text-[12px] text-[#8e8c84]">{p.slug}</p>
+                            </td>
+                            <td className="px-4 py-3.5">
+                              <span className="rounded-full bg-[#f2f1ed] px-2.5 py-0.5 text-[11.5px] text-[#5f5e59]">
+                                {p.project_type}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3.5">
+                              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11.5px] font-medium text-emerald-700">
+                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                                {p.status || 'Live'}
+                              </span>
+                            </td>
+                            <td className="px-6 py-3.5 text-right">
+                              <div className="inline-flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => openEditDrawer('projects', p)}
+                                  className="rounded-lg border border-[#e5e3dc] px-2.5 py-1 text-[12px] font-medium text-[#111110] hover:border-[#111110]"
+                                >
+                                  Edit
+                                </button>
+                                <Link
+                                  href={`/projects/${p.slug}`}
+                                  target="_blank"
+                                  className="rounded-lg border border-[#e5e3dc] p-1.5 text-[#5f5e59] hover:border-[#111110] hover:text-[#111110]"
+                                >
+                                  <ExternalLink className="h-3.5 w-3.5" />
+                                </Link>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* Database Health & Recent Inquiries */}
+                <div className="space-y-6">
+                  <div className="rounded-2xl border border-[#e5e3dc] bg-white p-6">
+                    <h2 className="text-[15px] font-semibold text-[#111110]">Latest Inquiries</h2>
+                    {inquiries.length === 0 ? (
+                      <p className="mt-3 rounded-xl bg-[#fafaf8] p-4 text-[13px] text-[#78766e]">
+                        No new messages yet. Submissions from irfanhasan.xyz/contact appear here in real time.
+                      </p>
+                    ) : (
+                      <div className="mt-3 space-y-2.5">
+                        {inquiries.slice(0, 4).map((inq) => (
+                          <div key={inq.id} className="rounded-xl border border-[#eceae3] bg-[#fafaf8] p-3.5">
+                            <p className="text-[13px] font-semibold text-[#111110]">{inq.name || inq.email}</p>
+                            <p className="truncate text-[12px] text-[#5f5e59]">{inq.subject}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="rounded-2xl border border-[#e5e3dc] bg-white p-6">
+                    <h2 className="text-[15px] font-semibold text-[#111110]">Supabase Tables</h2>
+                    <div className="mt-3 grid grid-cols-2 gap-2.5 text-[12.5px]">
+                      {[
+                        ['Services', portfolio.services.length],
+                        ['Skills', portfolio.skill_categories.length],
+                        ['Education', portfolio.education.length],
+                        ['Research', portfolio.research_items.length],
+                        ['FAQs', portfolio.faqs.length],
+                        ['Hero Stats', portfolio.hero_stats.length],
+                      ].map(([name, cnt]) => (
+                        <div key={String(name)} className="flex items-center justify-between rounded-xl bg-[#fafaf8] px-3 py-2">
+                          <span className="text-[#5f5e59]">{name}</span>
+                          <span className="font-semibold text-[#111110]">{cnt}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           )}
 
+          {/* === SETTINGS / HERO & PROFILE TAB === */}
           {tab === 'settings' && (
-            <form
-              onSubmit={handleSaveSettings}
-              className="space-y-6 rounded-[26px] border border-[#e7e5df] bg-white p-8"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h1 className="font-editorial text-[38px] leading-none text-[#111110]">
-                    Hero & Profile
-                  </h1>
-                  <p className="mt-1 text-[13.5px] text-[#5f5e59]">
-                    Customize headlines, portrait URL, floating cards, and contact links.
-                  </p>
-                </div>
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#111110] px-6 py-2.5 text-[13.5px] font-medium text-white hover:bg-[#2a2a28]"
-                >
-                  <Save className="h-4 w-4" />
-                  Save changes
-                </button>
-              </div>
-
-              <div className="grid gap-4 md:grid-cols-2">
-                {[
-                  ['owner_name', 'Full Name'],
-                  ['brand_name', 'Header Wordmark'],
-                  ['hero_title_line1', 'Hero Headline Line 1'],
-                  ['hero_title_line2', 'Hero Headline Line 2 (Italic)'],
-                  ['portrait_url', 'Portrait Image URL'],
-                  ['location', 'Location'],
-                  ['availability_text', 'Availability Status'],
-                  ['email', 'Email'],
-                  ['phone', 'Phone'],
-                  ['whatsapp', 'WhatsApp'],
-                  ['linkedin_url', 'LinkedIn URL'],
-                  ['github_url', 'GitHub URL'],
-                  ['hero_left_card_title', 'Left Card Title'],
-                  ['hero_right_card_title', 'Right Card Title'],
-                ].map(([key, label]) => (
-                  <div key={key}>
-                    <label className="mb-1.5 block text-[12px] font-medium text-[#5f5e59]">
-                      {label}
-                    </label>
-                    <input
-                      type="text"
-                      value={settingsForm[key] || ''}
-                      onChange={(e) =>
-                        setSettingsForm((prev) => ({ ...prev, [key]: e.target.value }))
-                      }
-                      className="w-full rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px] text-[#111110] outline-none focus:border-[#111110]"
-                    />
+            <form onSubmit={handleSaveSettings} className="space-y-6">
+              <div className="grid gap-6 xl:grid-cols-3">
+                <div className="space-y-6 xl:col-span-2">
+                  {/* Identity & Hero Headline */}
+                  <div className="rounded-2xl border border-[#e5e3dc] bg-white p-6">
+                    <h2 className="mb-4 text-[15px] font-semibold text-[#111110]">Identity &amp; Hero Headline</h2>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      {[
+                        ['owner_name', 'Full Name'],
+                        ['brand_name', 'Header Wordmark'],
+                        ['role_headline', 'Role Headline'],
+                        ['hero_title_line1', 'Hero Title Line 1'],
+                        ['hero_title_line2', 'Hero Title Line 2 (Italic)'],
+                        ['hero_badge_text', 'Rotating Badge Text'],
+                      ].map(([k, l]) => (
+                        <div key={k}>
+                          <label className="mb-1.5 block text-[12px] font-medium text-[#5f5e59]">{l}</label>
+                          <input
+                            type="text"
+                            value={settingsForm[k] || ''}
+                            onChange={(e) => setSettingsForm((p) => ({ ...p, [k]: e.target.value }))}
+                            className="w-full rounded-xl border border-[#e2dfd7] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px] outline-none focus:border-[#111110] focus:bg-white"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-4">
+                      <label className="mb-1.5 block text-[12px] font-medium text-[#5f5e59]">Hero Subtitle</label>
+                      <textarea
+                        rows={3}
+                        value={settingsForm.hero_subtitle || ''}
+                        onChange={(e) => setSettingsForm((p) => ({ ...p, hero_subtitle: e.target.value }))}
+                        className="w-full rounded-xl border border-[#e2dfd7] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px] outline-none focus:border-[#111110] focus:bg-white"
+                      />
+                    </div>
                   </div>
-                ))}
-              </div>
 
-              <div>
-                <label className="mb-1.5 block text-[12px] font-medium text-[#5f5e59]">
-                  Hero Subtitle
-                </label>
-                <textarea
-                  rows={3}
-                  value={settingsForm.hero_subtitle || ''}
-                  onChange={(e) =>
-                    setSettingsForm((prev) => ({ ...prev, hero_subtitle: e.target.value }))
-                  }
-                  className="w-full rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px] outline-none focus:border-[#111110]"
-                />
+                  {/* Floating Side Cards */}
+                  <div className="rounded-2xl border border-[#e5e3dc] bg-white p-6">
+                    <h2 className="mb-4 text-[15px] font-semibold text-[#111110]">Hero Floating Side Cards &amp; Captions</h2>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      {[
+                        ['hero_left_card_title', 'Left Card Title'],
+                        ['hero_left_card_subtitle', 'Left Card Subtitle'],
+                        ['hero_right_card_title', 'Right Card Title'],
+                        ['hero_right_card_subtitle', 'Right Card Subtitle'],
+                        ['hero_social_proof', 'Bottom-Left Social Proof'],
+                        ['hero_bottom_tagline', 'Bottom-Right Tagline'],
+                      ].map(([k, l]) => (
+                        <div key={k}>
+                          <label className="mb-1.5 block text-[12px] font-medium text-[#5f5e59]">{l}</label>
+                          <input
+                            type="text"
+                            value={settingsForm[k] || ''}
+                            onChange={(e) => setSettingsForm((p) => ({ ...p, [k]: e.target.value }))}
+                            className="w-full rounded-xl border border-[#e2dfd7] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px] outline-none focus:border-[#111110] focus:bg-white"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Contact & Social */}
+                  <div className="rounded-2xl border border-[#e5e3dc] bg-white p-6">
+                    <h2 className="mb-4 text-[15px] font-semibold text-[#111110]">Contact, Location &amp; Social Links</h2>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      {[
+                        ['email', 'Email'],
+                        ['phone', 'Phone'],
+                        ['whatsapp', 'WhatsApp'],
+                        ['location', 'Location'],
+                        ['availability_text', 'Availability Text'],
+                        ['cv_url', 'CV / Resume URL'],
+                        ['linkedin_url', 'LinkedIn URL'],
+                        ['github_url', 'GitHub URL'],
+                      ].map(([k, l]) => (
+                        <div key={k}>
+                          <label className="mb-1.5 block text-[12px] font-medium text-[#5f5e59]">{l}</label>
+                          <input
+                            type="text"
+                            value={settingsForm[k] || ''}
+                            onChange={(e) => setSettingsForm((p) => ({ ...p, [k]: e.target.value }))}
+                            className="w-full rounded-xl border border-[#e2dfd7] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px] outline-none focus:border-[#111110] focus:bg-white"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-4">
+                      <label className="mb-1.5 block text-[12px] font-medium text-[#5f5e59]">Footer Bio</label>
+                      <textarea
+                        rows={2}
+                        value={settingsForm.footer_bio || ''}
+                        onChange={(e) => setSettingsForm((p) => ({ ...p, footer_bio: e.target.value }))}
+                        className="w-full rounded-xl border border-[#e2dfd7] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px] outline-none focus:border-[#111110] focus:bg-white"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Live Portrait Preview Side Card */}
+                <div className="space-y-6">
+                  <div className="rounded-2xl border border-[#e5e3dc] bg-white p-6">
+                    <h2 className="text-[15px] font-semibold text-[#111110]">Hero Portrait Preview</h2>
+                    <div className="mt-4 flex aspect-square items-end justify-center overflow-hidden rounded-2xl border border-[#eceae3] bg-[#fafaf8] p-4">
+                      <img
+                        src={settingsForm.portrait_url || '/images/irfan-portrait.png'}
+                        alt="Portrait preview"
+                        className="max-h-full w-auto object-contain mix-blend-multiply"
+                      />
+                    </div>
+                    <div className="mt-4">
+                      <label className="mb-1.5 block text-[12px] font-medium text-[#5f5e59]">Portrait URL</label>
+                      <input
+                        type="text"
+                        value={settingsForm.portrait_url || ''}
+                        onChange={(e) => setSettingsForm((p) => ({ ...p, portrait_url: e.target.value }))}
+                        className="w-full rounded-xl border border-[#e2dfd7] bg-[#fafaf8] px-3.5 py-2 text-[13px] outline-none focus:border-[#111110]"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={savingSettings}
+                      className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#111110] px-6 py-3 text-[13.5px] font-medium text-white hover:bg-[#2a2a28] disabled:opacity-60"
+                    >
+                      <Save className="h-4 w-4" />
+                      {savingSettings ? 'Saving...' : 'Save all changes'}
+                    </button>
+                  </div>
+                </div>
               </div>
             </form>
           )}
 
+          {/* === PROJECTS TABLE === */}
           {tab === 'projects' && (
-            <div className="space-y-6">
-              <form
-                onSubmit={handleCreateProject}
-                className="space-y-4 rounded-[26px] border border-[#e7e5df] bg-white p-7"
-              >
-                <h2 className="font-editorial text-[34px] leading-none text-[#111110]">Add project</h2>
-                <div className="grid gap-3 md:grid-cols-2">
-                  <input required placeholder="Project title *" value={newProject.title} onChange={(e) => setNewProject((p) => ({ ...p, title: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
-                  <input placeholder="Type (SaaS product / Client platform / Open source)" value={newProject.project_type} onChange={(e) => setNewProject((p) => ({ ...p, project_type: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
-                  <input placeholder="Impact summary" value={newProject.impact_summary} onChange={(e) => setNewProject((p) => ({ ...p, impact_summary: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
-                  <input placeholder="Tech stack (comma separated)" value={newProject.tech_stack} onChange={(e) => setNewProject((p) => ({ ...p, tech_stack: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
-                </div>
-                <textarea required rows={2} placeholder="Problem-led headline / short description *" value={newProject.problem_headline} onChange={(e) => setNewProject((p) => ({ ...p, problem_headline: e.target.value }))} className="w-full rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
-                <div className="flex flex-wrap items-center gap-4 text-[13px]">
-                  <label className="inline-flex items-center gap-2"><input type="checkbox" checked={newProject.featured_on_home} onChange={(e) => setNewProject((p) => ({ ...p, featured_on_home: e.target.checked }))} /> Featured on home</label>
-                  <label className="inline-flex items-center gap-2"><input type="checkbox" checked={newProject.is_open_source} onChange={(e) => setNewProject((p) => ({ ...p, is_open_source: e.target.checked }))} /> Open source</label>
-                  <button type="submit" className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-[#111110] px-5 py-2 text-[13px] font-medium text-white"><Plus className="h-4 w-4" /> Add project</button>
-                </div>
-              </form>
-              <div className="space-y-3">
-                {portfolio.projects.map((p) => (
-                  <div key={p.id} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e7e5df] bg-white px-5 py-4">
-                    <div>
-                      <p className="text-[15px] font-semibold text-[#111110]">{p.title}</p>
-                      <p className="text-[12.5px] text-[#5f5e59]">{p.project_type} · {p.slug}</p>
-                    </div>
-                    <button type="button" onClick={() => handleDelete('projects', p.id)} className="inline-flex items-center gap-1 rounded-full border border-[#e7e5df] px-3.5 py-1.5 text-[12px] text-red-700 hover:bg-red-50"><Trash2 className="h-3.5 w-3.5" /> Delete</button>
-                  </div>
-                ))}
+            <div className="overflow-hidden rounded-2xl border border-[#e5e3dc] bg-white">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-[13.5px]">
+                  <thead className="border-b border-[#eceae3] bg-[#fafaf8] text-[11.5px] uppercase tracking-wider text-[#8e8c84]">
+                    <tr>
+                      <th className="px-6 py-3.5 font-medium">Project</th>
+                      <th className="px-4 py-3.5 font-medium">Type</th>
+                      <th className="px-4 py-3.5 font-medium">Tech Stack</th>
+                      <th className="px-4 py-3.5 font-medium">Visibility</th>
+                      <th className="px-6 py-3.5 text-right font-medium">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#f2f0ea]">
+                    {filteredList(portfolio.projects).map((p) => (
+                      <tr key={p.id} className="hover:bg-[#fafaf8]">
+                        <td className="px-6 py-4">
+                          <p className="font-semibold text-[#111110]">{p.title}</p>
+                          <p className="mt-0.5 line-clamp-1 max-w-md text-[12px] text-[#78766e]">{p.problem_headline}</p>
+                        </td>
+                        <td className="px-4 py-4">
+                          <span className="rounded-full bg-[#f2f1ed] px-2.5 py-1 text-[11.5px] font-medium text-[#5f5e59]">
+                            {p.project_type}
+                          </span>
+                        </td>
+                        <td className="px-4 py-4">
+                          <div className="flex flex-wrap gap-1">
+                            {(p.tech_stack || []).slice(0, 4).map((t: string) => (
+                              <span key={t} className="rounded-md border border-[#e5e3dc] bg-white px-2 py-0.5 text-[11px] text-[#5f5e59]">
+                                {t}
+                              </span>
+                            ))}
+                          </div>
+                        </td>
+                        <td className="px-4 py-4">
+                          <div className="flex flex-wrap gap-1">
+                            {p.featured_on_home && (
+                              <span className="rounded-full bg-[#e9f5db] px-2.5 py-0.5 text-[11px] font-medium text-[#2d4a1e]">Home</span>
+                            )}
+                            {p.is_open_source && (
+                              <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-medium text-sky-700">OSS</span>
+                            )}
+                            {p.is_ai_featured && (
+                              <span className="rounded-full bg-violet-50 px-2.5 py-0.5 text-[11px] font-medium text-violet-700">AI</span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 text-right">
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => openEditDrawer('projects', p)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#e5e3dc] px-3 py-1.5 text-[12px] font-medium text-[#111110] hover:border-[#111110]"
+                            >
+                              <Pencil className="h-3 w-3" /> Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDelete('projects', p.id, p.title)}
+                              className="rounded-lg border border-[#e5e3dc] p-1.5 text-red-700 hover:border-red-300 hover:bg-red-50"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
           )}
 
-          {tab === 'experiences' && (
-            <div className="space-y-6">
-              <form onSubmit={handleCreateExperience} className="space-y-4 rounded-[26px] border border-[#e7e5df] bg-white p-7">
-                <h2 className="font-editorial text-[34px] leading-none text-[#111110]">Add experience</h2>
-                <div className="grid gap-3 md:grid-cols-2">
-                  <input required placeholder="Job title *" value={newExperience.job_title} onChange={(e) => setNewExperience((x) => ({ ...x, job_title: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
-                  <input required placeholder="Company name *" value={newExperience.company_name} onChange={(e) => setNewExperience((x) => ({ ...x, company_name: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
-                  <input placeholder="Start date" value={newExperience.start_date} onChange={(e) => setNewExperience((x) => ({ ...x, start_date: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
-                  <input placeholder="End date" value={newExperience.end_date} onChange={(e) => setNewExperience((x) => ({ ...x, end_date: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
-                </div>
-                <textarea rows={2} placeholder="Role summary" value={newExperience.summary} onChange={(e) => setNewExperience((x) => ({ ...x, summary: e.target.value }))} className="w-full rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
-                <button type="submit" className="inline-flex items-center gap-1.5 rounded-full bg-[#111110] px-5 py-2 text-[13px] font-medium text-white"><Plus className="h-4 w-4" /> Add role</button>
-              </form>
-              <div className="space-y-3">
-                {portfolio.experiences.map((exp) => (
-                  <div key={exp.id} className="flex items-center justify-between gap-4 rounded-2xl border border-[#e7e5df] bg-white px-5 py-4">
-                    <div>
-                      <p className="text-[15px] font-semibold text-[#111110]">{exp.job_title}</p>
-                      <p className="text-[12.5px] text-[#5f5e59]">{exp.company_name} · {exp.start_date} – {exp.end_date}</p>
-                    </div>
-                    <button type="button" onClick={() => handleDelete('experiences', exp.id)} className="rounded-full border border-[#e7e5df] px-3.5 py-1.5 text-[12px] text-red-700 hover:bg-red-50">Delete</button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
+          {/* === BLOG POSTS TABLE === */}
           {tab === 'blog_posts' && (
-            <div className="space-y-6">
-              <form onSubmit={handleCreatePost} className="space-y-4 rounded-[26px] border border-[#e7e5df] bg-white p-7">
-                <h2 className="font-editorial text-[34px] leading-none text-[#111110]">Write blog post</h2>
-                <div className="grid gap-3 md:grid-cols-2">
-                  <input required placeholder="Article title *" value={newPost.title} onChange={(e) => setNewPost((p) => ({ ...p, title: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
-                  <input placeholder="Category" value={newPost.category} onChange={(e) => setNewPost((p) => ({ ...p, category: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
-                </div>
-                <input placeholder="Short excerpt" value={newPost.excerpt} onChange={(e) => setNewPost((p) => ({ ...p, excerpt: e.target.value }))} className="w-full rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
-                <textarea rows={5} placeholder="Content" value={newPost.content} onChange={(e) => setNewPost((p) => ({ ...p, content: e.target.value }))} className="w-full rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
-                <button type="submit" className="inline-flex items-center gap-1.5 rounded-full bg-[#111110] px-5 py-2 text-[13px] font-medium text-white"><Plus className="h-4 w-4" /> Publish post</button>
-              </form>
-              <div className="space-y-3">
-                {portfolio.blog_posts.map((post) => (
-                  <div key={post.id} className="flex items-center justify-between gap-4 rounded-2xl border border-[#e7e5df] bg-white px-5 py-4">
-                    <div>
-                      <p className="text-[15px] font-semibold text-[#111110]">{post.title}</p>
-                      <p className="text-[12.5px] text-[#5f5e59]">{post.category} · {post.published_at}</p>
-                    </div>
-                    <button type="button" onClick={() => handleDelete('blog_posts', post.id)} className="rounded-full border border-[#e7e5df] px-3.5 py-1.5 text-[12px] text-red-700 hover:bg-red-50">Delete</button>
-                  </div>
-                ))}
+            <div className="overflow-hidden rounded-2xl border border-[#e5e3dc] bg-white">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-[13.5px]">
+                  <thead className="border-b border-[#eceae3] bg-[#fafaf8] text-[11.5px] uppercase tracking-wider text-[#8e8c84]">
+                    <tr>
+                      <th className="px-6 py-3.5 font-medium">Article</th>
+                      <th className="px-4 py-3.5 font-medium">Category</th>
+                      <th className="px-4 py-3.5 font-medium">Published</th>
+                      <th className="px-4 py-3.5 font-medium">State</th>
+                      <th className="px-6 py-3.5 text-right font-medium">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#f2f0ea]">
+                    {filteredList(portfolio.blog_posts).map((post) => (
+                      <tr key={post.id} className="hover:bg-[#fafaf8]">
+                        <td className="px-6 py-4">
+                          <p className="font-semibold text-[#111110]">{post.title}</p>
+                          <p className="mt-0.5 line-clamp-1 max-w-lg text-[12px] text-[#78766e]">{post.excerpt}</p>
+                        </td>
+                        <td className="px-4 py-4">
+                          <span className="rounded-full bg-[#f2f1ed] px-2.5 py-0.5 text-[11.5px] text-[#5f5e59]">{post.category}</span>
+                        </td>
+                        <td className="px-4 py-4 text-[#5f5e59]">{post.published_at}</td>
+                        <td className="px-4 py-4">
+                          <span className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-medium ${post.is_published !== false ? 'bg-emerald-50 text-emerald-700' : 'bg-[#f2f1ed] text-[#5f5e59]'}`}>
+                            {post.is_published !== false ? 'Published' : 'Draft'}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-right">
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => openEditDrawer('blog_posts', post)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#e5e3dc] px-3 py-1.5 text-[12px] font-medium text-[#111110] hover:border-[#111110]"
+                            >
+                              <Pencil className="h-3 w-3" /> Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDelete('blog_posts', post.id, post.title)}
+                              className="rounded-lg border border-[#e5e3dc] p-1.5 text-red-700 hover:border-red-300 hover:bg-red-50"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
           )}
 
-          {tab === 'testimonials' && (
-            <div className="space-y-6">
-              <form onSubmit={handleCreateTestimonial} className="space-y-4 rounded-[26px] border border-[#e7e5df] bg-white p-7">
-                <h2 className="font-editorial text-[34px] leading-none text-[#111110]">Add testimonial</h2>
-                <div className="grid gap-3 md:grid-cols-3">
-                  <input required placeholder="Author name *" value={newTestimonial.author_name} onChange={(e) => setNewTestimonial((t) => ({ ...t, author_name: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
-                  <input placeholder="Role title" value={newTestimonial.role_title} onChange={(e) => setNewTestimonial((t) => ({ ...t, role_title: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
-                  <input placeholder="Company" value={newTestimonial.company_name} onChange={(e) => setNewTestimonial((t) => ({ ...t, company_name: e.target.value }))} className="rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
-                </div>
-                <input required placeholder="Highlight quote *" value={newTestimonial.highlight_quote} onChange={(e) => setNewTestimonial((t) => ({ ...t, highlight_quote: e.target.value }))} className="w-full rounded-xl border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]" />
-                <button type="submit" className="inline-flex items-center gap-1.5 rounded-full bg-[#111110] px-5 py-2 text-[13px] font-medium text-white"><Plus className="h-4 w-4" /> Add testimonial</button>
-              </form>
-              <div className="space-y-3">
-                {portfolio.testimonials.map((t) => (
-                  <div key={t.id} className="flex items-center justify-between gap-4 rounded-2xl border border-[#e7e5df] bg-white px-5 py-4">
-                    <div>
-                      <p className="text-[14.5px] font-semibold text-[#111110]">{t.author_name}</p>
-                      <p className="text-[12.5px] text-[#5f5e59]">“{t.highlight_quote}”</p>
-                    </div>
-                    <button type="button" onClick={() => handleDelete('testimonials', t.id)} className="rounded-full border border-[#e7e5df] px-3.5 py-1.5 text-[12px] text-red-700 hover:bg-red-50">Delete</button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          {/* === EXPERIENCE, SERVICES, SKILLS, TESTIMONIALS, EDUCATION, RESEARCH, FAQS (clean card grids with Edit/Delete) === */}
+          {(['experiences', 'services', 'skill_categories', 'testimonials', 'education', 'research_items', 'faqs'] as TabKey[]).includes(tab) && (
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {filteredList((portfolio as any)[tab] || []).map((item: any) => {
+                const heading = item.job_title || item.title || item.name || item.author_name || item.degree || item.question;
+                const sub = item.company_name || item.institution || (item.role_title ? `${item.role_title} · ${item.company_name}` : '') || item.layout_tier || '';
+                const body =
+                  item.summary ||
+                  item.description ||
+                  item.highlight_quote ||
+                  item.details ||
+                  item.answer ||
+                  (Array.isArray(item.primary_skills) ? [...item.primary_skills, ...(item.secondary_skills || [])].join(' · ') : '');
 
-          {tab === 'skill_categories' && (
-            <div className="space-y-4 rounded-[26px] border border-[#e7e5df] bg-white p-8">
-              <h1 className="font-editorial text-[38px] leading-none text-[#111110]">Skills matrix</h1>
-              <div className="divide-y divide-[#e7e5df]">
-                {portfolio.skill_categories.map((cat) => (
-                  <div key={cat.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                return (
+                  <article key={item.id} className="flex flex-col justify-between rounded-2xl border border-[#e5e3dc] bg-white p-6">
                     <div>
-                      <p className="text-[15px] font-semibold text-[#111110]">{cat.name}</p>
-                      <p className="mt-1 text-[13px] text-[#5f5e59]">{[...(cat.primary_skills || []), ...(cat.secondary_skills || [])].join(' · ')}</p>
-                    </div>
-                    <button type="button" onClick={() => handleDelete('skill_categories', cat.id)} className="rounded-full border border-[#e7e5df] px-3.5 py-1.5 text-[12px] text-red-700 hover:bg-red-50">Remove</button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {tab === 'inquiries' && (
-            <div className="space-y-4 rounded-[26px] border border-[#e7e5df] bg-white p-8">
-              <h1 className="font-editorial text-[38px] leading-none text-[#111110]">Contact inquiries</h1>
-              {inquiries.length === 0 ? (
-                <p className="rounded-2xl bg-[#fafaf8] p-6 text-[14px] text-[#5f5e59]">No messages yet.</p>
-              ) : (
-                <div className="space-y-3">
-                  {inquiries.map((inq) => (
-                    <div key={inq.id} className="rounded-2xl border border-[#e7e5df] bg-[#fafaf8] p-5">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-[14.5px] font-semibold text-[#111110]">{inq.name || 'Visitor'} · {inq.email}</p>
-                        <button type="button" onClick={() => handleDelete('contact_inquiries', inq.id)} className="text-[12px] text-red-700 hover:underline">Delete</button>
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="text-[16px] font-semibold leading-snug text-[#111110]">{heading}</h3>
+                        {(item.is_current || item.dates || item.start_date) && (
+                          <span className="shrink-0 rounded-full bg-[#f2f1ed] px-2.5 py-0.5 text-[11px] font-medium text-[#5f5e59]">
+                            {item.is_current ? 'Current' : item.dates || `${item.start_date}–${item.end_date}`}
+                          </span>
+                        )}
                       </div>
-                      <p className="mt-1 text-[13px] font-medium text-[#5f5e59]">{inq.subject}</p>
-                      <p className="mt-2 text-[14px] text-[#111110]">{inq.message}</p>
+                      {sub && <p className="mt-1 text-[12.5px] font-medium text-[#78766e]">{sub}</p>}
+                      {body && <p className="mt-3 line-clamp-3 text-[13.5px] leading-relaxed text-[#5f5e59]">{body}</p>}
                     </div>
-                  ))}
+                    <div className="mt-5 flex items-center justify-end gap-2 border-t border-[#f0eee8] pt-4">
+                      <button
+                        type="button"
+                        onClick={() => openEditDrawer(tab, item)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#e5e3dc] px-3 py-1.5 text-[12px] font-medium text-[#111110] hover:border-[#111110]"
+                      >
+                        <Pencil className="h-3 w-3" /> Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(tab, item.id, heading)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#e5e3dc] px-3 py-1.5 text-[12px] text-red-700 hover:border-red-300 hover:bg-red-50"
+                      >
+                        <Trash2 className="h-3 w-3" /> Delete
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+
+          {/* === INQUIRIES INBOX === */}
+          {tab === 'inquiries' && (
+            <div className="space-y-4">
+              {filteredList(inquiries).length === 0 ? (
+                <div className="rounded-2xl border border-[#e5e3dc] bg-white p-12 text-center">
+                  <Inbox className="mx-auto h-8 w-8 text-[#b5b2a9]" />
+                  <p className="mt-3 text-[15px] font-semibold text-[#111110]">Inbox is empty</p>
+                  <p className="mt-1 text-[13.5px] text-[#5f5e59]">
+                    Messages submitted via irfanhasan.xyz/contact appear right here in real time.
+                  </p>
                 </div>
+              ) : (
+                filteredList(inquiries).map((inq) => (
+                  <div key={inq.id} className="rounded-2xl border border-[#e5e3dc] bg-white p-6">
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-[15.5px] font-semibold text-[#111110]">
+                            {inq.name || 'Visitor'}
+                          </h3>
+                          <a href={`mailto:${inq.email}`} className="text-[13px] text-[#5f5e59] hover:underline">
+                            {inq.email}
+                          </a>
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase ${
+                              inq.status === 'replied'
+                                ? 'bg-emerald-50 text-emerald-700'
+                                : inq.status === 'archived'
+                                  ? 'bg-[#f2f1ed] text-[#78766e]'
+                                  : 'bg-[#111110] text-white'
+                            }`}
+                          >
+                            {inq.status || 'new'}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-[13.5px] font-medium text-[#5f5e59]">{inq.subject}</p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <select
+                          value={inq.status || 'new'}
+                          onChange={(e) => handleUpdateInquiryStatus(inq.id, e.target.value)}
+                          className="rounded-lg border border-[#e5e3dc] bg-[#fafaf8] px-2.5 py-1 text-[12px] outline-none"
+                        >
+                          <option value="new">New</option>
+                          <option value="replied">Replied</option>
+                          <option value="archived">Archived</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete('contact_inquiries', inq.id, inq.email)}
+                          className="rounded-lg border border-[#e5e3dc] p-1.5 text-red-700 hover:bg-red-50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                    <p className="mt-3 whitespace-pre-line rounded-xl bg-[#fafaf8] p-4 text-[14px] leading-relaxed text-[#111110]">
+                      {inq.message}
+                    </p>
+                  </div>
+                ))
               )}
             </div>
           )}
-        </section>
+        </main>
       </div>
+
+      {/* === RIGHT SLIDE-OVER CREATE / EDIT DRAWER === */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-[60] flex justify-end bg-black/30 backdrop-blur-[1px]">
+          <form
+            onSubmit={handleSaveDraft}
+            className="flex h-full w-full max-w-xl flex-col bg-white shadow-2xl"
+          >
+            <div className="flex h-16 items-center justify-between border-b border-[#eceae3] px-6">
+              <h2 className="font-editorial text-[30px] leading-none text-[#111110]">
+                {editingId ? 'Edit' : 'Create'} {TAB_META[drawerCollection as TabKey]?.title || 'Item'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                className="rounded-lg p-1.5 text-[#5f5e59] hover:bg-[#f2f1ed]"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="flex-1 space-y-4 overflow-y-auto px-6 py-6">
+              {drawerCollection === 'projects' && (
+                <>
+                  <Field label="Title *" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} required />
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field label="Slug" value={draft.slug} onChange={(v) => setDraft({ ...draft, slug: v })} placeholder="auto-from-title" />
+                    <Field label="Project Type" value={draft.project_type} onChange={(v) => setDraft({ ...draft, project_type: v })} />
+                    <Field label="Client" value={draft.client_name} onChange={(v) => setDraft({ ...draft, client_name: v })} />
+                    <Field label="Date Range" value={draft.date_range} onChange={(v) => setDraft({ ...draft, date_range: v })} />
+                    <Field label="Status" value={draft.status} onChange={(v) => setDraft({ ...draft, status: v })} />
+                    <Field label="Role" value={draft.role} onChange={(v) => setDraft({ ...draft, role: v })} />
+                  </div>
+                  <Textarea label="Problem Headline *" value={draft.problem_headline} onChange={(v) => setDraft({ ...draft, problem_headline: v })} required />
+                  <Field label="Impact Summary" value={draft.impact_summary} onChange={(v) => setDraft({ ...draft, impact_summary: v })} />
+                  <Field label="Tech Stack (comma separated)" value={arrToCsv(draft.tech_stack)} onChange={(v) => setDraft({ ...draft, tech_stack: csvToArr(v) })} />
+                  <Textarea label="Highlights (one per line)" value={arrToLines(draft.highlights)} onChange={(v) => setDraft({ ...draft, highlights: linesToArr(v) })} rows={3} />
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field label="Live URL" value={draft.live_url} onChange={(v) => setDraft({ ...draft, live_url: v })} />
+                    <Field label="GitHub URL" value={draft.github_url} onChange={(v) => setDraft({ ...draft, github_url: v })} />
+                  </div>
+                  <div className="flex flex-wrap gap-5 pt-2 text-[13px]">
+                    <label className="inline-flex items-center gap-2"><input type="checkbox" checked={Boolean(draft.featured_on_home)} onChange={(e) => setDraft({ ...draft, featured_on_home: e.target.checked })} /> Featured on home</label>
+                    <label className="inline-flex items-center gap-2"><input type="checkbox" checked={Boolean(draft.is_open_source)} onChange={(e) => setDraft({ ...draft, is_open_source: e.target.checked })} /> Open source</label>
+                    <label className="inline-flex items-center gap-2"><input type="checkbox" checked={Boolean(draft.is_ai_featured)} onChange={(e) => setDraft({ ...draft, is_ai_featured: e.target.checked })} /> Applied AI featured</label>
+                  </div>
+                </>
+              )}
+
+              {drawerCollection === 'blog_posts' && (
+                <>
+                  <Field label="Title *" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} required />
+                  <div className="grid grid-cols-3 gap-3">
+                    <Field label="Slug" value={draft.slug} onChange={(v) => setDraft({ ...draft, slug: v })} />
+                    <Field label="Category" value={draft.category} onChange={(v) => setDraft({ ...draft, category: v })} />
+                    <Field label="Read Minutes" type="number" value={draft.read_time_minutes} onChange={(v) => setDraft({ ...draft, read_time_minutes: Number(v) || 5 })} />
+                  </div>
+                  <Textarea label="Excerpt" value={draft.excerpt} onChange={(v) => setDraft({ ...draft, excerpt: v })} rows={2} />
+                  <Textarea label="Content (Markdown headings supported)" value={draft.content} onChange={(v) => setDraft({ ...draft, content: v })} rows={10} />
+                  <div className="flex gap-5 text-[13px]">
+                    <label className="inline-flex items-center gap-2"><input type="checkbox" checked={draft.is_published !== false} onChange={(e) => setDraft({ ...draft, is_published: e.target.checked })} /> Published</label>
+                    <label className="inline-flex items-center gap-2"><input type="checkbox" checked={Boolean(draft.featured_on_home)} onChange={(e) => setDraft({ ...draft, featured_on_home: e.target.checked })} /> Featured on home</label>
+                  </div>
+                </>
+              )}
+
+              {drawerCollection === 'experiences' && (
+                <>
+                  <Field label="Job Title *" value={draft.job_title} onChange={(v) => setDraft({ ...draft, job_title: v })} required />
+                  <Field label="Company Name *" value={draft.company_name} onChange={(v) => setDraft({ ...draft, company_name: v })} required />
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field label="Location" value={draft.location} onChange={(v) => setDraft({ ...draft, location: v })} />
+                    <Field label="Work Mode" value={draft.work_mode} onChange={(v) => setDraft({ ...draft, work_mode: v })} />
+                    <Field label="Start Date" value={draft.start_date} onChange={(v) => setDraft({ ...draft, start_date: v })} />
+                    <Field label="End Date" value={draft.end_date} onChange={(v) => setDraft({ ...draft, end_date: v })} />
+                  </div>
+                  <Textarea label="Summary" value={draft.summary} onChange={(v) => setDraft({ ...draft, summary: v })} />
+                  <Field label="Scope Tags (comma separated)" value={arrToCsv(draft.scope_tags)} onChange={(v) => setDraft({ ...draft, scope_tags: csvToArr(v) })} />
+                  <Textarea label="Responsibilities (one per line)" value={arrToLines(draft.responsibilities)} onChange={(v) => setDraft({ ...draft, responsibilities: linesToArr(v) })} rows={4} />
+                  <label className="inline-flex items-center gap-2 text-[13px]"><input type="checkbox" checked={Boolean(draft.is_current)} onChange={(e) => setDraft({ ...draft, is_current: e.target.checked })} /> Current role</label>
+                </>
+              )}
+
+              {drawerCollection === 'services' && (
+                <>
+                  <Field label="Title *" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} required />
+                  <Textarea label="Description *" value={draft.description} onChange={(v) => setDraft({ ...draft, description: v })} required rows={4} />
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="mb-1.5 block text-[12px] font-medium text-[#5f5e59]">Bento Tier</label>
+                      <select value={draft.layout_tier || 'third'} onChange={(e) => setDraft({ ...draft, layout_tier: e.target.value })} className="w-full rounded-xl border border-[#e2dfd7] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]">
+                        <option value="full">Full Width</option>
+                        <option value="half">Half Width</option>
+                        <option value="third">One Third</option>
+                      </select>
+                    </div>
+                    <Field label="Icon Type" value={draft.illustration_type} onChange={(v) => setDraft({ ...draft, illustration_type: v })} placeholder="ai / fullstack / cms / security" />
+                  </div>
+                </>
+              )}
+
+              {drawerCollection === 'skill_categories' && (
+                <>
+                  <Field label="Category Name *" value={draft.name} onChange={(v) => setDraft({ ...draft, name: v })} required />
+                  <Textarea label="Primary Skills (comma separated)" value={arrToCsv(draft.primary_skills)} onChange={(v) => setDraft({ ...draft, primary_skills: csvToArr(v) })} rows={2} />
+                  <Textarea label="Secondary Skills (comma separated)" value={arrToCsv(draft.secondary_skills)} onChange={(v) => setDraft({ ...draft, secondary_skills: csvToArr(v) })} rows={2} />
+                </>
+              )}
+
+              {drawerCollection === 'testimonials' && (
+                <>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field label="Author Name *" value={draft.author_name} onChange={(v) => setDraft({ ...draft, author_name: v })} required />
+                    <Field label="Initials" value={draft.initials} onChange={(v) => setDraft({ ...draft, initials: v })} />
+                    <Field label="Role Title" value={draft.role_title} onChange={(v) => setDraft({ ...draft, role_title: v })} />
+                    <Field label="Company" value={draft.company_name} onChange={(v) => setDraft({ ...draft, company_name: v })} />
+                  </div>
+                  <Textarea label="Highlight Quote *" value={draft.highlight_quote} onChange={(v) => setDraft({ ...draft, highlight_quote: v })} required rows={2} />
+                  <Textarea label="Full Quote" value={draft.full_quote} onChange={(v) => setDraft({ ...draft, full_quote: v })} rows={4} />
+                  <Field label="Linked Project Slug" value={draft.linked_project_slug} onChange={(v) => setDraft({ ...draft, linked_project_slug: v })} />
+                </>
+              )}
+
+              {drawerCollection === 'education' && (
+                <>
+                  <Field label="Degree *" value={draft.degree} onChange={(v) => setDraft({ ...draft, degree: v })} required />
+                  <Field label="Institution *" value={draft.institution} onChange={(v) => setDraft({ ...draft, institution: v })} required />
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field label="Dates" value={draft.dates} onChange={(v) => setDraft({ ...draft, dates: v })} />
+                    <Field label="Grade" value={draft.grade} onChange={(v) => setDraft({ ...draft, grade: v })} />
+                  </div>
+                  <Textarea label="Details" value={draft.details} onChange={(v) => setDraft({ ...draft, details: v })} />
+                </>
+              )}
+
+              {drawerCollection === 'research_items' && (
+                <>
+                  <Field label="Title *" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} required />
+                  <Textarea label="Description *" value={draft.description} onChange={(v) => setDraft({ ...draft, description: v })} required rows={4} />
+                </>
+              )}
+
+              {drawerCollection === 'faqs' && (
+                <>
+                  <Field label="Question *" value={draft.question} onChange={(v) => setDraft({ ...draft, question: v })} required />
+                  <Textarea label="Answer *" value={draft.answer} onChange={(v) => setDraft({ ...draft, answer: v })} required rows={4} />
+                </>
+              )}
+
+              <Field
+                label="Display Order"
+                type="number"
+                value={draft.display_order ?? 1}
+                onChange={(v) => setDraft({ ...draft, display_order: Number(v) || 1 })}
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-3 border-t border-[#eceae3] px-6 py-4">
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                className="rounded-full border border-[#e5e3dc] px-5 py-2 text-[13px] font-medium text-[#5f5e59] hover:text-[#111110]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingDraft}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#111110] px-6 py-2 text-[13px] font-medium text-white hover:bg-[#2a2a28] disabled:opacity-60"
+              >
+                <Save className="h-3.5 w-3.5" />
+                {savingDraft ? 'Saving...' : editingId ? 'Save changes' : 'Create'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Field({
+  label,
+  value,
+  onChange,
+  required,
+  placeholder,
+  type = 'text',
+}: {
+  label: string;
+  value: any;
+  onChange: (val: string) => void;
+  required?: boolean;
+  placeholder?: string;
+  type?: string;
+}) {
+  return (
+    <div>
+      <label className="mb-1.5 block text-[12px] font-medium text-[#5f5e59]">{label}</label>
+      <input
+        type={type}
+        required={required}
+        placeholder={placeholder}
+        value={value ?? ''}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full rounded-xl border border-[#e2dfd7] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px] text-[#111110] outline-none transition-colors focus:border-[#111110] focus:bg-white"
+      />
+    </div>
+  );
+}
+
+function Textarea({
+  label,
+  value,
+  onChange,
+  required,
+  rows = 3,
+}: {
+  label: string;
+  value: any;
+  onChange: (val: string) => void;
+  required?: boolean;
+  rows?: number;
+}) {
+  return (
+    <div>
+      <label className="mb-1.5 block text-[12px] font-medium text-[#5f5e59]">{label}</label>
+      <textarea
+        required={required}
+        rows={rows}
+        value={value ?? ''}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full rounded-xl border border-[#e2dfd7] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px] text-[#111110] outline-none transition-colors focus:border-[#111110] focus:bg-white"
+      />
     </div>
   );
 }

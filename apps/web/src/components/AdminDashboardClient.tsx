@@ -119,6 +119,7 @@ const EMPTY_TEMPLATES: Record<string, Record<string, any>> = {
     impact_summary: '',
     live_url: '',
     github_url: '',
+    cover_image_url: '',
     tech_stack: ['Next.js', 'NestJS', 'PostgreSQL', 'Supabase'],
     highlights: [],
     case_study: { in_short: '', challenge: '', solution: '' },
@@ -141,6 +142,7 @@ const EMPTY_TEMPLATES: Record<string, Record<string, any>> = {
     category: 'Engineering',
     excerpt: '',
     content: '',
+    cover_image_url: '',
     published_at: new Date().toISOString().slice(0, 10),
     read_time_minutes: 5,
     is_published: true,
@@ -1020,15 +1022,19 @@ export default function AdminDashboardClient() {
                               <div className="inline-flex items-center gap-1.5">
                                 <button
                                   type="button"
+                                  title="Edit project"
+                                  aria-label="Edit project"
                                   onClick={() => openEditDrawer('projects', p)}
-                                  className="rounded-lg border border-[#e5e3dc] px-2.5 py-1 text-[12px] font-medium text-[#111110] hover:border-[#111110]"
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e3dc] text-[#111110] transition-colors hover:border-[#111110] hover:bg-[#f5f4f0]"
                                 >
-                                  Edit
+                                  <Pencil className="h-3.5 w-3.5" />
                                 </button>
                                 <Link
                                   href={`/projects/${p.slug}`}
                                   target="_blank"
-                                  className="rounded-lg border border-[#e5e3dc] p-1.5 text-[#5f5e59] hover:border-[#111110] hover:text-[#111110]"
+                                  title="Open live page"
+                                  aria-label="Open live page"
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e3dc] text-[#5f5e59] transition-colors hover:border-[#111110] hover:text-[#111110]"
                                 >
                                   <ExternalLink className="h-3.5 w-3.5" />
                                 </Link>
@@ -1219,133 +1225,199 @@ export default function AdminDashboardClient() {
             </form>
           )}
 
-          {/* === PROJECTS TABLE === */}
+          {/* === PROJECTS CARD GRID (with icon-only actions) === */}
           {tab === 'projects' && (
-            <div className="overflow-hidden rounded-2xl border border-[#e5e3dc] bg-white">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-[13.5px]">
-                  <thead className="border-b border-[#eceae3] bg-[#fafaf8] text-[11.5px] uppercase tracking-wider text-[#8e8c84]">
-                    <tr>
-                      <th className="px-6 py-3.5 font-medium">Project</th>
-                      <th className="px-4 py-3.5 font-medium">Type</th>
-                      <th className="px-4 py-3.5 font-medium">Tech Stack</th>
-                      <th className="px-4 py-3.5 font-medium">Visibility</th>
-                      <th className="px-6 py-3.5 text-right font-medium">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#f2f0ea]">
-                    {filteredList(portfolio.projects).map((p) => (
-                      <tr key={p.id} className="hover:bg-[#fafaf8]">
-                        <td className="px-6 py-4">
-                          <p className="font-semibold text-[#111110]">{p.title}</p>
-                          <p className="mt-0.5 line-clamp-1 max-w-md text-[12px] text-[#78766e]">{p.problem_headline}</p>
-                        </td>
-                        <td className="px-4 py-4">
-                          <span className="rounded-full bg-[#f2f1ed] px-2.5 py-1 text-[11.5px] font-medium text-[#5f5e59]">
-                            {p.project_type}
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {filteredList(portfolio.projects).map((p) => (
+                <article
+                  key={p.id}
+                  className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#e5e3dc] bg-white transition-all hover:border-[#d2cfc6] hover:shadow-[0_18px_40px_-28px_rgba(17,17,16,0.2)]"
+                >
+                  <div>
+                    <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#eceae3] bg-[#f6f5f1]">
+                      {p.cover_image_url ? (
+                        <img
+                          src={p.cover_image_url}
+                          alt={`${p.title} cover`}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-[12px] text-[#9c9a92]">
+                          No cover image
+                        </div>
+                      )}
+                      <div className="absolute left-3 top-3 flex flex-wrap gap-1">
+                        {p.featured_on_home && (
+                          <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#2d4a1e] shadow-xs backdrop-blur-sm">
+                            Home
                           </span>
-                        </td>
-                        <td className="px-4 py-4">
-                          <div className="flex flex-wrap gap-1">
-                            {(p.tech_stack || []).slice(0, 4).map((t: string) => (
-                              <span key={t} className="rounded-md border border-[#e5e3dc] bg-white px-2 py-0.5 text-[11px] text-[#5f5e59]">
-                                {t}
-                              </span>
-                            ))}
-                          </div>
-                        </td>
-                        <td className="px-4 py-4">
-                          <div className="flex flex-wrap gap-1">
-                            {p.featured_on_home && (
-                              <span className="rounded-full bg-[#e9f5db] px-2.5 py-0.5 text-[11px] font-medium text-[#2d4a1e]">Home</span>
-                            )}
-                            {p.is_open_source && (
-                              <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-medium text-sky-700">OSS</span>
-                            )}
-                            {p.is_ai_featured && (
-                              <span className="rounded-full bg-violet-50 px-2.5 py-0.5 text-[11px] font-medium text-violet-700">AI</span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="px-6 py-4 text-right">
-                          <div className="inline-flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => openEditDrawer('projects', p)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#e5e3dc] px-3 py-1.5 text-[12px] font-medium text-[#111110] hover:border-[#111110]"
-                            >
-                              <Pencil className="h-3 w-3" /> Edit
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDelete('projects', p.id, p.title)}
-                              className="rounded-lg border border-[#e5e3dc] p-1.5 text-red-700 hover:border-red-300 hover:bg-red-50"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                        )}
+                        {p.is_open_source && (
+                          <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[10.5px] font-semibold text-sky-700 shadow-xs backdrop-blur-sm">
+                            OSS
+                          </span>
+                        )}
+                        {p.is_ai_featured && (
+                          <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[10.5px] font-semibold text-violet-700 shadow-xs backdrop-blur-sm">
+                            AI
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="p-5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded-full bg-[#f2f1ed] px-2.5 py-0.5 text-[11px] font-medium text-[#5f5e59]">
+                          {p.project_type}
+                        </span>
+                        <span className="text-[11.5px] text-[#8e8c84]">{p.date_range}</span>
+                      </div>
+
+                      <h3 className="mt-3 text-[17px] font-semibold leading-snug text-[#111110]">
+                        {p.title}
+                      </h3>
+                      <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-[#5f5e59]">
+                        {p.problem_headline}
+                      </p>
+
+                      {p.impact_summary && (
+                        <p className="mt-3 rounded-xl bg-[#fafaf8] px-3 py-2 text-[11.5px] font-medium text-[#111110]">
+                          {p.impact_summary}
+                        </p>
+                      )}
+
+                      <div className="mt-3.5 flex flex-wrap gap-1.5">
+                        {(p.tech_stack || []).slice(0, 4).map((t: string) => (
+                          <span
+                            key={t}
+                            className="rounded-md border border-[#e5e3dc] bg-white px-2 py-0.5 text-[10.5px] text-[#5f5e59]"
+                          >
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-[#f0eee8] px-5 py-3.5">
+                    <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-emerald-700">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      {p.status || 'Live'}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <Link
+                        href={`/projects/${p.slug}`}
+                        target="_blank"
+                        title="View live case study"
+                        aria-label="View live case study"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e3dc] text-[#5f5e59] transition-colors hover:border-[#111110] hover:text-[#111110]"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </Link>
+                      <button
+                        type="button"
+                        title="Edit project"
+                        aria-label="Edit project"
+                        onClick={() => openEditDrawer('projects', p)}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e3dc] text-[#111110] transition-colors hover:border-[#111110] hover:bg-[#f5f4f0]"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        title="Delete project"
+                        aria-label="Delete project"
+                        onClick={() => handleDelete('projects', p.id, p.title)}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e3dc] text-red-700 transition-colors hover:border-red-300 hover:bg-red-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
             </div>
           )}
 
-          {/* === BLOG POSTS TABLE === */}
+          {/* === BLOG POSTS CARD GRID (with icon-only actions) === */}
           {tab === 'blog_posts' && (
-            <div className="overflow-hidden rounded-2xl border border-[#e5e3dc] bg-white">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-[13.5px]">
-                  <thead className="border-b border-[#eceae3] bg-[#fafaf8] text-[11.5px] uppercase tracking-wider text-[#8e8c84]">
-                    <tr>
-                      <th className="px-6 py-3.5 font-medium">Article</th>
-                      <th className="px-4 py-3.5 font-medium">Category</th>
-                      <th className="px-4 py-3.5 font-medium">Published</th>
-                      <th className="px-4 py-3.5 font-medium">State</th>
-                      <th className="px-6 py-3.5 text-right font-medium">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#f2f0ea]">
-                    {filteredList(portfolio.blog_posts).map((post) => (
-                      <tr key={post.id} className="hover:bg-[#fafaf8]">
-                        <td className="px-6 py-4">
-                          <p className="font-semibold text-[#111110]">{post.title}</p>
-                          <p className="mt-0.5 line-clamp-1 max-w-lg text-[12px] text-[#78766e]">{post.excerpt}</p>
-                        </td>
-                        <td className="px-4 py-4">
-                          <span className="rounded-full bg-[#f2f1ed] px-2.5 py-0.5 text-[11.5px] text-[#5f5e59]">{post.category}</span>
-                        </td>
-                        <td className="px-4 py-4 text-[#5f5e59]">{post.published_at}</td>
-                        <td className="px-4 py-4">
-                          <span className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-medium ${post.is_published !== false ? 'bg-emerald-50 text-emerald-700' : 'bg-[#f2f1ed] text-[#5f5e59]'}`}>
-                            {post.is_published !== false ? 'Published' : 'Draft'}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 text-right">
-                          <div className="inline-flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => openEditDrawer('blog_posts', post)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#e5e3dc] px-3 py-1.5 text-[12px] font-medium text-[#111110] hover:border-[#111110]"
-                            >
-                              <Pencil className="h-3 w-3" /> Edit
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDelete('blog_posts', post.id, post.title)}
-                              className="rounded-lg border border-[#e5e3dc] p-1.5 text-red-700 hover:border-red-300 hover:bg-red-50"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {filteredList(portfolio.blog_posts).map((post) => (
+                <article
+                  key={post.id}
+                  className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#e5e3dc] bg-white transition-all hover:border-[#d2cfc6] hover:shadow-[0_18px_40px_-28px_rgba(17,17,16,0.2)]"
+                >
+                  <div>
+                    {post.cover_image_url && (
+                      <div className="aspect-[16/9] w-full overflow-hidden border-b border-[#eceae3] bg-[#f6f5f1]">
+                        <img
+                          src={post.cover_image_url}
+                          alt={`${post.title} cover`}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    )}
+                    <div className="p-6">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded-full bg-[#f2f1ed] px-2.5 py-0.5 text-[11px] font-medium text-[#5f5e59]">
+                          {post.category}
+                        </span>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                            post.is_published !== false
+                              ? 'bg-emerald-50 text-emerald-700'
+                              : 'bg-[#f2f1ed] text-[#5f5e59]'
+                          }`}
+                        >
+                          {post.is_published !== false ? 'Published' : 'Draft'}
+                        </span>
+                      </div>
+
+                      <h3 className="mt-4 text-[18px] font-semibold leading-snug text-[#111110]">
+                        {post.title}
+                      </h3>
+                      <p className="mt-2 line-clamp-3 text-[13.5px] leading-relaxed text-[#5f5e59]">
+                        {post.excerpt}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-[#f0eee8] px-6 py-3.5">
+                    <span className="text-[12px] text-[#8e8c84]">
+                      {post.published_at} · {post.read_time_minutes} min
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <Link
+                        href={`/blog/${post.slug}`}
+                        target="_blank"
+                        title="Open article"
+                        aria-label="Open article"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e3dc] text-[#5f5e59] transition-colors hover:border-[#111110] hover:text-[#111110]"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </Link>
+                      <button
+                        type="button"
+                        title="Edit article"
+                        aria-label="Edit article"
+                        onClick={() => openEditDrawer('blog_posts', post)}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e3dc] text-[#111110] transition-colors hover:border-[#111110] hover:bg-[#f5f4f0]"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        title="Delete article"
+                        aria-label="Delete article"
+                        onClick={() => handleDelete('blog_posts', post.id, post.title)}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e3dc] text-red-700 transition-colors hover:border-red-300 hover:bg-red-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
             </div>
           )}
 
@@ -1377,20 +1449,24 @@ export default function AdminDashboardClient() {
                       {sub && <p className="mt-1 text-[12.5px] font-medium text-[#78766e]">{sub}</p>}
                       {body && <p className="mt-3 line-clamp-3 text-[13.5px] leading-relaxed text-[#5f5e59]">{body}</p>}
                     </div>
-                    <div className="mt-5 flex items-center justify-end gap-2 border-t border-[#f0eee8] pt-4">
+                    <div className="mt-5 flex items-center justify-end gap-1.5 border-t border-[#f0eee8] pt-4">
                       <button
                         type="button"
+                        title="Edit item"
+                        aria-label="Edit item"
                         onClick={() => openEditDrawer(tab, item)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#e5e3dc] px-3 py-1.5 text-[12px] font-medium text-[#111110] hover:border-[#111110]"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e3dc] text-[#111110] transition-colors hover:border-[#111110] hover:bg-[#f5f4f0]"
                       >
-                        <Pencil className="h-3 w-3" /> Edit
+                        <Pencil className="h-3.5 w-3.5" />
                       </button>
                       <button
                         type="button"
+                        title="Delete item"
+                        aria-label="Delete item"
                         onClick={() => handleDelete(tab, item.id, heading)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#e5e3dc] px-3 py-1.5 text-[12px] text-red-700 hover:border-red-300 hover:bg-red-50"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e3dc] text-red-700 transition-colors hover:border-red-300 hover:bg-red-50"
                       >
-                        <Trash2 className="h-3 w-3" /> Delete
+                        <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </article>
@@ -1489,6 +1565,12 @@ export default function AdminDashboardClient() {
             <div className="flex-1 space-y-4 overflow-y-auto px-6 py-6">
               {drawerCollection === 'projects' && (
                 <>
+                  <Field label="Cover Image URL" value={draft.cover_image_url} onChange={(v) => setDraft({ ...draft, cover_image_url: v })} placeholder="/images/project-pulseops.jpg or https://..." />
+                  {draft.cover_image_url && (
+                    <div className="overflow-hidden rounded-xl border border-[#eceae3] bg-[#fafaf8]">
+                      <img src={draft.cover_image_url} alt="Cover preview" className="aspect-[16/10] w-full object-cover" />
+                    </div>
+                  )}
                   <Field label="Title *" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} required />
                   <div className="grid grid-cols-2 gap-3">
                     <Field label="Slug" value={draft.slug} onChange={(v) => setDraft({ ...draft, slug: v })} placeholder="auto-from-title" />
@@ -1516,6 +1598,12 @@ export default function AdminDashboardClient() {
 
               {drawerCollection === 'blog_posts' && (
                 <>
+                  <Field label="Cover Image URL" value={draft.cover_image_url} onChange={(v) => setDraft({ ...draft, cover_image_url: v })} placeholder="https://... or /images/..." />
+                  {draft.cover_image_url && (
+                    <div className="overflow-hidden rounded-xl border border-[#eceae3] bg-[#fafaf8]">
+                      <img src={draft.cover_image_url} alt="Cover preview" className="aspect-[16/9] w-full object-cover" />
+                    </div>
+                  )}
                   <Field label="Title *" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} required />
                   <div className="grid grid-cols-3 gap-3">
                     <Field label="Slug" value={draft.slug} onChange={(v) => setDraft({ ...draft, slug: v })} />

@@ -44,6 +44,16 @@ export default async function BlogDetailPage({
         </h1>
         <p className="mt-4 text-[17px] leading-relaxed text-[#5f5e59]">{post.excerpt}</p>
 
+        {post.cover_image_url && (
+          <div className="mt-8 overflow-hidden rounded-[24px] border border-[#e7e5df] bg-white">
+            <img
+              src={post.cover_image_url}
+              alt={post.title}
+              className="aspect-[16/9] w-full object-cover"
+            />
+          </div>
+        )}
+
         <div className="mt-10 space-y-5 border-t border-[#e7e5df] pt-8 text-[16px] leading-relaxed text-[#2d2c29]">
           {paragraphs.map((block, idx) => {
             if (block.startsWith('## ')) {

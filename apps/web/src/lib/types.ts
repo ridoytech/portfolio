@@ -60,6 +60,7 @@ export interface ProjectItem {
   live_url: string;
   github_url: string;
   demo_url: string;
+  cover_image_url?: string;
   tech_stack: string[];
   highlights: string[];
   case_study: Record<string, any>;
@@ -151,6 +152,7 @@ export interface BlogPostItem {
   category: string;
   excerpt: string;
   content: string;
+  cover_image_url?: string;
   published_at: string;
   read_time_minutes: number;
   is_published: boolean;

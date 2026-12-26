@@ -73,6 +73,16 @@ export default async function ProjectDetailPage({
           )}
         </div>
 
+        {project.cover_image_url && (
+          <div className="mt-10 overflow-hidden rounded-[28px] border border-[#e7e5df] bg-white shadow-[0_24px_54px_-28px_rgba(17,17,16,0.16)]">
+            <img
+              src={project.cover_image_url}
+              alt={`${project.title} showcase`}
+              className="aspect-[16/10] w-full object-cover"
+            />
+          </div>
+        )}
+
         <div className="mt-10 grid gap-4 rounded-[26px] border border-[#e7e5df] bg-white p-7 sm:grid-cols-3">
           <div>
             <p className="text-[12px] text-[#8e8c84]">Role</p>

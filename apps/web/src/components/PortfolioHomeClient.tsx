@@ -124,44 +124,55 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
           {homeProjects.map((project) => (
             <article
               key={project.id}
-              className="editorial-card flex flex-col justify-between rounded-[26px] p-7"
+              className="editorial-card flex flex-col justify-between overflow-hidden rounded-[26px]"
             >
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-[#f2f1ed] px-3 py-1 text-[11.5px] font-medium text-[#5f5e59]">
-                    {project.project_type}
-                  </span>
-                  <span className="text-[12px] text-[#8e8c84]">{project.date_range}</span>
-                </div>
-
-                <Link href={`/projects/${project.slug}`} className="group block">
-                  <h3 className="mt-5 text-[20px] font-semibold leading-snug tracking-tight text-[#111110] group-hover:underline">
-                    {project.title}
-                  </h3>
-                  <p className="mt-2 text-[14px] leading-relaxed text-[#5f5e59]">
-                    {project.problem_headline}
-                  </p>
-                </Link>
-
-                {project.impact_summary && (
-                  <p className="mt-4 rounded-xl bg-[#fafaf8] px-3.5 py-2.5 text-[12.5px] font-medium text-[#111110]">
-                    {project.impact_summary}
-                  </p>
+                {project.cover_image_url && (
+                  <Link href={`/projects/${project.slug}`} className="block overflow-hidden border-b border-[#efede7] bg-[#f6f5f1]">
+                    <img
+                      src={project.cover_image_url}
+                      alt={`${project.title} preview`}
+                      className="aspect-[16/10] w-full object-cover transition-transform duration-500 hover:scale-[1.03]"
+                    />
+                  </Link>
                 )}
-
-                <div className="mt-5 flex flex-wrap gap-1.5">
-                  {(project.tech_stack || []).slice(0, 5).map((tech) => (
-                    <span
-                      key={tech}
-                      className="rounded-full border border-[#e7e5df] px-2.5 py-0.5 text-[11.5px] text-[#5f5e59]"
-                    >
-                      {tech}
+                <div className="p-7 pb-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-[#f2f1ed] px-3 py-1 text-[11.5px] font-medium text-[#5f5e59]">
+                      {project.project_type}
                     </span>
-                  ))}
+                    <span className="text-[12px] text-[#8e8c84]">{project.date_range}</span>
+                  </div>
+
+                  <Link href={`/projects/${project.slug}`} className="group block">
+                    <h3 className="mt-4 text-[20px] font-semibold leading-snug tracking-tight text-[#111110] group-hover:underline">
+                      {project.title}
+                    </h3>
+                    <p className="mt-2 text-[14px] leading-relaxed text-[#5f5e59]">
+                      {project.problem_headline}
+                    </p>
+                  </Link>
+
+                  {project.impact_summary && (
+                    <p className="mt-4 rounded-xl bg-[#fafaf8] px-3.5 py-2.5 text-[12.5px] font-medium text-[#111110]">
+                      {project.impact_summary}
+                    </p>
+                  )}
+
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {(project.tech_stack || []).slice(0, 5).map((tech) => (
+                      <span
+                        key={tech}
+                        className="rounded-full border border-[#e7e5df] px-2.5 py-0.5 text-[11.5px] text-[#5f5e59]"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              <div className="mt-7 flex items-center gap-2.5 border-t border-[#f0eee8] pt-5">
+              <div className="mt-6 flex items-center gap-2.5 border-t border-[#f0eee8] px-7 py-5">
                 <Link
                   href={`/projects/${project.slug}`}
                   className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#111110] px-4 py-2 text-[12.5px] font-medium text-white hover:bg-[#2a2a28]"
@@ -799,23 +810,32 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
             <Link
               key={post.id}
               href={`/blog/${post.slug}`}
-              className="editorial-card flex flex-col justify-between rounded-[24px] p-7"
+              className="editorial-card flex flex-col justify-between overflow-hidden rounded-[24px]"
             >
               <div>
-                <div className="mb-5 flex items-center justify-between text-[12px]">
-                  <span className="rounded-full bg-[#f2f1ed] px-3 py-1 font-medium text-[#5f5e59]">
-                    {post.category}
-                  </span>
-                  <span className="text-[#8e8c84]">{post.read_time_minutes} min read</span>
+                {post.cover_image_url && (
+                  <img
+                    src={post.cover_image_url}
+                    alt={post.title}
+                    className="aspect-[16/9] w-full border-b border-[#efede7] object-cover"
+                  />
+                )}
+                <div className="p-7 pb-0">
+                  <div className="mb-4 flex items-center justify-between text-[12px]">
+                    <span className="rounded-full bg-[#f2f1ed] px-3 py-1 font-medium text-[#5f5e59]">
+                      {post.category}
+                    </span>
+                    <span className="text-[#8e8c84]">{post.read_time_minutes} min read</span>
+                  </div>
+                  <h3 className="text-[19px] font-semibold leading-snug text-[#111110]">
+                    {post.title}
+                  </h3>
+                  <p className="mt-2.5 text-[13.5px] leading-relaxed text-[#5f5e59]">
+                    {post.excerpt}
+                  </p>
                 </div>
-                <h3 className="text-[19px] font-semibold leading-snug text-[#111110]">
-                  {post.title}
-                </h3>
-                <p className="mt-2.5 text-[13.5px] leading-relaxed text-[#5f5e59]">
-                  {post.excerpt}
-                </p>
               </div>
-              <p className="mt-6 text-[12px] text-[#8e8c84]">{post.published_at}</p>
+              <p className="px-7 pb-7 pt-5 text-[12px] text-[#8e8c84]">{post.published_at}</p>
             </Link>
           ))}
         </div>

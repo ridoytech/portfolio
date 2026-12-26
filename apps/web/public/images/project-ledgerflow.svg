@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" fill="none">
+  <rect width="960" height="600" fill="#fafaf8"/>
+  <rect x="64" y="54" width="832" height="492" rx="28" fill="#ffffff" stroke="#e7e5df" stroke-width="2"/>
+  <!-- Top Window Bar -->
+  <circle cx="102" cy="92" r="6" fill="#d9d6cf"/>
+  <circle cx="122" cy="92" r="6" fill="#d9d6cf"/>
+  <circle cx="142" cy="92" r="6" fill="#d9d6cf"/>
+  <rect x="740" y="79" width="120" height="26" rx="13" fill="#111110"/>
+  <rect x="768" y="89" width="64" height="6" rx="3" fill="#ffffff" opacity="0.85"/>
+  <line x1="64" y1="126" x2="896" y2="126" stroke="#efede7" stroke-width="2"/>
+  <!-- KPI Row -->
+  <rect x="100" y="154" width="234" height="96" rx="18" fill="#fafaf8" stroke="#eceae4" stroke-width="1.5"/>
+  <rect x="124" y="176" width="76" height="8" rx="4" fill="#b5b2a8"/>
+  <rect x="124" y="198" width="132" height="24" rx="6" fill="#111110"/>
+  <rect x="266" y="176" width="44" height="20" rx="10" fill="#e9f5db"/>
+
+  <rect x="356" y="154" width="234" height="96" rx="18" fill="#fafaf8" stroke="#eceae4" stroke-width="1.5"/>
+  <rect x="380" y="176" width="84" height="8" rx="4" fill="#b5b2a8"/>
+  <rect x="380" y="198" width="112" height="24" rx="6" fill="#111110"/>
+  <rect x="522" y="176" width="44" height="20" rx="10" fill="#e0f2fe"/>
+
+  <rect x="612" y="154" width="248" height="96" rx="18" fill="#fafaf8" stroke="#eceae4" stroke-width="1.5"/>
+  <rect x="636" y="176" width="90" height="8" rx="4" fill="#b5b2a8"/>
+  <rect x="636" y="198" width="124" height="24" rx="6" fill="#111110"/>
+  <rect x="790" y="176" width="44" height="20" rx="10" fill="#ede9fe"/>
+
+  <!-- Revenue Line Chart Panel -->
+  <rect x="100" y="274" width="490" height="236" rx="20" fill="#fafaf8" stroke="#eceae4" stroke-width="1.5"/>
+  <rect x="128" y="302" width="110" height="10" rx="5" fill="#111110"/>
+  <line x1="128" y1="358" x2="560" y2="358" stroke="#eae8e1" stroke-dasharray="4 6"/>
+  <line x1="128" y1="406" x2="560" y2="406" stroke="#eae8e1" stroke-dasharray="4 6"/>
+  <line x1="128" y1="454" x2="560" y2="454" stroke="#eae8e1" stroke-dasharray="4 6"/>
+  <path d="M128 456 C188 446, 212 410, 268 416 C322 422, 360 364, 420 356 C474 348, 514 316, 560 304" stroke="#111110" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <path d="M128 456 C188 446, 212 410, 268 416 C322 422, 360 364, 420 356 C474 348, 514 316, 560 304 L560 478 L128 478 Z" fill="#111110" opacity="0.06"/>
+  <circle cx="420" cy="356" r="6" fill="#111110"/>
+  <circle cx="560" cy="304" r="6" fill="#111110"/>
+
+  <!-- Invoice Rows Panel -->
+  <rect x="612" y="274" width="248" height="236" rx="20" fill="#fafaf8" stroke="#eceae4" stroke-width="1.5"/>
+  <rect x="636" y="302" width="94" height="10" rx="5" fill="#111110"/>
+  <rect x="636" y="336" width="200" height="44" rx="12" fill="#ffffff" stroke="#eceae4"/>
+  <rect x="652" y="350" width="84" height="7" rx="3.5" fill="#5f5e59"/>
+  <rect x="652" y="364" width="48" height="6" rx="3" fill="#b5b2a8"/>
+  <rect x="780" y="349" width="42" height="18" rx="9" fill="#d9f99d"/>
+
+  <rect x="636" y="392" width="200" height="44" rx="12" fill="#ffffff" stroke="#eceae4"/>
+  <rect x="652" y="406" width="76" height="7" rx="3.5" fill="#5f5e59"/>
+  <rect x="652" y="420" width="54" height="6" rx="3" fill="#b5b2a8"/>
+  <rect x="780" y="405" width="42" height="18" rx="9" fill="#e0f2fe"/>
+
+  <rect x="636" y="448" width="200" height="44" rx="12" fill="#ffffff" stroke="#eceae4"/>
+  <rect x="652" y="462" width="90" height="7" rx="3.5" fill="#5f5e59"/>
+  <rect x="652" y="476" width="44" height="6" rx="3" fill="#b5b2a8"/>
+  <rect x="780" y="461" width="42" height="18" rx="9" fill="#e9f5db"/>
+</svg>

@@ -27,23 +27,32 @@ export default async function BlogPage() {
             <Link
               key={post.id}
               href={`/blog/${post.slug}`}
-              className="editorial-card flex flex-col justify-between rounded-[24px] p-7"
+              className="editorial-card flex flex-col justify-between overflow-hidden rounded-[24px]"
             >
               <div>
-                <div className="mb-4 flex items-center justify-between text-[12px]">
-                  <span className="rounded-full bg-[#f2f1ed] px-3 py-1 font-medium text-[#5f5e59]">
-                    {post.category}
-                  </span>
-                  <span className="text-[#8e8c84]">{post.read_time_minutes} min read</span>
+                {post.cover_image_url && (
+                  <img
+                    src={post.cover_image_url}
+                    alt={post.title}
+                    className="aspect-[16/9] w-full border-b border-[#efede7] object-cover"
+                  />
+                )}
+                <div className="p-7 pb-0">
+                  <div className="mb-4 flex items-center justify-between text-[12px]">
+                    <span className="rounded-full bg-[#f2f1ed] px-3 py-1 font-medium text-[#5f5e59]">
+                      {post.category}
+                    </span>
+                    <span className="text-[#8e8c84]">{post.read_time_minutes} min read</span>
+                  </div>
+                  <h2 className="text-[20px] font-semibold leading-snug text-[#111110]">
+                    {post.title}
+                  </h2>
+                  <p className="mt-2.5 text-[14px] leading-relaxed text-[#5f5e59]">
+                    {post.excerpt}
+                  </p>
                 </div>
-                <h2 className="text-[20px] font-semibold leading-snug text-[#111110]">
-                  {post.title}
-                </h2>
-                <p className="mt-2.5 text-[14px] leading-relaxed text-[#5f5e59]">
-                  {post.excerpt}
-                </p>
               </div>
-              <p className="mt-6 text-[12px] text-[#8e8c84]">{post.published_at}</p>
+              <p className="px-7 pb-7 pt-6 text-[12px] text-[#8e8c84]">{post.published_at}</p>
             </Link>
           ))}
         </div>

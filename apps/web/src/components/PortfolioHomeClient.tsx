@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import DeviceShowcase from './DeviceShowcase';
 import ProjectCard from './ProjectCard';
+import ServiceVisual from './ServiceVisuals';
 import type { PortfolioPayload } from '@/lib/types';
 
 function SectionEyebrow({ children }: { children: React.ReactNode }) {
@@ -300,26 +301,28 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
         </section>
       )}
 
-      {/* 4. EXPERTISE / SERVICES (Tiered 1–2–3 Bento) */}
+      {/* 4. EXPERTISE / SERVICES (Animated 1–2–3 Tiered Bento) */}
       <section id="services" className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-24">
-        <div className="max-w-2xl">
-          <SectionEyebrow>Expertise</SectionEyebrow>
-          <h2 className="font-editorial mt-4 text-[44px] leading-[1.03] text-[#111110] md:text-[54px]">
-            Six areas, <span className="italic">one product mindset</span>
-          </h2>
-          <p className="mt-3 text-[15px] leading-relaxed text-[#5f5e59]">
-            From database indexing to subtle serif typography, every layer works together.
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="max-w-2xl">
+            <SectionEyebrow>Expertise</SectionEyebrow>
+            <h2 className="font-editorial mt-4 text-[44px] leading-[1.03] text-[#111110] md:text-[54px]">
+              Six areas, <span className="italic">one product mindset</span>
+            </h2>
+          </div>
+          <p className="max-w-sm text-[14.5px] leading-relaxed text-[#5f5e59]">
+            Software engineering at the core, applied AI as the specialisation, and the product judgement that ties them together.
           </p>
         </div>
 
         <div className="mt-12 grid gap-6 md:grid-cols-6">
           {services.map((srv) => {
-            const colSpan =
-              srv.layout_tier === 'full'
-                ? 'md:col-span-6'
-                : srv.layout_tier === 'half'
-                  ? 'md:col-span-3'
-                  : 'md:col-span-2';
+            const isFull = srv.layout_tier === 'full';
+            const colSpan = isFull
+              ? 'md:col-span-6'
+              : srv.layout_tier === 'half'
+                ? 'md:col-span-3'
+                : 'md:col-span-2';
             const Icon =
               srv.illustration_type === 'ai'
                 ? Sparkles
@@ -331,32 +334,88 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                       ? Terminal
                       : Code2;
 
+            /* Row 1 Featured Full-Width Card — Matte Obsidian + Animated AI Chat */
+            if (isFull) {
+              return (
+                <article
+                  key={srv.id}
+                  className={`grid items-center gap-8 overflow-hidden rounded-[30px] border border-[#2c2b27] bg-gradient-to-b from-[#20201d] to-[#171715] p-7 text-white shadow-[0_2px_6px_rgba(17,17,16,0.12),0_26px_54px_-18px_rgba(17,17,16,0.42)] md:col-span-6 md:p-9 lg:grid-cols-12`}
+                >
+                  <div className="flex flex-col justify-between lg:col-span-5">
+                    <div>
+                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#6e5a3e] text-white shadow-[0_8px_18px_-8px_rgba(110,90,62,0.75)]">
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <h3 className="font-editorial mt-5 text-[36px] leading-[1.06] text-white md:text-[42px]">
+                        {srv.title}
+                      </h3>
+                      <p className="mt-3 max-w-md text-[14.5px] leading-relaxed text-[#b9b6ae]">
+                        {srv.description}
+                      </p>
+                    </div>
+
+                    {srv.proof_links && srv.proof_links.length > 0 && (
+                      <div className="mt-6 flex flex-wrap gap-2">
+                        {srv.proof_links.map((link) => {
+                          const href = link.slug.startsWith('/') ? link.slug : `/projects/${link.slug}`;
+                          return (
+                            <Link
+                              key={link.label}
+                              href={href}
+                              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-[12px] font-medium text-white/90 transition-colors hover:border-white/35 hover:bg-white/[0.12]"
+                            >
+                              {link.label}
+                              <ArrowUpRight className="h-3 w-3" />
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="lg:col-span-7">
+                    <ServiceVisual type={srv.illustration_type} />
+                  </div>
+                </article>
+              );
+            }
+
+            /* Rows 2 & 3 — Pure White Elevated Cards with Animated Micro-UI Top Stage */
             return (
               <article
                 key={srv.id}
-                className={`card-elevated flex flex-col justify-between rounded-[26px] p-7 hover:-translate-y-0.5 ${colSpan}`}
+                className={`card-elevated flex flex-col justify-between overflow-hidden rounded-[26px] p-4 hover:-translate-y-0.5 sm:p-5 ${colSpan}`}
               >
                 <div>
-                  <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl border border-[#e5dfd4] bg-[#f3efe8] text-[#5e4c33]">
-                    <Icon className="h-5 w-5" />
+                  <ServiceVisual type={srv.illustration_type} />
+
+                  <div className="mt-5 flex items-start gap-3">
+                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#e5dfd4] bg-[#f3efe8] text-[#5e4c33]">
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <h3
+                      className={`font-editorial leading-[1.1] text-[#111110] ${
+                        srv.layout_tier === 'half' ? 'text-[26px]' : 'text-[23px]'
+                      }`}
+                    >
+                      {srv.title}
+                    </h3>
                   </div>
-                  <h3 className="text-[21px] font-semibold tracking-tight text-[#111110]">
-                    {srv.title}
-                  </h3>
-                  <p className="mt-2.5 max-w-3xl text-[14.5px] leading-relaxed text-[#5f5e59]">
+
+                  <p className="mt-2.5 text-[13.5px] leading-relaxed text-[#5f5e59]">
                     {srv.description}
                   </p>
                 </div>
 
                 {srv.proof_links && srv.proof_links.length > 0 && (
-                  <div className="mt-6 flex flex-wrap gap-2">
+                  <div className="mt-5 flex flex-wrap gap-2">
                     {srv.proof_links.map((link) => {
                       const href = link.slug.startsWith('/') ? link.slug : `/projects/${link.slug}`;
                       return (
                         <Link
                           key={link.label}
                           href={href}
-                          className="inline-flex items-center gap-1 rounded-full border border-[#e7e5df] bg-[#fafaf8] px-3 py-1 text-[12px] font-medium text-[#111110] hover:border-[#111110]"
+                          className="inline-flex items-center gap-1 rounded-full border border-[#e5dfd4] bg-[#f7f4ee] px-3 py-1 text-[11.5px] font-medium text-[#4a3e2c] transition-colors hover:border-[#6e5a3e] hover:text-[#111110]"
                         >
                           {link.label}
                           <ArrowUpRight className="h-3 w-3" />

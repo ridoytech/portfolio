@@ -208,7 +208,154 @@ body {
   .orbit-drift-c,
   .orbit-drift-d,
   .orbit-drift-back-l,
-  .orbit-drift-back-r {
-    animation: none;
+  .orbit-drift-back-r,
+  .svc-chat-1,
+  .svc-chat-2,
+  .svc-chat-3,
+  .svc-chat-4,
+  .svc-dot-1,
+  .svc-dot-2,
+  .svc-dot-3,
+  .svc-live-pulse,
+  .svc-term-1,
+  .svc-term-2,
+  .svc-term-3,
+  .svc-term-4,
+  .svc-term-badge,
+  .svc-cursor,
+  .svc-packet-1,
+  .svc-packet-2,
+  .svc-tenant-pulse,
+  .svc-cursor-glide,
+  .svc-ux-btn,
+  .svc-saved-pill,
+  .svc-shield-ring,
+  .svc-sec-check,
+  .svc-kanban-card,
+  .svc-release-badge {
+    animation: none !important;
   }
 }
+
+/* ============================================================
+   Animated Service Bento Micro-UI Scenes (GPU-friendly loops)
+   ============================================================ */
+
+@keyframes svcRevealLoop {
+  0%, 100% { opacity: 0.45; transform: translateY(4px); }
+  12%, 82% { opacity: 1; transform: translateY(0); }
+}
+@keyframes svcChatStep1 {
+  0%, 4% { opacity: 0; transform: translateY(6px); }
+  10%, 88% { opacity: 1; transform: translateY(0); }
+  96%, 100% { opacity: 0; }
+}
+@keyframes svcChatStep2 {
+  0%, 20% { opacity: 0; transform: translateY(6px); }
+  28%, 88% { opacity: 1; transform: translateY(0); }
+  96%, 100% { opacity: 0; }
+}
+@keyframes svcChatStep3 {
+  0%, 42% { opacity: 0; transform: translateY(6px); }
+  48%, 88% { opacity: 1; transform: translateY(0); }
+  96%, 100% { opacity: 0; }
+}
+@keyframes svcChatStep4 {
+  0%, 58% { opacity: 0; transform: translateY(5px) scale(0.98); }
+  65%, 88% { opacity: 1; transform: translateY(0) scale(1); }
+  96%, 100% { opacity: 0; }
+}
+.svc-chat-1 { animation: svcChatStep1 7.5s ease-in-out infinite; }
+.svc-chat-2 { animation: svcChatStep2 7.5s ease-in-out infinite; }
+.svc-chat-3 { animation: svcChatStep3 7.5s ease-in-out infinite; }
+.svc-chat-4 { animation: svcChatStep4 7.5s ease-in-out infinite; }
+
+@keyframes svcDotBounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+  40% { transform: translateY(-2.5px); opacity: 1; }
+}
+.svc-dot-1 { animation: svcDotBounce 1.4s ease-in-out infinite; }
+.svc-dot-2 { animation: svcDotBounce 1.4s ease-in-out 0.18s infinite; }
+.svc-dot-3 { animation: svcDotBounce 1.4s ease-in-out 0.36s infinite; }
+
+@keyframes svcPulseSoft {
+  0%, 100% { opacity: 0.65; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.18); }
+}
+.svc-live-pulse { animation: svcPulseSoft 2.2s ease-in-out infinite; }
+
+@keyframes svcTermLine1 { 0%, 6% { opacity: 0.25; } 14%, 88% { opacity: 1; } 96%, 100% { opacity: 0.25; } }
+@keyframes svcTermLine2 { 0%, 22% { opacity: 0.25; } 30%, 88% { opacity: 1; } 96%, 100% { opacity: 0.25; } }
+@keyframes svcTermLine3 { 0%, 38% { opacity: 0.25; } 46%, 88% { opacity: 1; } 96%, 100% { opacity: 0.25; } }
+@keyframes svcTermLine4 { 0%, 54% { opacity: 0.25; } 62%, 88% { opacity: 1; } 96%, 100% { opacity: 0.25; } }
+@keyframes svcTermBadge { 0%, 66% { opacity: 0; transform: translateX(-4px); } 74%, 88% { opacity: 1; transform: translateX(0); } 96%, 100% { opacity: 0; } }
+@keyframes svcBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+.svc-term-1 { animation: svcTermLine1 6.8s ease infinite; }
+.svc-term-2 { animation: svcTermLine2 6.8s ease infinite; }
+.svc-term-3 { animation: svcTermLine3 6.8s ease infinite; }
+.svc-term-4 { animation: svcTermLine4 6.8s ease infinite; }
+.svc-term-badge { animation: svcTermBadge 6.8s ease infinite; }
+.svc-cursor { animation: svcBlink 1s steps(2, start) infinite; }
+
+@keyframes svcFlowRight {
+  0% { left: 0%; opacity: 0; }
+  15%, 80% { opacity: 1; }
+  100% { left: calc(100% - 8px); opacity: 0; }
+}
+.svc-packet-1 { animation: svcFlowRight 2.6s ease-in-out infinite; }
+.svc-packet-2 { animation: svcFlowRight 2.6s ease-in-out 1.3s infinite; }
+
+@keyframes svcTenantGlow {
+  0%, 100% { border-color: #e3e0d8; }
+  50% { border-color: #6e5a3e; }
+}
+.svc-tenant-pulse { animation: svcTenantGlow 3.2s ease-in-out infinite; }
+
+@keyframes svcCursorMove {
+  0%, 100% { top: 72%; left: 74%; transform: scale(1); }
+  40%, 55% { top: 56%; left: 26%; transform: scale(0.92); }
+  65% { top: 56%; left: 26%; transform: scale(0.84); }
+  75% { top: 56%; left: 26%; transform: scale(1); }
+}
+.svc-cursor-glide { animation: svcCursorMove 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+
+@keyframes svcBtnPress {
+  0%, 54%, 76%, 100% { transform: scale(1); }
+  64% { transform: scale(0.94); }
+}
+.svc-ux-btn { animation: svcBtnPress 5.2s ease infinite; }
+
+@keyframes svcSavedPop {
+  0%, 62% { opacity: 0; transform: translateY(3px); }
+  70%, 90% { opacity: 1; transform: translateY(0); }
+  98%, 100% { opacity: 0; }
+}
+.svc-saved-pill { animation: svcSavedPop 5.2s ease infinite; }
+
+@keyframes svcShieldPing {
+  0% { transform: scale(1); opacity: 0.55; }
+  75%, 100% { transform: scale(1.38); opacity: 0; }
+}
+.svc-shield-ring { animation: svcShieldPing 2.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
+
+@keyframes svcSecCheck {
+  0%, 100% { opacity: 0.35; transform: scale(0.88); }
+  35%, 65% { opacity: 1; transform: scale(1.1); }
+}
+.svc-sec-check { animation: svcSecCheck 3s ease-in-out infinite; }
+
+@keyframes svcKanbanSlide {
+  0%, 15% { left: 1%; }
+  35%, 45% { left: 26%; }
+  60%, 70% { left: 51%; }
+  85%, 96% { left: 76%; }
+  100% { left: 1%; }
+}
+.svc-kanban-card { animation: svcKanbanSlide 8s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+
+@keyframes svcReleaseGlow {
+  0%, 78%, 100% { opacity: 0.72; transform: scale(0.98); }
+  86%, 96% { opacity: 1; transform: scale(1.03); }
+}
+.svc-release-badge { animation: svcReleaseGlow 8s ease-in-out infinite; }

@@ -93,14 +93,14 @@ export default function HeroSection({
           style={{ animationDelay: '1.1s' }}
         >
           <div className="flex items-center -space-x-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#111110] text-[10px] font-semibold text-white">
-              NX
+            <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-white p-1.5 shadow-xs">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nextjs/nextjs-original.svg" alt="Next.js" className="h-full w-full object-contain" />
             </span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#e4e2dc] text-[10px] font-semibold text-[#111110]">
-              NJ
+            <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-white p-1.5 shadow-xs">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nestjs/nestjs-original.svg" alt="NestJS" className="h-full w-full object-contain" />
             </span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#d9f99d] text-[10px] font-semibold text-[#111110]">
-              PG
+            <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-white p-1.5 shadow-xs">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg" alt="PostgreSQL" className="h-full w-full object-contain" />
             </span>
             <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#f2f1ed] text-[#111110]">
               <Plus className="h-3.5 w-3.5" />

@@ -11,32 +11,32 @@ type StackCardDef = {
   id: string;
   title: string;
   subtitle: string;
-  code: string;
-  badgeBg: string;
-  badgeText: string;
+  logo: string;
   yOffset: number;
 };
 
+const ICON = (path: string) =>
+  `https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/${path}`;
+
 const STACK_CARDS: StackCardDef[] = [
-  { id: 'nextjs', title: 'Next.js', subtitle: 'React Framework', code: 'NX', badgeBg: '#111110', badgeText: '#ffffff', yOffset: -54 },
-  { id: 'nestjs', title: 'NestJS', subtitle: 'Backend APIs', code: 'NS', badgeBg: '#ffe4e6', badgeText: '#be123c', yOffset: 36 },
-  { id: 'nodejs', title: 'Node.js', subtitle: 'JS Runtime', code: 'ND', badgeBg: '#dcfce7', badgeText: '#166534', yOffset: -22 },
-  { id: 'typescript', title: 'TypeScript', subtitle: 'Typed JavaScript', code: 'TS', badgeBg: '#dbeafe', badgeText: '#1d4ed8', yOffset: 52 },
-  { id: 'postgresql', title: 'PostgreSQL', subtitle: 'Supabase SQL', code: 'PG', badgeBg: '#e0f2fe', badgeText: '#0369a1', yOffset: -64 },
-  { id: 'prisma', title: 'Prisma', subtitle: 'Type-safe ORM', code: 'PR', badgeBg: '#e2e8f0', badgeText: '#0f172a', yOffset: 18 },
-  { id: 'php', title: 'PHP', subtitle: 'Web Backend', code: 'PHP', badgeBg: '#ede9fe', badgeText: '#5b21b6', yOffset: -36 },
-  { id: 'laravel', title: 'Laravel', subtitle: 'Full-stack PHP', code: 'LV', badgeBg: '#fee2e2', badgeText: '#b91c1c', yOffset: 44 },
-  { id: 'mysql', title: 'MySQL', subtitle: 'Relational DB', code: 'SQL', badgeBg: '#fef3c7', badgeText: '#92400e', yOffset: -58 },
-  { id: 'mongodb', title: 'MongoDB', subtitle: 'NoSQL Database', code: 'MG', badgeBg: '#d1fae5', badgeText: '#065f46', yOffset: 24 },
-  { id: 'redis', title: 'Redis', subtitle: 'Cache & Queues', code: 'RD', badgeBg: '#ffedd5', badgeText: '#9a3412', yOffset: -18 },
-  { id: 'docker', title: 'Docker', subtitle: 'Containers', code: 'DK', badgeBg: '#cffafe', badgeText: '#155e75', yOffset: 54 },
-  { id: 'git', title: 'Git', subtitle: 'Version Control', code: 'GIT', badgeBg: '#e7e5df', badgeText: '#292524', yOffset: -44 },
+  { id: 'nextjs', title: 'Next.js', subtitle: 'React Framework', logo: ICON('nextjs/nextjs-original.svg'), yOffset: -54 },
+  { id: 'nestjs', title: 'NestJS', subtitle: 'Backend APIs', logo: ICON('nestjs/nestjs-original.svg'), yOffset: 36 },
+  { id: 'nodejs', title: 'Node.js', subtitle: 'JS Runtime', logo: ICON('nodejs/nodejs-original.svg'), yOffset: -22 },
+  { id: 'typescript', title: 'TypeScript', subtitle: 'Typed JavaScript', logo: ICON('typescript/typescript-original.svg'), yOffset: 52 },
+  { id: 'postgresql', title: 'PostgreSQL', subtitle: 'Supabase SQL', logo: ICON('postgresql/postgresql-original.svg'), yOffset: -64 },
+  { id: 'prisma', title: 'Prisma', subtitle: 'Type-safe ORM', logo: ICON('prisma/prisma-original.svg'), yOffset: 18 },
+  { id: 'php', title: 'PHP', subtitle: 'Web Backend', logo: ICON('php/php-original.svg'), yOffset: -36 },
+  { id: 'laravel', title: 'Laravel', subtitle: 'Full-stack PHP', logo: ICON('laravel/laravel-original.svg'), yOffset: 44 },
+  { id: 'mysql', title: 'MySQL', subtitle: 'Relational DB', logo: ICON('mysql/mysql-original.svg'), yOffset: -58 },
+  { id: 'mongodb', title: 'MongoDB', subtitle: 'NoSQL Database', logo: ICON('mongodb/mongodb-original.svg'), yOffset: 24 },
+  { id: 'redis', title: 'Redis', subtitle: 'Cache & Queues', logo: ICON('redis/redis-original.svg'), yOffset: -18 },
+  { id: 'docker', title: 'Docker', subtitle: 'Containers', logo: ICON('docker/docker-original.svg'), yOffset: 54 },
+  { id: 'git', title: 'Git', subtitle: 'Version Control', logo: ICON('git/git-original.svg'), yOffset: -44 },
 ];
 
 /**
- * Real-time 3D 360-degree revolving tech-stack carousel around Irfan's portrait.
- * All 13 stack cards are evenly spaced around a tilted elliptical double-band orbit,
- * passing seamlessly IN FRONT (zIndex >= 20) and BEHIND (zIndex < 10) the portrait.
+ * Real-time 3D 360-degree revolving tech-stack carousel around Irfan's portrait
+ * featuring all 13 official original Devicon brand SVG logos.
  */
 export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
   const [angleDeg, setAngleDeg] = useState(0);
@@ -56,7 +56,6 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
 
     let rafId = 0;
     let lastTime = performance.now();
-    // Smooth, calm luxury orbit (~26 seconds per full 360° loop)
     const degPerSecond = 14;
 
     const tick = (now: number) => {
@@ -75,7 +74,7 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
   const radiusX = isMobile ? 162 : 332;
   const radiusY = isMobile ? 46 : 78;
   const tiltRad = (-4.5 * Math.PI) / 180;
-  const cardWidth = isMobile ? 116 : 144;
+  const cardWidth = isMobile ? 118 : 148;
   const cardHeight = isMobile ? 42 : 48;
   const stepDeg = 360 / STACK_CARDS.length;
 
@@ -125,19 +124,19 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
         />
       </div>
 
-      {/* === 13 REAL-TIME 3D REVOLVING TECH STACK CARDS === */}
+      {/* === 13 REAL-TIME 3D REVOLVING TECH STACK CARDS (Original Logos) === */}
       <div className="pointer-events-none absolute inset-0">
         {STACK_CARDS.map((card, idx) => {
           const baseAngle = idx * stepDeg;
           const theta = ((baseAngle + angleDeg) * Math.PI) / 180;
           const rawX = Math.cos(theta) * radiusX;
-          const depth = Math.sin(theta); // -1 back -> +1 front
+          const depth = Math.sin(theta);
           const rawY = depth * radiusY + (isMobile ? card.yOffset * 0.55 : card.yOffset);
 
           const x = rawX * Math.cos(tiltRad) - rawY * Math.sin(tiltRad);
           const y = rawX * Math.sin(tiltRad) + rawY * Math.cos(tiltRad);
 
-          const normDepth = (depth + 1) / 2; // 0 (back) .. 1 (front)
+          const normDepth = (depth + 1) / 2;
           const scale = isMobile ? 0.66 + normDepth * 0.24 : 0.72 + normDepth * 0.30;
           const opacity = 0.36 + normDepth * 0.62;
           const blurPx = normDepth < 0.42 ? (0.42 - normDepth) * 2.2 : 0;
@@ -147,7 +146,7 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
 
           const isFront = depth >= 0.02;
           const zIndex = isFront ? 20 + Math.round(normDepth * 10) : 3 + Math.round(normDepth * 5);
-          const sheenAlpha = 0.62 + normDepth * 0.34;
+          const sheenAlpha = 0.64 + normDepth * 0.32;
 
           return (
             <div
@@ -167,7 +166,7 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
               <div
                 className="flex h-full w-full items-center gap-2 rounded-[14px] border border-white/90 px-2.5 sm:rounded-[16px] sm:px-3"
                 style={{
-                  background: `linear-gradient(125deg, rgba(255,255,255,${sheenAlpha.toFixed(2)}) 0%, rgba(246,245,241,${(sheenAlpha * 0.90).toFixed(2)}) 62%, rgba(224,222,216,${(sheenAlpha * 0.74).toFixed(2)}) 100%)`,
+                  background: `linear-gradient(125deg, rgba(255,255,255,${sheenAlpha.toFixed(2)}) 0%, rgba(246,245,241,${(sheenAlpha * 0.92).toFixed(2)}) 62%, rgba(224,222,216,${(sheenAlpha * 0.76).toFixed(2)}) 100%)`,
                   backdropFilter: 'blur(12px)',
                   WebkitBackdropFilter: 'blur(12px)',
                   boxShadow: isFront
@@ -175,14 +174,13 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
                     : '0 6px 14px -12px rgba(17,17,16,0.10)',
                 }}
               >
-                <span
-                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[8px] font-bold tracking-tight sm:h-7 sm:w-7 sm:rounded-lg sm:text-[9px]"
-                  style={{
-                    backgroundColor: card.badgeBg,
-                    color: card.badgeText,
-                  }}
-                >
-                  {card.code}
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/95 p-1 shadow-[0_1px_4px_rgba(17,17,16,0.08)] sm:h-7 sm:w-7 sm:rounded-lg">
+                  <img
+                    src={card.logo}
+                    alt={`${card.title} logo`}
+                    className="h-full w-full object-contain"
+                    loading="eager"
+                  />
                 </span>
                 <div className="min-w-0">
                   <p className="truncate text-[11px] font-semibold leading-tight text-[#141413] sm:text-[12px]">

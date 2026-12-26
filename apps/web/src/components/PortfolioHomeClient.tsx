@@ -29,6 +29,7 @@ import DeviceShowcase from './DeviceShowcase';
 import ProjectCard from './ProjectCard';
 import ServiceVisual from './ServiceVisuals';
 import ApproachVisual from './ApproachVisuals';
+import ExperienceMetricVisual from './ExperienceVisuals';
 import type { PortfolioPayload } from '@/lib/types';
 
 function SectionEyebrow({ children, dot = '#0891b2' }: { children: React.ReactNode; dot?: string }) {
@@ -555,49 +556,50 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
         </div>
       </section>
 
-      {/* 6. EXPERIENCE + IMPACT METRICS */}
+      {/* 6. EXPERIENCE + IMPACT METRICS (3-Tier Animated Editorial Layout on #FFFFFF) */}
       <section id="experience" className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-24">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <SectionEyebrow>Experience</SectionEyebrow>
+            <SectionEyebrow dot="#4f46e5">Experience</SectionEyebrow>
             <h2 className="font-editorial mt-4 text-[44px] leading-[1.03] text-[#111110] md:text-[54px]">
               Leading delivery, <span className="italic">hands-on</span>
             </h2>
           </div>
-          <Link
-            href="/experience"
-            className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#e7e5df] bg-white px-5 py-2.5 text-[13.5px] font-medium text-[#111110] hover:border-[#111110]"
-          >
-            Full experience
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+          <p className="max-w-sm text-[14.5px] leading-relaxed text-[#5f5e59]">
+            Shipping commercial software end to end — from scalable web platforms to applied AI systems for global teams.
+          </p>
         </div>
 
+        {/* Tier 1: Full-Width Dark Midnight-Slate Current Role Card + Animated Products Panel */}
         {currentRole && (
-          <div className="editorial-card mt-12 grid gap-8 rounded-[28px] p-8 lg:grid-cols-5">
-            <div className="lg:col-span-3">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="rounded-full bg-[#191917] px-3 py-1 text-[11.5px] font-medium text-white">
+          <div className="mt-12 grid items-center gap-8 overflow-hidden rounded-[30px] border border-[#262b3b] bg-gradient-to-br from-[#141720] to-[#0c0e14] p-7 text-white shadow-[0_2px_6px_rgba(17,17,16,0.12),0_26px_54px_-18px_rgba(17,17,16,0.44)] md:p-9 lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#4f46e5] px-3.5 py-1 text-[11.5px] font-semibold text-white shadow-[0_6px_16px_-4px_rgba(79,70,229,0.65)]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                  {currentRole.start_date} – {currentRole.end_date}
+                </span>
+                <span className="text-[12.5px] font-medium text-indigo-200/80">
                   Current role
                 </span>
-                <span className="text-[13px] text-[#8e8c84]">
-                  {currentRole.start_date} – {currentRole.end_date} · {currentRole.work_mode}
-                </span>
               </div>
-              <h3 className="mt-4 text-[26px] font-semibold tracking-tight text-[#111110]">
+
+              <h3 className="font-editorial mt-5 text-[36px] leading-[1.06] text-white md:text-[44px]">
                 {currentRole.job_title}
               </h3>
-              <p className="mt-1 text-[14.5px] text-[#5f5e59]">
-                {currentRole.company_name} · {currentRole.location}
+              <p className="mt-2 text-[14px] text-[#aeb4c6]">
+                <span className="font-medium text-white/90">{currentRole.company_name}</span> ·{' '}
+                {currentRole.location} · {currentRole.work_mode}
               </p>
-              <p className="mt-4 text-[14.5px] leading-relaxed text-[#5f5e59]">
+              <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-[#b9bfd0]">
                 {currentRole.summary}
               </p>
+
               <div className="mt-6 flex flex-wrap gap-2">
                 {(currentRole.scope_tags || []).map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-full border border-[#e7e5df] bg-[#fafaf8] px-3 py-1 text-[12px] text-[#5f5e59]"
+                    className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[12px] font-medium text-white/90"
                   >
                     {tag}
                   </span>
@@ -605,61 +607,163 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#e7e5df] bg-[#fafaf8] p-5 lg:col-span-2">
-              <p className="text-[12.5px] font-medium text-[#5f5e59]">Products I lead</p>
-              <div className="mt-4 space-y-2.5">
-                {(currentRole.linked_products || []).map((prod) => (
-                  <Link
-                    key={prod.slug}
-                    href={`/projects/${prod.slug}`}
-                    className="flex items-center justify-between rounded-xl border border-[#e7e5df] bg-white px-4 py-3 transition-colors hover:border-[#111110]"
-                  >
-                    <span className="text-[13.5px] font-medium text-[#111110]">{prod.title}</span>
-                    <span className="rounded-full bg-[#f2f1ed] px-2.5 py-0.5 text-[11px] text-[#5f5e59]">
-                      {prod.status}
+            {/* Right: Elevated White Products I Lead Panel */}
+            <div className="lg:col-span-6">
+              <div className="rounded-[22px] border border-white/15 bg-white p-5 text-[#111110] shadow-[0_24px_48px_-20px_rgba(0,0,0,0.55)]">
+                <div className="mb-4 flex items-center justify-between gap-2 border-b border-[#f0eee8] pb-3">
+                  <p className="text-[13px] font-semibold text-[#111110]">Products I lead</p>
+                  <div className="inline-flex items-center gap-2 rounded-full bg-[#141720] px-2.5 py-1 text-[10px] font-medium text-white">
+                    <span className="flex -space-x-1">
+                      {['#4f46e5', '#db2777', '#0d9488', '#d97706'].map((bg, i) => (
+                        <span
+                          key={i}
+                          className="h-3 w-3 rounded-full border border-[#141720]"
+                          style={{ backgroundColor: bg }}
+                        />
+                      ))}
                     </span>
-                  </Link>
-                ))}
+                    <span>Active ship</span>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  {(currentRole.linked_products || []).map((prod, idx) => {
+                    const badges = [
+                      'bg-[#eef2ff] text-[#4338ca]',
+                      'bg-[#fdf2f8] text-[#be185d]',
+                      'bg-[#f0fdfa] text-[#0f766e]',
+                      'bg-[#fffbeb] text-[#b45309]',
+                    ];
+                    const badgeStyle = badges[idx % badges.length];
+                    return (
+                      <Link
+                        key={prod.slug}
+                        href={`/projects/${prod.slug}`}
+                        className="exp-prod-row flex items-center justify-between gap-3 rounded-xl border border-[#f0eee8] px-3 py-2.5 transition-colors hover:border-[#4f46e5]/40"
+                        style={{ animationDelay: `${idx * 1.6}s` }}
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span
+                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold ${badgeStyle}`}
+                          >
+                            {prod.title.charAt(0).toUpperCase()}
+                          </span>
+                          <span className="truncate text-[13px] font-medium text-[#111110]">
+                            {prod.title}
+                          </span>
+                        </div>
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10.5px] font-semibold text-emerald-700">
+                          <span className="svc-live-pulse h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                          {prod.status}
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </div>
         )}
 
-        {/* Impact Metrics Row */}
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {impact_metrics.map((metric) => (
-            <Link
-              key={metric.id}
-              href={metric.linked_project_slug ? `/projects/${metric.linked_project_slug}` : '/projects'}
-              className="editorial-card rounded-2xl p-6"
-            >
-              <p className="font-editorial text-[42px] leading-none text-[#111110]">
-                {metric.metric_value}
-              </p>
-              <p className="mt-2 text-[14px] font-semibold text-[#111110]">{metric.metric_label}</p>
-              <p className="mt-1 text-[12.5px] leading-relaxed text-[#5f5e59]">{metric.detail}</p>
-            </Link>
-          ))}
+        {/* Tier 2: 4-Column Animated Impact Metrics Cards */}
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {impact_metrics.map((metric, idx) => {
+            const linkColors = [
+              'text-[#db2777]',
+              'text-[#2563eb]',
+              'text-[#0d9488]',
+              'text-[#d97706]',
+            ];
+            const linkColor = linkColors[idx % linkColors.length];
+            const projectLabel =
+              projects.find((p) => p.slug === metric.linked_project_slug)?.title || 'View project';
+
+            return (
+              <Link
+                key={metric.id}
+                href={
+                  metric.linked_project_slug
+                    ? `/projects/${metric.linked_project_slug}`
+                    : '/projects'
+                }
+                className="card-elevated group flex flex-col justify-between rounded-[24px] p-3.5 hover:-translate-y-1 sm:p-4"
+              >
+                <div>
+                  <ExperienceMetricVisual index={idx} />
+                  <div className="px-1 pt-4">
+                    <p className="font-editorial text-[38px] leading-none text-[#111110]">
+                      {metric.metric_value}
+                    </p>
+                    <p className="mt-1.5 text-[13px] font-semibold text-[#111110]">
+                      {metric.metric_label}
+                    </p>
+                    <p className="mt-1 text-[12px] leading-snug text-[#5f5e59]">
+                      {metric.detail}
+                    </p>
+                  </div>
+                </div>
+
+                <span
+                  className={`mt-4 inline-flex items-center gap-1 px-1 pb-1 text-[12px] font-semibold ${linkColor}`}
+                >
+                  {projectLabel}
+                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </span>
+              </Link>
+            );
+          })}
         </div>
 
-        {/* Earlier Roles Strip */}
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {earlierRoles.map((role) => (
-            <div key={role.id} className="rounded-2xl border border-[#e7e5df] bg-white p-6">
-              <p className="text-[12px] text-[#8e8c84]">
-                {role.start_date} – {role.end_date}
-              </p>
-              <h4 className="mt-2 text-[16px] font-semibold text-[#111110]">{role.job_title}</h4>
-              <p className="text-[13.5px] text-[#5f5e59]">{role.company_name}</p>
-              <Link
-                href="/experience"
-                className="mt-4 inline-flex items-center gap-1 text-[12.5px] font-medium text-[#111110] hover:underline"
+        {/* Tier 3: 3-Column Earlier Roles Cards */}
+        <div className="mt-6 grid gap-5 md:grid-cols-3">
+          {earlierRoles.map((role, idx) => {
+            const roleColors = [
+              { dot: '#0d9488', ring: 'border-[#99f6e4]', text: 'text-[#0f766e]' },
+              { dot: '#db2777', ring: 'border-[#fbcfe8]', text: 'text-[#be185d]' },
+              { dot: '#d97706', ring: 'border-[#fde68a]', text: 'text-[#b45309]' },
+            ];
+            const rc = roleColors[idx % roleColors.length];
+
+            return (
+              <div
+                key={role.id}
+                className="card-elevated rounded-[22px] p-6 hover:-translate-y-0.5"
               >
-                What I did
-                <ArrowRight className="h-3 w-3" />
-              </Link>
-            </div>
-          ))}
+                <p className="flex items-center gap-2 text-[12px] text-[#7c7a72]">
+                  <span
+                    className={`flex h-4 w-4 items-center justify-center rounded-full border ${rc.ring}`}
+                  >
+                    <span
+                      className="h-1.5 w-1.5 rounded-full"
+                      style={{ backgroundColor: rc.dot }}
+                    />
+                  </span>
+                  {role.start_date} – {role.end_date}
+                </p>
+                <h4 className="font-editorial mt-3 text-[24px] leading-tight text-[#111110]">
+                  {role.job_title}
+                </h4>
+                <p className="mt-1 text-[13.5px] text-[#5f5e59]">{role.company_name}</p>
+                <Link
+                  href="/experience"
+                  className={`mt-4 inline-flex items-center gap-1 text-[12.5px] font-semibold transition-opacity hover:opacity-75 ${rc.text}`}
+                >
+                  What I did
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="mt-7">
+          <Link
+            href="/experience"
+            className="group inline-flex items-center gap-2 border-b border-[#111110] pb-1 text-[13.5px] font-semibold text-[#111110] transition-opacity hover:opacity-75"
+          >
+            Full experience and responsibilities
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+          </Link>
         </div>
       </section>
 

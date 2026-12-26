@@ -253,10 +253,58 @@ body {
   .app-sub-row,
   .app-sub-dot,
   .app-eq-bar,
-  .app-swatch {
+  .app-swatch,
+  .exp-dot,
+  .exp-bar-before,
+  .exp-bar-after,
+  .exp-tile,
+  .exp-slot,
+  .exp-toast,
+  .exp-prod-row {
     animation: none !important;
   }
 }
+
+/* ============================================================
+   Animated Experience & Impact Metric Visuals (#experience)
+   ============================================================ */
+
+@keyframes expDotWave {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  45%, 65% { opacity: 1; transform: scale(1.12); }
+}
+.exp-dot { animation: expDotWave 3s ease-in-out infinite; }
+
+@keyframes expBarRise {
+  0%, 100% { transform: scaleY(0.72); transform-origin: bottom; }
+  45%, 80% { transform: scaleY(1); transform-origin: bottom; }
+}
+.exp-bar-before { animation: expBarRise 4.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+.exp-bar-after { animation: expBarRise 4.2s cubic-bezier(0.16, 1, 0.3, 1) 0.25s infinite; }
+
+@keyframes expTileGlow {
+  0%, 100% { opacity: 0.52; border-color: #ccfbf1; transform: translateY(0); }
+  40%, 60% { opacity: 1; border-color: #0d9488; transform: translateY(-1px); }
+}
+.exp-tile { animation: expTileGlow 3.2s ease-in-out infinite; }
+
+@keyframes expSlotFill {
+  0%, 100% { opacity: 0.32; transform: scale(0.92); }
+  45%, 75% { opacity: 1; transform: scale(1); }
+}
+.exp-slot { animation: expSlotFill 3.4s ease-in-out infinite; }
+
+@keyframes expToastPop {
+  0%, 100% { transform: translateY(2px); opacity: 0.85; }
+  50% { transform: translateY(-1px); opacity: 1; }
+}
+.exp-toast { animation: expToastPop 3.6s ease-in-out infinite; }
+
+@keyframes expRowHighlight {
+  0%, 75%, 100% { background-color: #ffffff; border-color: #f0eee8; }
+  20%, 35% { background-color: #f5f6ff; border-color: #c7d2fe; }
+}
+.exp-prod-row { animation: expRowHighlight 6.4s ease-in-out infinite; }
 
 /* ============================================================
    Animated "How I build products" (#approach) Bento Visuals

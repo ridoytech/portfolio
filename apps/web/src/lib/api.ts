@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { DEFAULT_PORTFOLIO } from './default-data';
 import type { PortfolioPayload, ProjectItem, BlogPostItem } from './types';
 
@@ -9,7 +10,12 @@ const SUPABASE_URL =
 const SUPABASE_ANON_KEY =
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 
-async function supaSelect<T = any>(table: string, query = 'select=*&order=display_order.asc'): Promise<T[] | null> {
+const REVALIDATE_SECONDS = 60;
+
+async function supaSelect<T = any>(
+  table: string,
+  query = 'select=*&order=display_order.asc',
+): Promise<T[] | null> {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
@@ -17,7 +23,7 @@ async function supaSelect<T = any>(table: string, query = 'select=*&order=displa
         apikey: SUPABASE_ANON_KEY,
         Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
       },
-      cache: 'no-store',
+      next: { revalidate: REVALIDATE_SECONDS, tags: ['portfolio'] },
       signal: AbortSignal.timeout(4000),
     });
     if (!res.ok) return null;
@@ -27,12 +33,12 @@ async function supaSelect<T = any>(table: string, query = 'select=*&order=displa
   }
 }
 
-export async function fetchPortfolio(): Promise<PortfolioPayload> {
+export const fetchPortfolio = cache(async (): Promise<PortfolioPayload> => {
   // 1. Prefer live NestJS API when configured
   if (API_BASE_URL) {
     try {
       const res = await fetch(`${API_BASE_URL}/portfolio`, {
-        cache: 'no-store',
+        next: { revalidate: REVALIDATE_SECONDS, tags: ['portfolio'] },
         signal: AbortSignal.timeout(3000),
       });
       if (res.ok) {
@@ -44,7 +50,7 @@ export async function fetchPortfolio(): Promise<PortfolioPayload> {
     }
   }
 
-  // 2. Direct Supabase PostgreSQL REST (always live on Vercel!)
+  // 2. Direct Supabase PostgreSQL REST (ISR cached + instant tag revalidation from /admin!)
   if (SUPABASE_URL && SUPABASE_ANON_KEY) {
     try {
       const [
@@ -101,13 +107,18 @@ export async function fetchPortfolio(): Promise<PortfolioPayload> {
   }
 
   return DEFAULT_PORTFOLIO;
-}
+});
 
-export async function fetchProjectBySlug(slug: string): Promise<ProjectItem | null> {
+export const fetchProjectBySlug = cache(async (slug: string): Promise<ProjectItem | null> => {
+  // Reuse cached portfolio list first to avoid extra Supabase round-trips
+  const portfolio = await fetchPortfolio();
+  const cachedMatch = portfolio.projects.find((p) => p.slug === slug);
+  if (cachedMatch) return cachedMatch;
+
   if (API_BASE_URL) {
     try {
       const res = await fetch(`${API_BASE_URL}/projects/${slug}`, {
-        cache: 'no-store',
+        next: { revalidate: REVALIDATE_SECONDS, tags: ['portfolio'] },
         signal: AbortSignal.timeout(3000),
       });
       if (res.ok) return (await res.json()) as ProjectItem;
@@ -118,13 +129,18 @@ export async function fetchProjectBySlug(slug: string): Promise<ProjectItem | nu
   const rows = await supaSelect<ProjectItem>('projects', `select=*&slug=eq.${encodeURIComponent(slug)}`);
   if (rows && rows[0]) return rows[0];
   return DEFAULT_PORTFOLIO.projects.find((p) => p.slug === slug) || null;
-}
+});
 
-export async function fetchBlogBySlug(slug: string): Promise<BlogPostItem | null> {
+export const fetchBlogBySlug = cache(async (slug: string): Promise<BlogPostItem | null> => {
+  // Reuse cached portfolio list first to avoid extra Supabase round-trips
+  const portfolio = await fetchPortfolio();
+  const cachedMatch = portfolio.blog_posts.find((p) => p.slug === slug);
+  if (cachedMatch) return cachedMatch;
+
   if (API_BASE_URL) {
     try {
       const res = await fetch(`${API_BASE_URL}/blog/${slug}`, {
-        cache: 'no-store',
+        next: { revalidate: REVALIDATE_SECONDS, tags: ['portfolio'] },
         signal: AbortSignal.timeout(3000),
       });
       if (res.ok) return (await res.json()) as BlogPostItem;
@@ -135,4 +151,4 @@ export async function fetchBlogBySlug(slug: string): Promise<BlogPostItem | null
   const rows = await supaSelect<BlogPostItem>('blog_posts', `select=*&slug=eq.${encodeURIComponent(slug)}`);
   if (rows && rows[0]) return rows[0];
   return DEFAULT_PORTFOLIO.blog_posts.find((p) => p.slug === slug) || null;
-}
+});

@@ -3,7 +3,7 @@ import Footer from '@/components/Footer';
 import BlogCard from '@/components/BlogCard';
 import { fetchPortfolio } from '@/lib/api';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function BlogPage() {
   const data = await fetchPortfolio();

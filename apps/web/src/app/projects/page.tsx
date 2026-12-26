@@ -3,7 +3,7 @@ import Footer from '@/components/Footer';
 import ProjectsDirectoryClient from '@/components/ProjectsDirectoryClient';
 import { fetchPortfolio } from '@/lib/api';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function ProjectsPage() {
   const data = await fetchPortfolio();

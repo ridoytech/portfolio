@@ -459,6 +459,7 @@ export default function AdminDashboardClient() {
           });
       if (!res.ok) throw new Error(await res.text());
       notify('Hero & profile settings saved.');
+      fetch('/api/revalidate', { method: 'POST' }).catch(() => {});
       await loadData(token);
     } catch {
       notify('Failed to save settings. Your session may have expired.', 'err');
@@ -539,6 +540,7 @@ export default function AdminDashboardClient() {
       if (!res.ok) throw new Error(await res.text());
       setDrawerOpen(false);
       notify(editingId ? 'Changes saved live.' : 'New item created.');
+      fetch('/api/revalidate', { method: 'POST' }).catch(() => {});
       await loadData(token);
     } catch (err: any) {
       notify(err?.message?.slice(0, 90) || 'Save failed. Check required fields.', 'err');
@@ -560,6 +562,7 @@ export default function AdminDashboardClient() {
           });
       if (!res.ok) throw new Error('Delete failed');
       notify('Deleted from database.');
+      fetch('/api/revalidate', { method: 'POST' }).catch(() => {});
       await loadData(token);
     } catch {
       notify('Could not delete item.', 'err');

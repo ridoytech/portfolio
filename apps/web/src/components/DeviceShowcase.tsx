@@ -10,6 +10,7 @@ interface DeviceShowcaseProps {
   compact?: boolean;
   size?: 'compact' | 'embedded' | 'hero';
   framed?: boolean;
+  flushTop?: boolean;
 }
 
 /**
@@ -28,6 +29,7 @@ export default function DeviceShowcase({
   compact = true,
   size,
   framed = false,
+  flushTop = false,
 }: DeviceShowcaseProps) {
   const variant: 'compact' | 'embedded' | 'hero' = size || (compact ? 'compact' : 'hero');
   const isCompact = variant === 'compact';
@@ -37,11 +39,13 @@ export default function DeviceShowcase({
   const phoneSrc = mobileImage || desktopImage || coverImage;
   const upperTitle = title.toUpperCase();
 
-  const frameRadius = framed
-    ? 'rounded-[20px] border border-[#111110]/[0.07]'
-    : isCompact
-      ? 'border-b border-[#eceae3]'
-      : 'rounded-[28px] border border-[#e7e5df]';
+  const frameRadius = flushTop
+    ? 'border-b border-[#eceae3]'
+    : framed
+      ? 'rounded-[20px] border border-[#111110]/[0.07]'
+      : isCompact
+        ? 'border-b border-[#eceae3]'
+        : 'rounded-[28px] border border-[#e7e5df]';
 
   if (isFullMockup && coverImage) {
     return (

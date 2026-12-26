@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   ArrowRight,
   ArrowUpRight,
+  CalendarCheck,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -18,7 +19,9 @@ import {
   Mail,
   MapPin,
   MessageCircle,
+  MessageSquare,
   Phone,
+  ShieldCheck,
   Sparkles,
   Terminal,
 } from 'lucide-react';
@@ -131,123 +134,180 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
 
       {/* 3. APPLIED AI SHOWCASE */}
       {featuredAiProject && (
-        <section id="applied-ai" className="border-y border-[#e7e5df] bg-white py-20 md:py-24">
+        <section id="applied-ai" className="mockup-grid-bg border-y border-[#e7e5df] py-20 md:py-24">
           <div className="mx-auto max-w-7xl px-5 md:px-8">
             <div className="grid gap-6 md:grid-cols-2 md:items-end">
               <div>
-                <SectionEyebrow>Applied AI</SectionEyebrow>
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#e7e5df] bg-white px-3.5 py-1 text-[12px] font-medium text-[#5f5e59] shadow-[0_2px_8px_-4px_rgba(17,17,16,0.08)]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#e85a2c]" aria-hidden="true" />
+                  Applied AI
+                </span>
                 <h2 className="font-editorial mt-4 text-[44px] leading-[1.03] text-[#111110] md:text-[54px]">
                   AI that does <span className="italic">real work</span>
                 </h2>
               </div>
               <p className="max-w-lg text-[15px] leading-relaxed text-[#5f5e59] md:justify-self-end">
-                Grounded retrieval, strict tool schemas, and human-in-the-loop workflows built on PostgreSQL and pgvector.
+                Grounded retrieval, strict tool schemas, and human-in-the-loop workflows built to stay reliable in production.
               </p>
             </div>
 
-            <div className="mt-12 grid gap-6 lg:grid-cols-3">
-              {/* Wide Featured Card */}
-              <div className="editorial-card flex flex-col justify-between rounded-[28px] bg-[#fafaf8] p-8 lg:col-span-2">
-                <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e9f5db] px-3 py-1 text-[11.5px] font-medium text-[#2d4a1e]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#4d7c0f]" />
-                    Live in production
-                  </span>
-                  <h3 className="font-editorial mt-4 text-[34px] leading-tight text-[#111110] md:text-[40px]">
-                    {featuredAiProject.title}: {featuredAiProject.tagline}
-                  </h3>
-                  <p className="mt-3 max-w-2xl text-[14.5px] leading-relaxed text-[#5f5e59]">
-                    {featuredAiProject.problem_headline}
-                  </p>
+            <div className="mt-10 grid items-stretch gap-6 lg:grid-cols-3">
+              {/* Wide Featured Card — Mockup on top, editorial details + 2x2 icon features below */}
+              <article className="flex flex-col overflow-hidden rounded-[28px] border border-[#e7e5df] bg-white shadow-[0_20px_50px_-30px_rgba(17,17,16,0.16)] lg:col-span-2">
+                <Link href={`/projects/${featuredAiProject.slug}`} className="group block">
+                  <DeviceShowcase
+                    title={featuredAiProject.title}
+                    coverImage={featuredAiProject.cover_image_url}
+                    desktopImage={featuredAiProject.case_study?.desktop_image}
+                    mobileImage={featuredAiProject.case_study?.mobile_image}
+                    mockupMode={featuredAiProject.case_study?.mockup_mode}
+                    size="embedded"
+                    flushTop
+                  />
+                </Link>
 
-                  <div className="mt-6">
-                    <DeviceShowcase
-                      title={featuredAiProject.title}
-                      coverImage={featuredAiProject.cover_image_url}
-                      desktopImage={featuredAiProject.case_study?.desktop_image}
-                      mobileImage={featuredAiProject.case_study?.mobile_image}
-                      mockupMode={featuredAiProject.case_study?.mockup_mode}
-                      size="embedded"
-                    />
-                  </div>
-
-                  <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                    {(featuredAiProject.highlights || []).map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-start gap-3 rounded-2xl border border-[#e7e5df] bg-white p-4"
-                      >
-                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#f2f1ed] text-[#111110]">
-                          <Check className="h-3.5 w-3.5" />
-                        </span>
-                        <span className="text-[13.5px] leading-snug text-[#111110]">{item}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="mt-8">
-                  <Link
-                    href={`/projects/${featuredAiProject.slug}`}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#111110] px-6 py-3 text-[13.5px] font-medium text-white hover:bg-[#2a2a28]"
-                  >
-                    Read the {featuredAiProject.title} case study
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-              </div>
-
-              {/* Right Stacked Column */}
-              <div className="flex flex-col gap-6">
-                <div className="editorial-card rounded-[26px] bg-[#fafaf8] p-7">
-                  <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-[#111110] shadow-xs">
-                    <Cpu className="h-5 w-5" />
-                  </div>
-                  <h3 className="text-[18px] font-semibold text-[#111110]">What I build with AI</h3>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {[
-                      'RAG Pipelines',
-                      'AI Agents',
-                      'pgvector Search',
-                      'WhatsApp Bots',
-                      'Tool Calling',
-                      'Doc Intake',
-                      'Citation Checkers',
-                      'Eval Suites',
-                    ].map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full border border-[#e7e5df] bg-white px-3 py-1 text-[12px] text-[#5f5e59]"
-                      >
-                        {tag}
+                <div className="flex flex-1 flex-col justify-between p-7 md:p-8">
+                  <div>
+                    <span className="inline-flex items-center gap-2 text-[12.5px] font-medium text-[#166534]">
+                      <span className="relative flex h-2 w-2">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
                       </span>
-                    ))}
+                      Live in production
+                    </span>
+
+                    <h3 className="font-editorial mt-2.5 text-[32px] leading-[1.1] text-[#111110] md:text-[38px]">
+                      {featuredAiProject.title}:{' '}
+                      <span className="italic">booking, chat &amp; smart intake</span>
+                    </h3>
+
+                    <div className="mt-6 grid gap-x-6 gap-y-5 sm:grid-cols-2">
+                      {[
+                        {
+                          Icon: MessageSquare,
+                          title: 'Guided web chat & booking intake',
+                          body: 'Answers common service questions, guides clients toward consultations, and captures structured leads without crossing into legal advice.',
+                        },
+                        {
+                          Icon: CalendarCheck,
+                          title: 'Fixed-fee scheduling workflow',
+                          body: 'Transparent £96 (30-min) booking flow backed by IAA regulation credentials and instant confirmations for clients and staff.',
+                        },
+                        {
+                          Icon: MessageCircle,
+                          title: 'WhatsApp & multi-channel routing',
+                          body: 'Direct WhatsApp, phone, and email touchpoints unified so enquiries never slip between scattered inbox threads.',
+                        },
+                        {
+                          Icon: ShieldCheck,
+                          title: 'Centralized dashboard & records',
+                          body: 'Leads, appointments, fees, and confidential documents stored cleanly inside one regulated PostgreSQL workspace.',
+                        },
+                      ].map(({ Icon, title, body }) => (
+                        <div key={title} className="flex items-start gap-3.5">
+                          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#f8d8cc] bg-[#fff3ee] text-[#d94b1e]">
+                            <Icon className="h-4 w-4" />
+                          </span>
+                          <div>
+                            <p className="text-[14px] font-semibold leading-snug text-[#111110]">
+                              {title}
+                            </p>
+                            <p className="mt-1 text-[12.5px] leading-relaxed text-[#5f5e59]">
+                              {body}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-7 border-t border-[#f0eee8] pt-5">
+                    <Link
+                      href={`/projects/${featuredAiProject.slug}`}
+                      className="group inline-flex items-center gap-2 text-[13.5px] font-semibold text-[#c2410c] transition-colors hover:text-[#9a3412]"
+                    >
+                      <span>Read the {featuredAiProject.title} case study</span>
+                      <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                    </Link>
+                  </div>
+                </div>
+              </article>
+
+              {/* Right Stacked Column — High-contrast Deep Forest Pine card + clean white links card */}
+              <div className="flex flex-col gap-6">
+                <div className="relative overflow-hidden rounded-[28px] border border-[#143d31] bg-gradient-to-br from-[#0d2e24] via-[#0b261e] to-[#081c16] p-7 text-white shadow-[0_24px_50px_-28px_rgba(9,35,27,0.55)]">
+                  <div
+                    className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-emerald-400/15 blur-2xl"
+                    aria-hidden="true"
+                  />
+                  <div className="relative">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-200/80">
+                        What I build with AI
+                      </p>
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] text-emerald-300">
+                        <Cpu className="h-4 w-4" />
+                      </span>
+                    </div>
+
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {[
+                        'LLM integration',
+                        'AI agents & workflows',
+                        'Conversational AI',
+                        'RAG & pgvector',
+                        'Document processing',
+                        'Automated client intake',
+                        'WhatsApp automation',
+                        'Tool calling',
+                        'Workflow automation',
+                        'AI safety & guardrails',
+                        'AI-native web apps',
+                      ].map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-[12px] font-medium text-white/90 transition-colors hover:border-emerald-300/40 hover:bg-white/[0.11]"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
 
-                <div className="editorial-card flex-1 rounded-[26px] bg-[#fafaf8] p-7">
-                  <h3 className="text-[18px] font-semibold text-[#111110]">
-                    {openSourceProjects.length > 0 ? 'Open-source AI engineering' : 'Recent live platforms'}
-                  </h3>
-                  <p className="mt-2 text-[13.5px] text-[#5f5e59]">
-                    {openSourceProjects.length > 0
-                      ? 'Clean starter architectures and tools shared openly on GitHub.'
-                      : 'Production web platforms with booking, bilingual UX, and direct intake.'}
+                <div className="flex flex-1 flex-col rounded-[28px] border border-[#e7e5df] bg-white p-7 shadow-[0_14px_36px_-26px_rgba(17,17,16,0.12)]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8e8c84]">
+                    {openSourceProjects.length > 0 ? 'Open-source AI engineering' : 'Live production builds'}
                   </p>
-                  <div className="mt-4 space-y-2.5">
-                    {(openSourceProjects.length > 0 ? openSourceProjects : projects.filter((p) => p.id !== featuredAiProject.id)).slice(0, 3).map((item) => (
-                      <Link
-                        key={item.id}
-                        href={`/projects/${item.slug}`}
-                        className="flex items-center justify-between rounded-2xl border border-[#e7e5df] bg-white px-4 py-3 transition-colors hover:border-[#111110]"
-                      >
-                        <div>
-                          <p className="text-[13.5px] font-semibold text-[#111110]">{item.title}</p>
-                          <p className="text-[12px] text-[#8e8c84]">{item.industry}</p>
-                        </div>
-                        <ArrowUpRight className="h-4 w-4 text-[#5f5e59]" />
-                      </Link>
-                    ))}
+                  <p className="mt-2 text-[13.5px] leading-relaxed text-[#5f5e59]">
+                    {openSourceProjects.length > 0
+                      ? 'Public demonstrations of clean, dependable architectures.'
+                      : 'Explore other live platforms built with clear architecture and direct intake.'}
+                  </p>
+
+                  <div className="mt-5 flex flex-1 flex-col gap-3">
+                    {(openSourceProjects.length > 0
+                      ? openSourceProjects
+                      : projects.filter((p) => p.id !== featuredAiProject.id)
+                    )
+                      .slice(0, 3)
+                      .map((item) => (
+                        <Link
+                          key={item.id}
+                          href={`/projects/${item.slug}`}
+                          className="group flex items-start justify-between gap-3 rounded-2xl border border-[#eceae3] bg-[#fafaf8] px-4 py-3.5 transition-all duration-200 hover:border-[#0d2e24]/40 hover:bg-white hover:shadow-xs"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-[14.5px] font-semibold text-[#111110]">
+                              {item.title}
+                            </p>
+                            <p className="mt-0.5 line-clamp-2 text-[12.5px] leading-snug text-[#5f5e59]">
+                              {item.tagline || item.industry}
+                            </p>
+                          </div>
+                          <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-[#8e8c84] transition-transform duration-200 group-hover:translate-x-[1.5px] group-hover:-translate-y-[1.5px] group-hover:text-[#0d2e24]" />
+                        </Link>
+                      ))}
                   </div>
                 </div>
               </div>

@@ -560,7 +560,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
       <section id="experience" className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-24">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <SectionEyebrow dot="#4f46e5">Experience</SectionEyebrow>
+            <SectionEyebrow dot="#0d9488">Experience</SectionEyebrow>
             <h2 className="font-editorial mt-4 text-[44px] leading-[1.03] text-[#111110] md:text-[54px]">
               Leading delivery, <span className="italic">hands-on</span>
             </h2>
@@ -570,16 +570,16 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
           </p>
         </div>
 
-        {/* Tier 1: Full-Width Dark Midnight-Slate Current Role Card + Animated Products Panel */}
+        {/* Tier 1: Full-Width Deep Teal-Obsidian Current Role Card + Animated Products Panel */}
         {currentRole && (
-          <div className="mt-12 grid items-center gap-8 overflow-hidden rounded-[30px] border border-[#262b3b] bg-gradient-to-br from-[#141720] to-[#0c0e14] p-7 text-white shadow-[0_2px_6px_rgba(17,17,16,0.12),0_26px_54px_-18px_rgba(17,17,16,0.44)] md:p-9 lg:grid-cols-12">
+          <div className="mt-12 grid items-center gap-8 overflow-hidden rounded-[30px] border border-[#184040] bg-gradient-to-br from-[#0d2424] to-[#081718] p-7 text-white shadow-[0_2px_6px_rgba(17,17,16,0.12),0_26px_54px_-18px_rgba(8,23,24,0.48)] md:p-9 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#4f46e5] px-3.5 py-1 text-[11.5px] font-semibold text-white shadow-[0_6px_16px_-4px_rgba(79,70,229,0.65)]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0d9488] px-3.5 py-1 text-[11.5px] font-semibold text-white shadow-[0_6px_16px_-4px_rgba(13,148,136,0.65)]">
                   <span className="h-1.5 w-1.5 rounded-full bg-white" />
                   {currentRole.start_date} – {currentRole.end_date}
                 </span>
-                <span className="text-[12.5px] font-medium text-indigo-200/80">
+                <span className="text-[12.5px] font-medium text-teal-200/85">
                   Current role
                 </span>
               </div>
@@ -587,11 +587,11 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
               <h3 className="font-editorial mt-5 text-[36px] leading-[1.06] text-white md:text-[44px]">
                 {currentRole.job_title}
               </h3>
-              <p className="mt-2 text-[14px] text-[#aeb4c6]">
+              <p className="mt-2 text-[14px] text-[#b2cac9]">
                 <span className="font-medium text-white/90">{currentRole.company_name}</span> ·{' '}
                 {currentRole.location} · {currentRole.work_mode}
               </p>
-              <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-[#b9bfd0]">
+              <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-[#bed3d2]">
                 {currentRole.summary}
               </p>
 
@@ -612,12 +612,12 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
               <div className="rounded-[22px] border border-white/15 bg-white p-5 text-[#111110] shadow-[0_24px_48px_-20px_rgba(0,0,0,0.55)]">
                 <div className="mb-4 flex items-center justify-between gap-2 border-b border-[#f0eee8] pb-3">
                   <p className="text-[13px] font-semibold text-[#111110]">Products I lead</p>
-                  <div className="inline-flex items-center gap-2 rounded-full bg-[#141720] px-2.5 py-1 text-[10px] font-medium text-white">
+                  <div className="inline-flex items-center gap-2 rounded-full bg-[#0d2424] px-2.5 py-1 text-[10px] font-medium text-white">
                     <span className="flex -space-x-1">
-                      {['#4f46e5', '#db2777', '#0d9488', '#d97706'].map((bg, i) => (
+                      {['#0d9488', '#db2777', '#2563eb', '#d97706'].map((bg, i) => (
                         <span
                           key={i}
-                          className="h-3 w-3 rounded-full border border-[#141720]"
+                          className="h-3 w-3 rounded-full border border-[#0d2424]"
                           style={{ backgroundColor: bg }}
                         />
                       ))}
@@ -629,9 +629,9 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                 <div className="space-y-2">
                   {(currentRole.linked_products || []).map((prod, idx) => {
                     const badges = [
-                      'bg-[#eef2ff] text-[#4338ca]',
-                      'bg-[#fdf2f8] text-[#be185d]',
                       'bg-[#f0fdfa] text-[#0f766e]',
+                      'bg-[#fdf2f8] text-[#be185d]',
+                      'bg-[#eff6ff] text-[#1d4ed8]',
                       'bg-[#fffbeb] text-[#b45309]',
                     ];
                     const badgeStyle = badges[idx % badges.length];
@@ -639,7 +639,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                       <Link
                         key={prod.slug}
                         href={`/projects/${prod.slug}`}
-                        className="exp-prod-row flex items-center justify-between gap-3 rounded-xl border border-[#f0eee8] px-3 py-2.5 transition-colors hover:border-[#4f46e5]/40"
+                        className="exp-prod-row flex items-center justify-between gap-3 rounded-xl border border-[#f0eee8] px-3 py-2.5 transition-colors hover:border-[#0d9488]/45"
                         style={{ animationDelay: `${idx * 1.6}s` }}
                       >
                         <div className="flex min-w-0 items-center gap-2.5">

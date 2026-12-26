@@ -302,7 +302,7 @@ body {
 
 @keyframes expRowHighlight {
   0%, 75%, 100% { background-color: #ffffff; border-color: #f0eee8; }
-  20%, 35% { background-color: #f5f6ff; border-color: #c7d2fe; }
+  20%, 35% { background-color: #f0fdfa; border-color: #99f6e4; }
 }
 .exp-prod-row { animation: expRowHighlight 6.4s ease-in-out infinite; }
 

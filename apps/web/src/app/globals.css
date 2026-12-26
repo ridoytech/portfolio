@@ -22,12 +22,12 @@
   --muted: #5f5e59;
   --tertiary: #8e8c84;
 
-  /* Signature editorial brand tokens — Matte Obsidian + Warm Stone-Bronze */
-  --navy: #191917;
-  --accent: #6e5a3e;
-  --accent-hover: #53432d;
-  --accent-soft: #f3efe8;
-  --accent-line: #e2dacb;
+  /* Signature crisp editorial accent — Slate Ink + Vibrant Coral Rose */
+  --navy: #141518;
+  --accent: #e11d48;
+  --accent-hover: #be123c;
+  --accent-soft: #fff1f2;
+  --accent-line: #fecdd3;
 }
 
 html {
@@ -307,8 +307,8 @@ body {
 .svc-packet-2 { animation: svcFlowRight 2.6s ease-in-out 1.3s infinite; }
 
 @keyframes svcTenantGlow {
-  0%, 100% { border-color: #e3e0d8; }
-  50% { border-color: #6e5a3e; }
+  0%, 100% { border-color: #a7f3d0; }
+  50% { border-color: #059669; }
 }
 .svc-tenant-pulse { animation: svcTenantGlow 3.2s ease-in-out infinite; }
 

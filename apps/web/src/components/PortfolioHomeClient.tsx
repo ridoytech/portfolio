@@ -30,10 +30,10 @@ import ProjectCard from './ProjectCard';
 import ServiceVisual from './ServiceVisuals';
 import type { PortfolioPayload } from '@/lib/types';
 
-function SectionEyebrow({ children }: { children: React.ReactNode }) {
+function SectionEyebrow({ children, dot = '#e11d48' }: { children: React.ReactNode; dot?: string }) {
   return (
     <span className="inline-flex items-center gap-2 rounded-full border border-[#dedbd2] bg-white px-3.5 py-1 text-[12px] font-medium text-[#4c4b46] shadow-[0_1px_3px_rgba(17,17,16,0.05)]">
-      <span className="h-1.5 w-1.5 rounded-full bg-[#6e5a3e]" aria-hidden="true" />
+      <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dot }} aria-hidden="true" />
       {children}
     </span>
   );
@@ -140,9 +140,9 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
           <div className="mx-auto max-w-7xl px-5 md:px-8">
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div>
-                <SectionEyebrow>Applied AI &amp; Automation</SectionEyebrow>
+                <SectionEyebrow dot="#e11d48">Applied AI &amp; Automation</SectionEyebrow>
                 <h2 className="font-editorial mt-4 text-[44px] leading-[1.03] text-[#111110] md:text-[54px]">
-                  Intelligent systems, <span className="italic text-[#6e5a3e]">shipped safely</span>
+                  Intelligent systems, <span className="italic text-[#e11d48]">shipped safely</span>
                 </h2>
               </div>
               <p className="max-w-md text-[15px] leading-relaxed text-[#5f5e59]">
@@ -254,7 +254,17 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                   className="card-elevated rounded-[22px] p-6 hover:-translate-y-1"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#e5dfd4] bg-[#f3efe8] text-[#5e4c33] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
+                    <span
+                      className={`flex h-9 w-9 items-center justify-center rounded-xl border ${
+                        num === '01'
+                          ? 'border-[#fecdd3] bg-[#fff1f2] text-[#e11d48]'
+                          : num === '02'
+                            ? 'border-[#c7d2fe] bg-[#eef2ff] text-[#4f46e5]'
+                            : num === '03'
+                              ? 'border-[#a7f3d0] bg-[#ecfdf5] text-[#059669]'
+                              : 'border-[#bae6fd] bg-[#f0f9ff] text-[#0284c7]'
+                      }`}
+                    >
                       <Icon className="h-4 w-4" />
                     </span>
                     <span className="text-[11.5px] font-semibold tabular-nums text-[#8e8c84]">
@@ -305,7 +315,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
       <section id="services" className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-24">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <SectionEyebrow>Expertise</SectionEyebrow>
+            <SectionEyebrow dot="#4f46e5">Expertise</SectionEyebrow>
             <h2 className="font-editorial mt-4 text-[44px] leading-[1.03] text-[#111110] md:text-[54px]">
               Six areas, <span className="italic">one product mindset</span>
             </h2>
@@ -334,22 +344,60 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                       ? Terminal
                       : Code2;
 
-            /* Row 1 Featured Full-Width Card — Matte Obsidian + Animated AI Chat */
+            /* Distinct eye-catching jewel palette per Expertise card */
+            const accentMap: Record<
+              string,
+              { iconBg: string; pill: string; solidIcon: string }
+            > = {
+              ai: {
+                iconBg: 'border-[#fecdd3] bg-[#fff1f2] text-[#e11d48]',
+                pill: 'border-[#fecdd3] bg-[#fff1f2] text-[#be123c] hover:border-[#e11d48]',
+                solidIcon: 'bg-[#e11d48] text-white shadow-[0_8px_20px_-6px_rgba(225,29,72,0.65)]',
+              },
+              cms: {
+                iconBg: 'border-[#c7d2fe] bg-[#eef2ff] text-[#4f46e5]',
+                pill: 'border-[#c7d2fe] bg-[#eef2ff] text-[#4338ca] hover:border-[#4f46e5]',
+                solidIcon: 'bg-[#4f46e5] text-white',
+              },
+              fullstack: {
+                iconBg: 'border-[#a7f3d0] bg-[#ecfdf5] text-[#059669]',
+                pill: 'border-[#a7f3d0] bg-[#ecfdf5] text-[#047857] hover:border-[#059669]',
+                solidIcon: 'bg-[#059669] text-white',
+              },
+              ux: {
+                iconBg: 'border-[#ddd6fe] bg-[#f5f3ff] text-[#7c3aed]',
+                pill: 'border-[#ddd6fe] bg-[#f5f3ff] text-[#6d28d9] hover:border-[#7c3aed]',
+                solidIcon: 'bg-[#7c3aed] text-white',
+              },
+              security: {
+                iconBg: 'border-[#bae6fd] bg-[#f0f9ff] text-[#0284c7]',
+                pill: 'border-[#bae6fd] bg-[#f0f9ff] text-[#0369a1] hover:border-[#0284c7]',
+                solidIcon: 'bg-[#0284c7] text-white',
+              },
+              leadership: {
+                iconBg: 'border-[#fde68a] bg-[#fffbeb] text-[#d97706]',
+                pill: 'border-[#fde68a] bg-[#fffbeb] text-[#b45309] hover:border-[#d97706]',
+                solidIcon: 'bg-[#d97706] text-white',
+              },
+            };
+            const accent = accentMap[srv.illustration_type] || accentMap.fullstack;
+
+            /* Row 1 Featured Full-Width Card — Sleek Slate-Ink + Coral Rose AI Chat */
             if (isFull) {
               return (
                 <article
                   key={srv.id}
-                  className={`grid items-center gap-8 overflow-hidden rounded-[30px] border border-[#2c2b27] bg-gradient-to-b from-[#20201d] to-[#171715] p-7 text-white shadow-[0_2px_6px_rgba(17,17,16,0.12),0_26px_54px_-18px_rgba(17,17,16,0.42)] md:col-span-6 md:p-9 lg:grid-cols-12`}
+                  className="grid items-center gap-8 overflow-hidden rounded-[30px] border border-[#24262d] bg-gradient-to-br from-[#17181c] to-[#0f1014] p-7 text-white shadow-[0_2px_6px_rgba(17,17,16,0.12),0_26px_54px_-18px_rgba(17,17,16,0.44)] md:col-span-6 md:p-9 lg:grid-cols-12"
                 >
                   <div className="flex flex-col justify-between lg:col-span-5">
                     <div>
-                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#6e5a3e] text-white shadow-[0_8px_18px_-8px_rgba(110,90,62,0.75)]">
+                      <span className={`inline-flex h-11 w-11 items-center justify-center rounded-2xl ${accent.solidIcon}`}>
                         <Icon className="h-5 w-5" />
                       </span>
                       <h3 className="font-editorial mt-5 text-[36px] leading-[1.06] text-white md:text-[42px]">
                         {srv.title}
                       </h3>
-                      <p className="mt-3 max-w-md text-[14.5px] leading-relaxed text-[#b9b6ae]">
+                      <p className="mt-3 max-w-md text-[14.5px] leading-relaxed text-[#b4b7bf]">
                         {srv.description}
                       </p>
                     </div>
@@ -362,7 +410,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                             <Link
                               key={link.label}
                               href={href}
-                              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-[12px] font-medium text-white/90 transition-colors hover:border-white/35 hover:bg-white/[0.12]"
+                              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-[12px] font-medium text-white/95 transition-colors hover:border-[#fb7185] hover:bg-[#e11d48]/20"
                             >
                               {link.label}
                               <ArrowUpRight className="h-3 w-3" />
@@ -380,7 +428,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
               );
             }
 
-            /* Rows 2 & 3 — Pure White Elevated Cards with Animated Micro-UI Top Stage */
+            /* Rows 2 & 3 — Pure White Elevated Cards with Unique Per-Card Jewel Colors */
             return (
               <article
                 key={srv.id}
@@ -390,7 +438,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                   <ServiceVisual type={srv.illustration_type} />
 
                   <div className="mt-5 flex items-start gap-3">
-                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#e5dfd4] bg-[#f3efe8] text-[#5e4c33]">
+                    <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${accent.iconBg}`}>
                       <Icon className="h-4 w-4" />
                     </span>
                     <h3
@@ -415,7 +463,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                         <Link
                           key={link.label}
                           href={href}
-                          className="inline-flex items-center gap-1 rounded-full border border-[#e5dfd4] bg-[#f7f4ee] px-3 py-1 text-[11.5px] font-medium text-[#4a3e2c] transition-colors hover:border-[#6e5a3e] hover:text-[#111110]"
+                          className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11.5px] font-semibold transition-colors ${accent.pill}`}
                         >
                           {link.label}
                           <ArrowUpRight className="h-3 w-3" />

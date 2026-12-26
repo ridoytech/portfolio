@@ -67,7 +67,7 @@ export default function BeforeAfterDiagram({ data }: { data?: BeforeAfterData | 
                         isBefore
                           ? 'bg-[#e5e3dc] text-[#7c7a72]'
                           : isAfter
-                            ? 'bg-[#6e5a3e] text-white'
+                            ? 'bg-[#059669] text-white'
                             : 'bg-[#efede7] text-[#5f5e59]'
                       }`}
                     >

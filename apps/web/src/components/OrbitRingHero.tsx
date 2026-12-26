@@ -8,18 +8,13 @@ interface OrbitProps {
 }
 
 /**
- * Dual-layer curved-cylinder SVG orbit ring refined to match the Mindly reference:
- * - Back layer (z-5): Card 1 (thin left horizon), Card 7 (upper-right frosted glass),
- *   razor-thin receding dark carousel card, and whisper-faint bottom anchor plates.
- * - Portrait (z-10): Irfan's untouched real B&W photograph blended via mix-blend-multiply.
- * - Front layer (z-20): Card 2 (B&W mountain), Card 3 (Applied AI), Card 4 (Full-Stack),
- *   Card 6 (Architecture), and Card 5 (B&W crescent moon) with true curved Bezier edges,
- *   ultra-airy translucent glass fades, and hairline specular rim highlights.
+ * Slimmer, sleeker dual-layer curved-cylinder SVG orbit ring with gentle
+ * counter-drifting motion so all 7 cards visibly orbit around Irfan's portrait.
  */
 export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
   return (
     <div className="relative mx-auto mt-1 h-[380px] w-full max-w-[960px] sm:h-[430px] md:h-[485px] lg:h-[510px]">
-      {/* Soft ambient light behind portrait so translucent glass melts naturally */}
+      {/* Soft ambient halo behind portrait */}
       <div
         className="pointer-events-none absolute bottom-6 left-1/2 z-[1] h-[360px] w-[580px] -translate-x-1/2 rounded-full bg-white/95 blur-3xl"
         aria-hidden="true"
@@ -33,102 +28,120 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
         aria-hidden="true"
       >
         <defs>
-          {/* Card 1: steep slim curved far-left horizon card */}
+          {/* Card 1: slimmer, narrower far-left horizon card */}
           <clipPath id="clipCard1Thin">
-            <path d="M 104 164 Q 104 142 122 132 Q 158 112 192 104 Q 204 102 203 118 L 194 218 Q 192 232 178 238 Q 146 250 116 264 Q 102 270 103 252 Z" />
+            <path d="M 116 172 Q 116 154 132 146 Q 162 130 190 124 Q 201 122 200 136 L 193 212 Q 191 224 179 229 Q 150 240 126 250 Q 114 255 115 240 Z" />
           </clipPath>
 
-          {/* Thin receding dark carousel plane on far right (replaces chunky quarter-circle!) */}
+          {/* Thin receding dark carousel plane on far right */}
           <clipPath id="clipRightThinSliver">
-            <path d="M 728 112 Q 748 124 764 148 Q 774 164 772 182 L 760 258 Q 758 272 744 264 Q 730 256 720 242 Q 714 234 716 220 Z" />
+            <path d="M 730 124 Q 748 134 762 156 Q 770 170 768 186 L 758 248 Q 756 260 744 254 Q 730 246 722 234 Q 716 226 718 214 Z" />
           </clipPath>
 
           <linearGradient id="card1VeilThin" x1="0" y1="0" x2="1" y2="0.4">
             <stop offset="0%" stopColor="#fafaf8" stopOpacity="0.80" />
-            <stop offset="58%" stopColor="#f2f1ed" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="#ffffff" stopOpacity="0.65" />
+            <stop offset="58%" stopColor="#f2f1ed" stopOpacity="0.34" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0.62" />
           </linearGradient>
 
           <linearGradient id="card7SoftGlass" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#eceae4" stopOpacity="0.72" />
-            <stop offset="55%" stopColor="#f6f5f2" stopOpacity="0.56" />
-            <stop offset="100%" stopColor="#ffffff" stopOpacity="0.16" />
+            <stop offset="0%" stopColor="#eceae4" stopOpacity="0.68" />
+            <stop offset="55%" stopColor="#f6f5f2" stopOpacity="0.52" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0.14" />
           </linearGradient>
 
           <linearGradient id="rightSliverGrad" x1="0" y1="0" x2="0.4" y2="1">
             <stop offset="0%" stopColor="#2c2c29" stopOpacity="0.82" />
             <stop offset="55%" stopColor="#1c1c1a" stopOpacity="0.72" />
-            <stop offset="100%" stopColor="#f5f4f0" stopOpacity="0.32" />
+            <stop offset="100%" stopColor="#f5f4f0" stopOpacity="0.28" />
           </linearGradient>
 
           <linearGradient id="ghostAnchor" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.72" />
-            <stop offset="100%" stopColor="#eae8e1" stopOpacity="0.14" />
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.70" />
+            <stop offset="100%" stopColor="#eae8e1" stopOpacity="0.12" />
           </linearGradient>
         </defs>
 
+        {/* Subtle elliptical orbital ring guide line behind head */}
+        <ellipse
+          cx="462"
+          cy="265"
+          rx="318"
+          ry="118"
+          transform="rotate(-4 462 265)"
+          stroke="#e1ded6"
+          strokeOpacity="0.55"
+          strokeWidth="1"
+          strokeDasharray="4 6"
+          fill="none"
+        />
+
         {/* Whisper-faint bottom-left grounding glass plate */}
         <path
-          d="M 192 384 Q 192 368 208 364 L 284 344 Q 298 341 298 357 L 298 462 Q 298 478 284 482 L 208 494 Q 192 497 192 480 Z"
+          d="M 196 392 Q 196 378 210 374 L 278 358 Q 290 355 290 369 L 290 458 Q 290 472 278 476 L 210 488 Q 196 490 196 476 Z"
           fill="url(#ghostAnchor)"
-          opacity="0.52"
+          opacity="0.46"
         />
 
         {/* Whisper-faint bottom-right grounding glass plate */}
         <path
-          d="M 556 392 Q 556 376 572 379 L 650 394 Q 664 397 664 413 L 664 480 Q 664 494 650 494 L 572 494 Q 556 494 556 478 Z"
+          d="M 556 398 Q 556 384 570 387 L 642 400 Q 654 403 654 417 L 654 478 Q 654 490 642 490 L 570 490 Q 556 490 556 476 Z"
           fill="url(#ghostAnchor)"
-          opacity="0.44"
+          opacity="0.40"
         />
 
-        {/* [1] Far-left slim curved landscape slice (steeply tilted peeking left!) */}
-        <g transform="translate(-8, 10)">
-          <g clipPath="url(#clipCard1Thin)">
-            <image
-              href="/images/orbit-mountain.jpg"
-              x="92"
-              y="96"
-              width="128"
-              height="182"
-              preserveAspectRatio="xMidYMid slice"
-              opacity="0.52"
+        {/* [1] Far-left slim curved landscape slice (slow counter-orbit drift) */}
+        <g className="orbit-drift-back-l">
+          <g transform="translate(-4, 8)">
+            <g clipPath="url(#clipCard1Thin)">
+              <image
+                href="/images/orbit-mountain.jpg"
+                x="104"
+                y="116"
+                width="108"
+                height="146"
+                preserveAspectRatio="xMidYMid slice"
+                opacity="0.54"
+              />
+              <rect x="104" y="116" width="108" height="146" fill="url(#card1VeilThin)" />
+            </g>
+            <path
+              d="M 116 172 Q 116 154 132 146 Q 162 130 190 124 Q 201 122 200 136 L 193 212 Q 191 224 179 229 Q 150 240 126 250 Q 114 255 115 240 Z"
+              stroke="#ffffff"
+              strokeOpacity="0.88"
+              strokeWidth="1.1"
+              fill="none"
             />
-            <rect x="92" y="96" width="128" height="182" fill="url(#card1VeilThin)" />
           </g>
+        </g>
+
+        {/* [7] Upper-right slimmer curved frosted translucent glass plate */}
+        <g className="orbit-drift-back-r">
           <path
-            d="M 104 164 Q 104 142 122 132 Q 158 112 192 104 Q 204 102 203 118 L 194 218 Q 192 232 178 238 Q 146 250 116 264 Q 102 270 103 252 Z"
+            d="M 594 82 Q 594 66 610 70 Q 648 80 676 96 Q 690 104 688 120 L 681 182 Q 679 196 665 190 Q 630 178 602 172 Q 588 169 590 154 Z"
+            fill="url(#card7SoftGlass)"
             stroke="#ffffff"
-            strokeOpacity="0.88"
-            strokeWidth="1.15"
-            fill="none"
+            strokeOpacity="0.85"
+            strokeWidth="1.1"
           />
         </g>
 
-        {/* [7] Upper-right curved frosted translucent glass plate */}
-        <path
-          d="M 588 64 Q 588 46 606 50 Q 648 62 680 80 Q 696 89 694 107 L 686 184 Q 684 200 668 194 Q 630 180 598 172 Q 582 169 584 152 Z"
-          fill="url(#card7SoftGlass)"
-          stroke="#ffffff"
-          strokeOpacity="0.85"
-          strokeWidth="1.15"
-        />
-
-        {/* Razor-thin steeply receding dark carousel card (matches Mindly reference!) */}
-        <g>
+        {/* Slim receding dark carousel plane on far right */}
+        <g className="orbit-drift-back-r">
           <g clipPath="url(#clipRightThinSliver)">
             <image
               href="/images/orbit-moon.jpg"
-              x="706"
-              y="102"
-              width="82"
-              height="176"
+              x="708"
+              y="112"
+              width="78"
+              height="156"
               preserveAspectRatio="xMidYMid slice"
               opacity="0.72"
             />
-            <rect x="706" y="102" width="82" height="176" fill="url(#rightSliverGrad)" />
+            <rect x="708" y="112" width="78" height="156" fill="url(#rightSliverGrad)" />
           </g>
           <path
-            d="M 728 112 Q 748 124 764 148 Q 774 164 772 182 L 760 258 Q 758 272 744 264 Q 730 256 720 242 Q 714 234 716 220 Z"
+            d="M 730 124 Q 748 134 762 156 Q 770 170 768 186 L 758 248 Q 756 260 744 254 Q 730 246 722 234 Q 716 226 718 214 Z"
             stroke="#ffffff"
             strokeOpacity="0.72"
             strokeWidth="1"
@@ -146,7 +159,7 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
         />
       </div>
 
-      {/* === FRONT CURVED RING LAYER (z-20: ultra-airy translucent bent glass ribbons!) === */}
+      {/* === FRONT CURVED RING LAYER (z-20: slimmer, sleeker orbiting glass ribbons!) === */}
       <svg
         viewBox="0 0 940 500"
         fill="none"
@@ -154,25 +167,23 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
         style={{ overflow: 'visible' }}
       >
         <defs>
-          {/* Feather-soft ambient shadow (no heavy dark box look!) */}
           <filter id="airyGlassShadow" x="-15%" y="-15%" width="130%" height="140%">
-            <feDropShadow dx="0" dy="8" stdDeviation="11" floodColor="#111110" floodOpacity="0.065" />
+            <feDropShadow dx="0" dy="8" stdDeviation="10" floodColor="#111110" floodOpacity="0.06" />
           </filter>
           <filter id="airyPhotoShadow" x="-15%" y="-15%" width="130%" height="140%">
-            <feDropShadow dx="0" dy="12" stdDeviation="13" floodColor="#111110" floodOpacity="0.14" />
+            <feDropShadow dx="0" dy="10" stdDeviation="12" floodColor="#111110" floodOpacity="0.14" />
           </filter>
 
-          {/* True curved trapezoidal Bezier clip paths */}
+          {/* Slimmer mountain card */}
           <clipPath id="clipMountainCurved">
-            <path d="M 102 288 Q 100 268 118 258 Q 192 216 276 196 Q 294 192 292 212 L 284 316 Q 282 334 265 340 Q 190 368 120 400 Q 104 407 104 388 Z" />
+            <path d="M 114 282 Q 112 264 128 256 Q 194 222 272 206 Q 288 202 286 220 L 279 306 Q 277 322 261 327 Q 192 350 128 376 Q 114 382 114 364 Z" />
           </clipPath>
 
-          {/* Moon card sloped EXACTLY parallel underneath Architecture! */}
+          {/* Slimmer crescent moon card sloped parallel underneath Architecture */}
           <clipPath id="clipMoonCurved">
-            <path d="M 608 310 Q 608 293 626 298 Q 702 318 762 354 Q 778 363 776 382 L 770 444 Q 768 460 752 453 Q 692 426 624 406 Q 608 401 608 384 Z" />
+            <path d="M 612 312 Q 612 296 628 300 Q 698 318 754 350 Q 768 358 766 374 L 761 426 Q 759 440 745 434 Q 688 410 626 392 Q 612 388 612 372 Z" />
           </clipPath>
 
-          {/* Weightless smoky frosted-glass gradients (melting smoothly at distant edges!) */}
           <linearGradient id="glassAppliedAiry" x1="0" y1="0" x2="1" y2="0.55">
             <stop offset="0%" stopColor="#ffffff" stopOpacity="0.90" />
             <stop offset="50%" stopColor="#f5f4f0" stopOpacity="0.72" />
@@ -192,8 +203,8 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
           </linearGradient>
 
           <linearGradient id="mountainSoftVeil" x1="0" y1="0" x2="1" y2="0.2">
-            <stop offset="0%" stopColor="#fafaf8" stopOpacity="0.62" />
-            <stop offset="30%" stopColor="#ffffff" stopOpacity="0.08" />
+            <stop offset="0%" stopColor="#fafaf8" stopOpacity="0.60" />
+            <stop offset="28%" stopColor="#ffffff" stopOpacity="0.06" />
             <stop offset="100%" stopColor="#111110" stopOpacity="0.04" />
           </linearGradient>
 
@@ -204,37 +215,100 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
           </linearGradient>
         </defs>
 
-        {/* [2] LEFT-LOWER REAL B&W MOUNTAIN PHOTO — true curved sweep */}
-        <g filter="url(#airyPhotoShadow)">
+        {/* Subtle front orbital arc trace crossing gracefully to reinforce revolving motion */}
+        <path
+          d="M 108 320 Q 460 442 790 318"
+          stroke="#dcd9d1"
+          strokeOpacity="0.45"
+          strokeWidth="1"
+          fill="none"
+        />
+
+        {/* [2] LEFT-LOWER SLIM REAL B&W MOUNTAIN PHOTO */}
+        <g className="orbit-drift-b" filter="url(#airyPhotoShadow)">
           <g clipPath="url(#clipMountainCurved)">
             <image
               href="/images/orbit-mountain.jpg"
-              x="92"
-              y="186"
-              width="216"
-              height="228"
+              x="104"
+              y="196"
+              width="196"
+              height="196"
               preserveAspectRatio="xMidYMid slice"
             />
-            <rect x="92" y="186" width="216" height="228" fill="url(#mountainSoftVeil)" />
+            <rect x="104" y="196" width="196" height="196" fill="url(#mountainSoftVeil)" />
           </g>
           <path
-            d="M 102 288 Q 100 268 118 258 Q 192 216 276 196 Q 294 192 292 212 L 284 316 Q 282 334 265 340 Q 190 368 120 400 Q 104 407 104 388 Z"
+            d="M 114 282 Q 112 264 128 256 Q 194 222 272 206 Q 288 202 286 220 L 279 306 Q 277 322 261 327 Q 192 350 128 376 Q 114 382 114 364 Z"
             stroke="#ffffff"
             strokeOpacity="0.82"
-            strokeWidth="1.15"
+            strokeWidth="1.1"
             fill="none"
           />
         </g>
 
-        {/* [3] UPPER-LEFT CURVED FROSTED CARD — Applied AI (airy glass, completely clear of face!) */}
-        <g filter="url(#airyGlassShadow)" transform="translate(-52, 2)">
+        {/* [3] UPPER-LEFT SLIM FROSTED CARD — Applied AI (compact sleek ribbon, drifting around head!) */}
+        <g className="orbit-drift-a" filter="url(#airyGlassShadow)">
+          <g transform="translate(-44, 14)">
+            <path
+              d="M 176 138 Q 176 122 192 117 Q 262 96 332 88 Q 348 86 347 102 L 345 148 Q 345 164 329 166 Q 260 176 192 198 Q 176 203 176 187 Z"
+              fill="url(#glassAppliedAiry)"
+              stroke="url(#specularHairline)"
+              strokeWidth="1.1"
+            />
+            <foreignObject x="184" y="106" width="158" height="68">
+              <div
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '9px',
+                  padding: '0 6px',
+                  transform: 'rotate(-8.5deg) skewY(-2deg)',
+                  fontFamily: 'var(--font-sans), Inter, sans-serif',
+                }}
+              >
+                <div
+                  style={{
+                    width: 26,
+                    height: 26,
+                    borderRadius: 8,
+                    background: '#d9f99d',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                    boxShadow: '0 2px 6px rgba(17,17,16,0.06)',
+                  }}
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1f2937" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="4" y="4" width="16" height="16" rx="2" />
+                    <rect x="9" y="9" width="6" height="6" />
+                    <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+                  </svg>
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 600, color: '#1a1a18', lineHeight: 1.15 }}>
+                    Applied AI
+                  </div>
+                  <div style={{ fontSize: 9.5, color: '#5c5b55', lineHeight: 1.2, marginTop: 1.5 }}>
+                    RAG &amp; agents
+                  </div>
+                </div>
+              </div>
+            </foreignObject>
+          </g>
+        </g>
+
+        {/* [4] LOWER-LEFT FOCAL SLIM FROSTED CARD — Full-Stack */}
+        <g className="orbit-drift-b" filter="url(#airyGlassShadow)">
           <path
-            d="M 164 134 Q 164 114 182 108 Q 262 84 342 74 Q 360 72 359 90 L 357 152 Q 357 170 339 173 Q 260 184 182 210 Q 164 216 164 198 Z"
-            fill="url(#glassAppliedAiry)"
+            d="M 232 308 Q 232 291 249 288 Q 328 274 410 269 Q 428 268 428 285 L 428 334 Q 428 350 410 352 Q 328 358 249 374 Q 232 377 232 360 Z"
+            fill="url(#glassFullStackAiry)"
             stroke="url(#specularHairline)"
             strokeWidth="1.15"
           />
-          <foreignObject x="174" y="96" width="180" height="82">
+          <foreignObject x="242" y="288" width="180" height="72">
             <div
               style={{
                 width: '100%',
@@ -243,7 +317,7 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
                 alignItems: 'center',
                 gap: '10px',
                 padding: '0 8px',
-                transform: 'rotate(-8.5deg) skewY(-2deg)',
+                transform: 'rotate(-5deg) skewY(-1deg)',
                 fontFamily: 'var(--font-sans), Inter, sans-serif',
               }}
             >
@@ -252,76 +326,24 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
                   width: 30,
                   height: 30,
                   borderRadius: 9,
-                  background: '#d9f99d',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                  boxShadow: '0 2px 8px rgba(17,17,16,0.06)',
-                }}
-              >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1f2937" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="4" y="4" width="16" height="16" rx="2" />
-                  <rect x="9" y="9" width="6" height="6" />
-                  <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
-                </svg>
-              </div>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 600, color: '#1a1a18', lineHeight: 1.15 }}>
-                  Applied AI
-                </div>
-                <div style={{ fontSize: 10.5, color: '#5c5b55', lineHeight: 1.25, marginTop: 2 }}>
-                  RAG &amp; grounded agents
-                </div>
-              </div>
-            </div>
-          </foreignObject>
-        </g>
-
-        {/* [4] LOWER-LEFT FOCAL CURVED FROSTED CARD — Full-Stack (smoky frosted glass ribbon!) */}
-        <g filter="url(#airyGlassShadow)">
-          <path
-            d="M 224 300 Q 224 280 243 277 Q 332 260 424 254 Q 444 253 444 273 L 444 338 Q 444 357 424 359 Q 332 366 243 384 Q 224 388 224 368 Z"
-            fill="url(#glassFullStackAiry)"
-            stroke="url(#specularHairline)"
-            strokeWidth="1.2"
-          />
-          <foreignObject x="236" y="280" width="202" height="84">
-            <div
-              style={{
-                width: '100%',
-                height: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                padding: '0 10px',
-                transform: 'rotate(-5deg) skewY(-1deg)',
-                fontFamily: 'var(--font-sans), Inter, sans-serif',
-              }}
-            >
-              <div
-                style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: 10,
                   background: '#c4b5fd',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0,
-                  boxShadow: '0 2px 8px rgba(17,17,16,0.06)',
+                  boxShadow: '0 2px 6px rgba(17,17,16,0.06)',
                 }}
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="16 18 22 12 16 6" />
                   <polyline points="8 6 2 12 8 18" />
                 </svg>
               </div>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 15, fontWeight: 600, color: '#141413', lineHeight: 1.15 }}>
+                <div style={{ fontSize: 13.5, fontWeight: 600, color: '#141413', lineHeight: 1.15 }}>
                   Full-Stack
                 </div>
-                <div style={{ fontSize: 11, color: '#52514c', lineHeight: 1.25, marginTop: 2 }}>
+                <div style={{ fontSize: 10, color: '#52514c', lineHeight: 1.2, marginTop: 1.5 }}>
                   Next.js, NestJS &amp; Postgres
                 </div>
               </div>
@@ -329,32 +351,32 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
           </foreignObject>
         </g>
 
-        {/* [6] RIGHT UPPER CURVED FROSTED CARD — Architecture (steeper downward-right curve matching Moon!) */}
-        <g filter="url(#airyGlassShadow)">
+        {/* [6] RIGHT UPPER SLIM FROSTED CARD — Architecture */}
+        <g className="orbit-drift-c" filter="url(#airyGlassShadow)">
           <path
-            d="M 604 188 Q 604 170 622 175 Q 702 194 768 228 Q 784 236 782 255 L 776 312 Q 774 328 758 320 Q 694 290 620 274 Q 604 270 604 252 Z"
+            d="M 606 198 Q 606 183 622 187 Q 694 204 754 234 Q 768 241 766 257 L 761 300 Q 759 314 745 307 Q 688 281 620 266 Q 606 263 606 248 Z"
             fill="url(#glassArchAiry)"
             stroke="url(#specularHairline)"
-            strokeWidth="1.15"
+            strokeWidth="1.1"
           />
-          <foreignObject x="610" y="202" width="164" height="86">
+          <foreignObject x="612" y="206" width="150" height="72">
             <div
               style={{
                 width: '100%',
                 height: '100%',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '9px',
-                padding: '0 8px',
+                gap: '8px',
+                padding: '0 6px',
                 transform: 'rotate(13deg) skewY(3deg)',
                 fontFamily: 'var(--font-sans), Inter, sans-serif',
               }}
             >
               <div
                 style={{
-                  width: 30,
-                  height: 30,
-                  borderRadius: 9,
+                  width: 26,
+                  height: 26,
+                  borderRadius: 8,
                   background: '#fdba74',
                   display: 'flex',
                   alignItems: 'center',
@@ -363,42 +385,42 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
                   boxShadow: '0 2px 6px rgba(17,17,16,0.06)',
                 }}
               >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
                   <polygon points="12 2 2 7 12 12 22 7 12 2" />
                   <polyline points="2 17 12 22 22 17" />
                   <polyline points="2 12 12 17 22 12" />
                 </svg>
               </div>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 600, color: '#141413', lineHeight: 1.15 }}>
+                <div style={{ fontSize: 12.5, fontWeight: 600, color: '#141413', lineHeight: 1.15 }}>
                   Architecture
                 </div>
-                <div style={{ fontSize: 10, color: '#5c5b55', lineHeight: 1.25, marginTop: 2 }}>
-                  Ideas turned into systems
+                <div style={{ fontSize: 9.5, color: '#5c5b55', lineHeight: 1.2, marginTop: 1.5 }}>
+                  Ideas to systems
                 </div>
               </div>
             </div>
           </foreignObject>
         </g>
 
-        {/* [5] RIGHT LOWER REAL B&W CRESCENT MOON — exact parallel curve with subtle reflection dot! */}
-        <g filter="url(#airyPhotoShadow)">
+        {/* [5] RIGHT LOWER SLIM REAL B&W CRESCENT MOON */}
+        <g className="orbit-drift-d" filter="url(#airyPhotoShadow)">
           <g clipPath="url(#clipMoonCurved)">
             <image
               href="/images/orbit-moon.jpg"
-              x="598"
-              y="286"
-              width="192"
-              height="182"
+              x="604"
+              y="290"
+              width="174"
+              height="162"
               preserveAspectRatio="xMidYMid slice"
             />
-            <circle cx="634" cy="322" r="2.2" fill="#ffffff" opacity="0.55" />
+            <circle cx="634" cy="322" r="2" fill="#ffffff" opacity="0.55" />
           </g>
           <path
-            d="M 608 310 Q 608 293 626 298 Q 702 318 762 354 Q 778 363 776 382 L 770 444 Q 768 460 752 453 Q 692 426 624 406 Q 608 401 608 384 Z"
+            d="M 612 312 Q 612 296 628 300 Q 698 318 754 350 Q 768 358 766 374 L 761 426 Q 759 440 745 434 Q 688 410 626 392 Q 612 388 612 372 Z"
             stroke="#ffffff"
             strokeOpacity="0.6"
-            strokeWidth="1.1"
+            strokeWidth="1.05"
             fill="none"
           />
         </g>

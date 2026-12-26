@@ -101,9 +101,75 @@ body {
   animation: floatGentle 6.5s ease-in-out infinite;
 }
 
+@keyframes orbitFrontLeft {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0);
+  }
+  50% {
+    transform: translate3d(8px, -7px, 0);
+  }
+}
+
+@keyframes orbitFrontRight {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0);
+  }
+  50% {
+    transform: translate3d(-8px, 6px, 0);
+  }
+}
+
+@keyframes orbitBackDrift {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0);
+  }
+  50% {
+    transform: translate3d(-9px, -5px, 0);
+  }
+}
+
+@keyframes orbitBackDriftAlt {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0);
+  }
+  50% {
+    transform: translate3d(9px, -6px, 0);
+  }
+}
+
+.orbit-drift-a {
+  animation: orbitFrontLeft 7.5s ease-in-out infinite;
+}
+
+.orbit-drift-b {
+  animation: orbitFrontLeft 8.8s ease-in-out infinite reverse;
+}
+
+.orbit-drift-c {
+  animation: orbitFrontRight 7.8s ease-in-out infinite;
+}
+
+.orbit-drift-d {
+  animation: orbitFrontRight 9.2s ease-in-out infinite reverse;
+}
+
+.orbit-drift-back-l {
+  animation: orbitBackDrift 10.5s ease-in-out infinite;
+}
+
+.orbit-drift-back-r {
+  animation: orbitBackDriftAlt 11s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-spin-slow,
-  .animate-float-gentle {
+  .animate-float-gentle,
+  .orbit-drift-a,
+  .orbit-drift-b,
+  .orbit-drift-c,
+  .orbit-drift-d,
+  .orbit-drift-back-l,
+  .orbit-drift-back-r {
     animation: none;
   }
 }

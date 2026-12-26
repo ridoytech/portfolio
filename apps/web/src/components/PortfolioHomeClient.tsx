@@ -21,7 +21,6 @@ import {
   Phone,
   Sparkles,
   Terminal,
-  TrendingUp,
 } from 'lucide-react';
 import DeviceShowcase from './DeviceShowcase';
 import ProjectCard from './ProjectCard';
@@ -123,7 +122,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
           </Link>
         </div>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-14 grid gap-x-9 gap-y-14 md:grid-cols-2 lg:gap-x-12 lg:gap-y-16">
           {homeProjects.map((project) => (
             <ProjectCard key={project.id} project={project} headingLevel="h3" />
           ))}

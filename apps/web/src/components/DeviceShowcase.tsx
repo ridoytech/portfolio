@@ -13,11 +13,11 @@ interface DeviceShowcaseProps {
 }
 
 /**
- * Cohesive gallery showcase for BOTH pre-rendered mockups and live screenshot pairs:
- * 1) mockupMode === 'full': edge-to-edge pre-rendered Laptop + Phone mockup.
- * 2) device mode: uses the exact matching studio grid background, condensed Bebas Neue
- *    wordmark + accent square dot, true 16:10 laptop frame (zero side cropping!),
- *    and overlapping iPhone frame with real mobile screenshot.
+ * Unified studio showcase matching our pre-rendered mockup artwork:
+ * - mockupMode === 'full': renders pre-built Laptop + Phone mockup cleanly at 16:10.
+ * - device mode: renders real 16:10 desktop + real mobile screenshots as floating,
+ *   full-bezel devices over the exact matching studio graph grid with Bebas Neue
+ *   wordmark + signature orange accent square.
  */
 export default function DeviceShowcase({
   title,
@@ -38,7 +38,7 @@ export default function DeviceShowcase({
   const upperTitle = title.toUpperCase();
 
   const frameRadius = framed
-    ? 'rounded-[20px] border border-[#eceae3]'
+    ? 'rounded-[24px] border border-[#111110]/[0.07]'
     : isCompact
       ? 'border-b border-[#eceae3]'
       : 'rounded-[28px] border border-[#e7e5df]';
@@ -49,8 +49,8 @@ export default function DeviceShowcase({
         <img
           src={coverImage}
           alt={`${title} mockup`}
-          className={`aspect-[16/10] w-full object-cover object-center transition-transform duration-500 ease-out ${
-            isCompact ? 'group-hover:scale-[1.035]' : ''
+          className={`aspect-[16/10] w-full object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            isCompact ? 'group-hover:scale-[1.03]' : ''
           }`}
         />
       </div>
@@ -61,28 +61,28 @@ export default function DeviceShowcase({
     <div
       className={`mockup-grid-bg relative overflow-hidden ${frameRadius} ${
         isCompact
-          ? 'flex aspect-[16/10] flex-col justify-between px-4 pb-0 pt-3'
+          ? 'flex aspect-[16/10] flex-col justify-between px-5 pb-4 pt-4 sm:px-7 sm:pb-5 sm:pt-5'
           : isEmbedded
-            ? 'px-5 pb-0 pt-5 sm:px-7 sm:pt-6'
-            : 'px-6 pb-0 pt-7 md:px-12 md:pt-10'
+            ? 'flex flex-col justify-between px-6 pb-6 pt-5 sm:px-8 sm:pb-7 sm:pt-6'
+            : 'flex flex-col justify-between px-6 pb-8 pt-7 md:px-12 md:pb-10 md:pt-10'
       }`}
     >
       {/* Matching studio condensed wordmark + orange square dot */}
-      <div className={isCompact ? 'mb-1.5' : isEmbedded ? 'mb-4' : 'mb-5 md:mb-7'}>
+      <div className={isCompact ? 'mb-3 sm:mb-4' : isEmbedded ? 'mb-5' : 'mb-7 md:mb-8'}>
         <p
           className={`font-mockup truncate leading-none tracking-[0.015em] text-[#0f0f0e] ${
             isCompact
-              ? 'text-[26px] sm:text-[28px]'
+              ? 'text-[30px] sm:text-[38px] lg:text-[42px]'
               : isEmbedded
-                ? 'text-[34px] sm:text-[42px]'
-                : 'text-[40px] sm:text-[54px] md:text-[64px]'
+                ? 'text-[36px] sm:text-[44px]'
+                : 'text-[42px] sm:text-[56px] md:text-[64px]'
           }`}
         >
           {upperTitle}
           <span
             className={`ml-1 inline-block bg-[#f24c1a] align-baseline ${
               isCompact
-                ? 'h-[6px] w-[6px]'
+                ? 'h-[7px] w-[7px] sm:h-[8px] sm:w-[8px]'
                 : isEmbedded
                   ? 'h-[8px] w-[8px]'
                   : 'h-[10px] w-[10px] md:h-[12px] md:w-[12px]'
@@ -91,52 +91,65 @@ export default function DeviceShowcase({
         </p>
       </div>
 
-      {/* Exact 16:10 Laptop + Overlapping Phone Frame */}
+      {/* Floating full-bezel 16:10 Laptop + Phone pair matching static mockups */}
       <div
-        className={`relative mx-auto flex w-full items-end transition-transform duration-500 ease-out ${
-          isCompact ? 'justify-start group-hover:scale-[1.02]' : 'justify-start md:px-4'
+        className={`relative mx-auto flex w-full flex-1 items-center justify-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isCompact ? 'max-w-[92%] group-hover:scale-[1.02]' : 'max-w-[90%]'
         }`}
       >
-        {/* Laptop Frame */}
+        {/* Floating Laptop Group */}
         <div
-          className={`relative overflow-hidden rounded-t-[10px] border-[4px] border-b-0 border-[#171715] bg-white shadow-[0_24px_48px_-18px_rgba(17,17,16,0.34)] ${
-            isCompact
-              ? 'aspect-[16/10] w-[82%]'
-              : isEmbedded
-                ? 'aspect-[16/10] w-[82%] rounded-t-[14px] border-[6px] border-b-0'
-                : 'aspect-[16/10] w-[80%] max-w-[780px] rounded-t-[16px] border-[7px] border-b-0 md:border-[8px]'
+          className={`relative flex flex-col items-center ${
+            isCompact ? 'mr-10 w-[78%] sm:mr-14' : isEmbedded ? 'mr-14 w-[76%]' : 'mr-16 w-[76%] max-w-[720px] md:mr-24'
           }`}
         >
-          <span
-            className="absolute left-1/2 top-1 z-10 h-1 w-1 -translate-x-1/2 rounded-full bg-[#5f5e59]/55"
+          <div
+            className={`relative w-full overflow-hidden border-[#171715] bg-white shadow-[0_24px_48px_-18px_rgba(17,17,16,0.32)] aspect-[16/10] ${
+              isCompact
+                ? 'rounded-t-[10px] border-[5px] border-b-[3px] sm:rounded-t-[12px] sm:border-[6px] sm:border-b-[4px]'
+                : isEmbedded
+                  ? 'rounded-t-[13px] border-[6px] border-b-[4px]'
+                  : 'rounded-t-[16px] border-[7px] border-b-[4px] md:border-[8px]'
+            }`}
+          >
+            <span
+              className="absolute left-1/2 top-1 z-10 h-1 w-1 -translate-x-1/2 rounded-full bg-[#5f5e59]/55"
+              aria-hidden="true"
+            />
+            {laptopSrc ? (
+              <img
+                src={laptopSrc}
+                alt={`${title} desktop view`}
+                className="h-full w-full object-cover object-top"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center bg-[#fafaf8] text-[12px] text-[#8e8c84]">
+                {title}
+              </div>
+            )}
+          </div>
+          {/* Floating aluminum base lip */}
+          <div
+            className={`w-[108%] rounded-b-full bg-gradient-to-b from-[#e4e2dc] via-[#c7c4bc] to-[#9a978f] shadow-[0_12px_22px_-8px_rgba(17,17,16,0.32)] ${
+              isCompact ? 'h-[5px] sm:h-[6px]' : 'h-[7px] md:h-[9px]'
+            }`}
             aria-hidden="true"
           />
-          {laptopSrc ? (
-            <img
-              src={laptopSrc}
-              alt={`${title} desktop view`}
-              className="h-full w-full object-cover object-top"
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center bg-[#fafaf8] text-[12px] text-[#8e8c84]">
-              {title}
-            </div>
-          )}
         </div>
 
-        {/* Overlapping Phone Frame with Real Mobile Screenshot */}
+        {/* Floating Full-Bezel iPhone overlapping bottom-right */}
         <div
-          className={`absolute bottom-0 z-20 overflow-hidden rounded-t-[16px] border-[4px] border-b-0 border-[#171715] bg-white shadow-[0_22px_40px_-14px_rgba(17,17,16,0.42)] ${
+          className={`absolute z-20 overflow-hidden border-[#171715] bg-white shadow-[0_26px_44px_-14px_rgba(17,17,16,0.42)] aspect-[780/1688] ${
             isCompact
-              ? 'right-0 h-[86%] w-[72px]'
+              ? 'bottom-0 right-1 h-[94%] rounded-[18px] border-[4px] sm:right-2 sm:rounded-[22px] sm:border-[5px]'
               : isEmbedded
-                ? 'right-1 h-[82%] w-[112px] rounded-t-[22px] border-[5px] border-b-0 sm:right-2 sm:w-[138px]'
-                : 'right-1 h-[82%] w-[108px] rounded-t-[26px] border-[6px] border-b-0 sm:right-4 sm:w-[162px] md:right-8 md:w-[196px]'
+                ? 'bottom-0 right-1 h-[92%] rounded-[22px] border-[5px] sm:right-3'
+                : 'bottom-0 right-1 h-[92%] rounded-[26px] border-[6px] sm:right-4 md:right-8'
           }`}
         >
           <span
             className={`absolute left-1/2 top-1.5 z-10 -translate-x-1/2 rounded-full bg-[#171715] ${
-              isCompact ? 'h-1.5 w-6' : 'h-2 w-10 md:h-2.5 md:w-12'
+              isCompact ? 'h-1.5 w-7 sm:h-2 sm:w-9' : 'h-2 w-10 md:h-2.5 md:w-12'
             }`}
             aria-hidden="true"
           />
@@ -150,14 +163,6 @@ export default function DeviceShowcase({
             <div className="h-full w-full bg-[#fafaf8]" />
           )}
         </div>
-
-        {/* Subtle aluminum laptop base deck */}
-        <div
-          className={`pointer-events-none absolute bottom-0 left-0 right-14 h-[4px] rounded-t-sm bg-gradient-to-b from-[#e4e2dc] to-[#a7a49c] ${
-            isCompact ? '' : 'left-2 right-24 h-[7px] md:left-4 md:h-[9px]'
-          }`}
-          aria-hidden="true"
-        />
       </div>
     </div>
   );

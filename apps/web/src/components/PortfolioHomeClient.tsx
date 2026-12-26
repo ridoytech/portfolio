@@ -30,7 +30,7 @@ import ProjectCard from './ProjectCard';
 import ServiceVisual from './ServiceVisuals';
 import type { PortfolioPayload } from '@/lib/types';
 
-function SectionEyebrow({ children, dot = '#e11d48' }: { children: React.ReactNode; dot?: string }) {
+function SectionEyebrow({ children, dot = '#0891b2' }: { children: React.ReactNode; dot?: string }) {
   return (
     <span className="inline-flex items-center gap-2 rounded-full border border-[#dedbd2] bg-white px-3.5 py-1 text-[12px] font-medium text-[#4c4b46] shadow-[0_1px_3px_rgba(17,17,16,0.05)]">
       <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dot }} aria-hidden="true" />
@@ -140,9 +140,9 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
           <div className="mx-auto max-w-7xl px-5 md:px-8">
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div>
-                <SectionEyebrow dot="#e11d48">Applied AI &amp; Automation</SectionEyebrow>
+                <SectionEyebrow dot="#06b6d4">Applied AI &amp; Automation</SectionEyebrow>
                 <h2 className="font-editorial mt-4 text-[44px] leading-[1.03] text-[#111110] md:text-[54px]">
-                  Intelligent systems, <span className="italic text-[#e11d48]">shipped safely</span>
+                  Intelligent systems, <span className="italic text-[#0891b2]">shipped safely</span>
                 </h2>
               </div>
               <p className="max-w-md text-[15px] leading-relaxed text-[#5f5e59]">
@@ -150,20 +150,20 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
               </p>
             </div>
 
-            {/* Single Commanding Matte Obsidian Split Showcase Card */}
-            <article className="relative mt-12 overflow-hidden rounded-[30px] border border-[#2c2b27] bg-gradient-to-b from-[#20201d] to-[#171715] p-7 text-white shadow-[0_2px_6px_rgba(17,17,16,0.12),0_26px_54px_-18px_rgba(17,17,16,0.42)] md:p-10 lg:p-12">
+            {/* Single Commanding Deep Plum-Charcoal Split Showcase Card */}
+            <article className="relative mt-12 overflow-hidden rounded-[30px] border border-[#2a2335] bg-gradient-to-br from-[#191522] to-[#100e16] p-7 text-white shadow-[0_2px_6px_rgba(17,17,16,0.12),0_26px_54px_-18px_rgba(17,17,16,0.44)] md:p-10 lg:p-12">
               <div className="relative grid items-center gap-10 lg:grid-cols-12">
                 {/* Left Narrative Column */}
                 <div className="lg:col-span-5">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1 text-[11.5px] font-medium text-[#e7e4dc]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-2 rounded-full border border-[#22d3ee]/30 bg-[#06b6d4]/10 px-3.5 py-1 text-[11.5px] font-medium text-cyan-100">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#22d3ee]" aria-hidden="true" />
                     Featured production system
                   </span>
 
                   <h3 className="font-editorial mt-5 text-[36px] leading-[1.06] text-white md:text-[44px]">
                     {featuredAiProject.title}
                   </h3>
-                  <p className="mt-3 text-[15px] leading-relaxed text-[#b9b6ae]">
+                  <p className="mt-3 text-[15px] leading-relaxed text-[#bcb7c6]">
                     Fixed-fee UK immigration booking, guided enquiry routing, and a unified PostgreSQL workspace keeping client files strictly isolated.
                   </p>
 
@@ -171,29 +171,29 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                   <div className="mt-7 grid grid-cols-3 gap-4 border-y border-white/10 py-5">
                     <div>
                       <p className="font-editorial text-[30px] leading-none text-white">30+</p>
-                      <p className="mt-1 text-[11.5px] text-[#9b988f]">Service pages</p>
+                      <p className="mt-1 text-[11.5px] text-cyan-200/70">Service pages</p>
                     </div>
                     <div>
                       <p className="font-editorial text-[30px] leading-none text-white">£96</p>
-                      <p className="mt-1 text-[11.5px] text-[#9b988f]">30-min booking</p>
+                      <p className="mt-1 text-[11.5px] text-cyan-200/70">30-min booking</p>
                     </div>
                     <div>
                       <p className="font-editorial text-[30px] leading-none text-white">24/7</p>
-                      <p className="mt-1 text-[11.5px] text-[#9b988f]">Smart intake</p>
+                      <p className="mt-1 text-[11.5px] text-cyan-200/70">Smart intake</p>
                     </div>
                   </div>
 
                   <div className="mt-7 flex flex-wrap items-center gap-3">
                     <Link
                       href={`/projects/${featuredAiProject.slug}`}
-                      className="inline-flex items-center gap-2 rounded-full bg-[#fafaf8] px-6 py-3 text-[13.5px] font-semibold text-[#171715] shadow-[0_6px_18px_-8px_rgba(0,0,0,0.45)] transition-colors hover:bg-[#eceae3]"
+                      className="inline-flex items-center gap-2 rounded-full bg-[#06b6d4] px-6 py-3 text-[13.5px] font-semibold text-[#0b1116] shadow-[0_10px_24px_-8px_rgba(6,182,212,0.65)] transition-colors hover:bg-[#22d3ee]"
                     >
                       Explore case study
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                     <Link
                       href="/projects"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.04] px-5 py-3 text-[13px] font-medium text-white/90 transition-colors hover:border-white/35 hover:bg-white/[0.09]"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.04] px-5 py-3 text-[13px] font-medium text-white/90 transition-colors hover:border-[#22d3ee]/60 hover:bg-[#06b6d4]/10"
                     >
                       All projects
                       <ArrowUpRight className="h-3.5 w-3.5" />
@@ -257,12 +257,12 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                     <span
                       className={`flex h-9 w-9 items-center justify-center rounded-xl border ${
                         num === '01'
-                          ? 'border-[#fecdd3] bg-[#fff1f2] text-[#e11d48]'
+                          ? 'border-[#a5f3fc] bg-[#ecfeff] text-[#0891b2]'
                           : num === '02'
-                            ? 'border-[#c7d2fe] bg-[#eef2ff] text-[#4f46e5]'
+                            ? 'border-[#fbcfe8] bg-[#fdf2f8] text-[#db2777]'
                             : num === '03'
-                              ? 'border-[#a7f3d0] bg-[#ecfdf5] text-[#059669]'
-                              : 'border-[#bae6fd] bg-[#f0f9ff] text-[#0284c7]'
+                              ? 'border-[#d9f99d] bg-[#f7fee7] text-[#4d7c0f]'
+                              : 'border-[#99f6e4] bg-[#f0fdfa] text-[#0d9488]'
                       }`}
                     >
                       <Icon className="h-4 w-4" />
@@ -278,12 +278,12 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
             </div>
 
             {/* Single-Row Elevated Core AI Stack Rail */}
-            <div className="card-elevated mt-6 flex flex-col gap-4 rounded-[22px] px-6 py-4.5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="card-elevated mt-6 flex flex-col gap-4 rounded-[22px] px-6 py-4 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex shrink-0 items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#191917] text-white shadow-[0_4px_10px_-4px_rgba(17,17,16,0.4)]">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0891b2] text-white shadow-[0_6px_14px_-4px_rgba(8,145,178,0.55)]">
                   <Cpu className="h-4 w-4" />
                 </span>
-                <span className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-[#191917]">
+                <span className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-[#0e7490]">
                   Core AI &amp; Automation Stack
                 </span>
               </div>
@@ -300,7 +300,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                 ].map((tag) => (
                   <span
                     key={tag}
-                    className="whitespace-nowrap rounded-full border border-[#e2dfd7] bg-[#f7f6f2] px-3 py-1 text-[11.5px] font-medium text-[#3b3a36] shadow-[0_1px_2px_rgba(17,17,16,0.04)]"
+                    className="whitespace-nowrap rounded-full border border-[#a5f3fc] bg-[#ecfeff] px-3 py-1 text-[11.5px] font-semibold text-[#0e7490]"
                   >
                     {tag}
                   </span>

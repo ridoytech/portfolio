@@ -41,6 +41,18 @@ body {
   font-family: var(--font-serif);
 }
 
+.font-mockup {
+  font-family: var(--font-bebas-neue), "Impact", "Arial Narrow", sans-serif;
+}
+
+.mockup-grid-bg {
+  background-color: #fbfbf9;
+  background-image:
+    linear-gradient(to right, rgba(17, 17, 16, 0.048) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 16, 0.048) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
 .glass-orbit-card {
   background: linear-gradient(
     135deg,

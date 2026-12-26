@@ -113,7 +113,7 @@ function renderInline(text: string): React.ReactNode {
     if (tok.startsWith('**') && tok.endsWith('**')) {
       return (
         <strong key={i} className="font-semibold text-[#111110]">
-          {tok.slice(2, -2)}
+          {renderInline(tok.slice(2, -2))}
         </strong>
       );
     }

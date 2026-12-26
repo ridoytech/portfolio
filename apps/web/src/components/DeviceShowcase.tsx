@@ -11,6 +11,7 @@ interface DeviceShowcaseProps {
   size?: 'compact' | 'embedded' | 'hero';
   framed?: boolean;
   flushTop?: boolean;
+  dotColor?: string;
 }
 
 /**
@@ -30,6 +31,7 @@ export default function DeviceShowcase({
   size,
   framed = false,
   flushTop = false,
+  dotColor = '#06b6d4',
 }: DeviceShowcaseProps) {
   const variant: 'compact' | 'embedded' | 'hero' = size || (compact ? 'compact' : 'hero');
   const isCompact = variant === 'compact';
@@ -84,7 +86,8 @@ export default function DeviceShowcase({
         >
           {upperTitle}
           <span
-            className={`ml-1 inline-block bg-[#06b6d4] align-baseline ${
+            style={{ backgroundColor: dotColor }}
+            className={`ml-1 inline-block align-baseline ${
               isCompact
                 ? 'h-[6px] w-[6px]'
                 : isEmbedded

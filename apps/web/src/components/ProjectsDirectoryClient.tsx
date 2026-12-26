@@ -51,6 +51,11 @@ export default function ProjectsDirectoryClient({ projects }: { projects: Projec
                 />
               </Link>
               <div className="px-6 pt-5">
+                {project.project_type && (
+                  <span className="mb-2.5 inline-flex items-center rounded-full bg-[#f2f1ed] px-2.5 py-0.5 text-[11px] font-medium text-[#5f5e59]">
+                    {project.project_type}
+                  </span>
+                )}
                 <Link href={`/projects/${project.slug}`} className="group block">
                   <h2 className="text-[19px] font-semibold leading-[1.28] tracking-[-0.015em] text-[#111110] group-hover:underline">
                     {project.problem_headline}

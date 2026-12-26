@@ -142,6 +142,11 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                 </Link>
 
                 <div className="px-6 pt-5">
+                  {project.project_type && (
+                    <span className="mb-2.5 inline-flex items-center rounded-full bg-[#f2f1ed] px-2.5 py-0.5 text-[11px] font-medium text-[#5f5e59]">
+                      {project.project_type}
+                    </span>
+                  )}
                   <Link href={`/projects/${project.slug}`} className="group block">
                     <h3 className="text-[19px] font-semibold leading-[1.28] tracking-[-0.015em] text-[#111110] group-hover:underline">
                       {project.problem_headline}
@@ -227,12 +232,11 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                   <div className="mt-6">
                     <DeviceShowcase
                       title={featuredAiProject.title}
-                      badge={featuredAiProject.project_type}
                       coverImage={featuredAiProject.cover_image_url}
                       desktopImage={featuredAiProject.case_study?.desktop_image}
                       mobileImage={featuredAiProject.case_study?.mobile_image}
                       mockupMode={featuredAiProject.case_study?.mockup_mode}
-                      compact={false}
+                      size="embedded"
                     />
                   </div>
 

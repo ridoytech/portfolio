@@ -42,7 +42,10 @@ export default function HeroSection({
         </svg>
 
         {/* === RIGHT TOP: Rotating Circular Badge === */}
-        <div className="pointer-events-none absolute right-[5%] top-[9%] z-20 hidden lg:block xl:right-[6%]">
+        <div
+          className="hero-enter-scale pointer-events-none absolute right-[5%] top-[9%] z-20 hidden lg:block xl:right-[6%]"
+          style={{ animationDelay: '380ms' }}
+        >
           <div className="relative flex h-[112px] w-[112px] items-center justify-center">
             <svg
               viewBox="0 0 120 120"
@@ -73,7 +76,11 @@ export default function HeroSection({
         </div>
 
         {/* === LEFT TOP: Tall Tilted White Card === */}
-        <div className="animate-float-gentle absolute left-[4.5%] top-[23%] z-30 hidden min-h-[224px] w-[204px] -rotate-[8deg] flex-col justify-between rounded-[28px] border border-[#eeece6] bg-white p-6 shadow-[0_24px_54px_-24px_rgba(17,17,16,0.14)] lg:flex xl:left-[6%]">
+        <div
+          className="hero-enter-scale absolute left-[4.5%] top-[23%] z-30 hidden lg:block xl:left-[6%]"
+          style={{ animationDelay: '280ms' }}
+        >
+        <div className="animate-float-gentle flex min-h-[224px] w-[204px] -rotate-[8deg] flex-col justify-between rounded-[28px] border border-[#eeece6] bg-white p-6 shadow-[0_24px_54px_-24px_rgba(17,17,16,0.14)]">
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#f5f4f0] text-[#111110]">
             <AudioLines className="h-5 w-5" />
           </div>
@@ -86,10 +93,15 @@ export default function HeroSection({
             </p>
           </div>
         </div>
+        </div>
 
         {/* === RIGHT MID: Tall Tilted White Card === */}
         <div
-          className="animate-float-gentle absolute right-[4.5%] top-[33%] z-30 hidden min-h-[224px] w-[204px] rotate-[7deg] flex-col justify-between rounded-[28px] border border-[#eeece6] bg-white p-6 shadow-[0_24px_54px_-24px_rgba(17,17,16,0.14)] lg:flex xl:right-[6%]"
+          className="hero-enter-scale absolute right-[4.5%] top-[33%] z-30 hidden lg:block xl:right-[6%]"
+          style={{ animationDelay: '360ms' }}
+        >
+        <div
+          className="animate-float-gentle flex min-h-[224px] w-[204px] rotate-[7deg] flex-col justify-between rounded-[28px] border border-[#eeece6] bg-white p-6 shadow-[0_24px_54px_-24px_rgba(17,17,16,0.14)]"
           style={{ animationDelay: '1.1s' }}
         >
           <div className="flex items-center -space-x-2">
@@ -115,9 +127,13 @@ export default function HeroSection({
             </p>
           </div>
         </div>
+        </div>
 
         {/* === LEFT BOTTOM: Social Proof + Avatars === */}
-        <div className="absolute bottom-[9%] left-[4.5%] z-30 hidden max-w-[205px] lg:block xl:left-[6%]">
+        <div
+          className="hero-enter absolute bottom-[9%] left-[4.5%] z-30 hidden max-w-[205px] lg:block xl:left-[6%]"
+          style={{ animationDelay: '440ms' }}
+        >
           <span className="mb-2.5 block h-px w-6 bg-[#d4d1c9]" />
           <p className="text-[12.5px] leading-[1.45] text-[#5f5e59]">
             {settings.hero_social_proof}
@@ -140,7 +156,10 @@ export default function HeroSection({
         </div>
 
         {/* === RIGHT BOTTOM: Sparkle + Tagline === */}
-        <div className="absolute bottom-[10%] right-[4.5%] z-30 hidden text-left lg:block xl:right-[6%]">
+        <div
+          className="hero-enter absolute bottom-[10%] right-[4.5%] z-30 hidden text-left lg:block xl:right-[6%]"
+          style={{ animationDelay: '480ms' }}
+        >
           <svg
             viewBox="0 0 24 24"
             className="mb-2.5 h-5 w-5 text-[#111110]"
@@ -164,15 +183,25 @@ export default function HeroSection({
         {/* === CENTER TOP: Editorial Serif Headline, Subtitle & CTAs === */}
         <div className="relative z-20 mx-auto max-w-[780px] pt-2 text-center md:pt-4">
           <h1 className="font-editorial text-[54px] font-normal leading-[0.94] tracking-[-0.028em] text-[#111110] sm:text-[72px] md:text-[88px]">
-            <span className="block">{settings.hero_title_line1}</span>
-            <span className="block italic text-[#171715]">{settings.hero_title_line2}</span>
+            <span className="hero-enter block" style={{ animationDelay: '20ms' }}>
+              {settings.hero_title_line1}
+            </span>
+            <span className="hero-enter block italic text-[#171715]" style={{ animationDelay: '100ms' }}>
+              {settings.hero_title_line2}
+            </span>
           </h1>
 
-          <p className="mx-auto mt-4 max-w-[540px] text-[15px] leading-[1.55] text-[#5f5e59] md:text-[16.5px]">
+          <p
+            className="hero-enter mx-auto mt-4 max-w-[540px] text-[15px] leading-[1.55] text-[#5f5e59] md:text-[16.5px]"
+            style={{ animationDelay: '180ms' }}
+          >
             {settings.hero_subtitle}
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <div
+            className="hero-enter mt-6 flex flex-wrap items-center justify-center gap-3"
+            style={{ animationDelay: '250ms' }}
+          >
             <Link
               href={settings.hero_primary_cta_href || '#projects'}
               className="inline-flex items-center gap-2 rounded-full bg-[#111110] px-7 py-3 text-[14px] font-medium text-white shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#2a2a28]"
@@ -193,10 +222,12 @@ export default function HeroSection({
         </div>
 
         {/* === CENTER BOTTOM: True Curved Cubic-Bezier SVG Orbit Ring Around Untouched Portrait === */}
-        <OrbitRingHero
-          portraitUrl={settings.portrait_url || '/images/irfan-portrait.png'}
-          ownerName={settings.owner_name}
-        />
+        <div className="hero-enter-scale" style={{ animationDelay: '200ms' }}>
+          <OrbitRingHero
+            portraitUrl={settings.portrait_url || '/images/irfan-portrait.png'}
+            ownerName={settings.owner_name}
+          />
+        </div>
       </div>
     </section>
   );

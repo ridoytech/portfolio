@@ -31,6 +31,7 @@ import ServiceVisual from './ServiceVisuals';
 import ApproachVisual from './ApproachVisuals';
 import ExperienceMetricVisual from './ExperienceVisuals';
 import BlogCard from './BlogCard';
+import Reveal from './Reveal';
 import type { PortfolioPayload } from '@/lib/types';
 
 function SectionEyebrow({ children, dot = '#0891b2' }: { children: React.ReactNode; dot?: string }) {
@@ -113,6 +114,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
     <div className="bg-[#ffffff]">
       {/* 2. SELECTED WORK / COMMERCIAL PROJECTS */}
       <section id="projects" className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-24">
+        <Reveal>
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <SectionEyebrow>Selected work</SectionEyebrow>
@@ -131,10 +133,13 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
+        </Reveal>
 
         <div className="mt-12 grid gap-x-7 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
-          {homeProjects.map((project) => (
-            <ProjectCard key={project.id} project={project} headingLevel="h3" />
+          {homeProjects.map((project, idx) => (
+            <Reveal key={project.id} delay={(idx % 3) * 80} variant="up">
+              <ProjectCard project={project} headingLevel="h3" />
+            </Reveal>
           ))}
         </div>
       </section>
@@ -143,6 +148,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
       {featuredAiProject && (
         <section id="applied-ai" className="border-y border-[#eceae3] bg-[#ffffff] py-20 md:py-24">
           <div className="mx-auto max-w-7xl px-5 md:px-8">
+            <Reveal>
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div>
                 <SectionEyebrow dot="#e11d48">Applied AI &amp; Automation</SectionEyebrow>
@@ -154,8 +160,10 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                 Practical intake, retrieval, and workflow automation engineered inside strict business guardrails.
               </p>
             </div>
+            </Reveal>
 
             {/* Single Commanding Crimson-Charcoal Split Showcase Card */}
+            <Reveal delay={90} variant="scale">
             <article className="relative mt-12 overflow-hidden rounded-[30px] border border-[#352028] bg-gradient-to-br from-[#1c1317] to-[#120c0f] p-7 text-white shadow-[0_2px_6px_rgba(17,17,16,0.12),0_26px_54px_-18px_rgba(17,17,16,0.44)] md:p-10 lg:p-12">
               <div className="relative grid items-center gap-10 lg:grid-cols-12">
                 {/* Left Narrative Column */}
@@ -303,12 +311,14 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                 ))}
               </div>
             </div>
+            </Reveal>
           </div>
         </section>
       )}
 
       {/* 4. EXPERTISE / SERVICES (Animated 1–2–3 Tiered Bento) */}
       <section id="services" className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-24">
+        <Reveal>
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <SectionEyebrow dot="#db2777">Expertise</SectionEyebrow>
@@ -320,7 +330,9 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
             Software engineering at the core, applied AI as the specialisation, and the product judgement that ties them together.
           </p>
         </div>
+        </Reveal>
 
+        <Reveal delay={100} variant="up">
         <div className="mt-12 grid gap-6 md:grid-cols-6">
           {services.map((srv) => {
             const isFull = srv.layout_tier === 'full';
@@ -472,11 +484,13 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
             );
           })}
         </div>
+        </Reveal>
       </section>
 
       {/* 5. APPROACH / PHILOSOPHY (Animated 2x2 Asymmetric Bento on #FFFFFF) */}
       <section id="approach" className="border-y border-[#eceae3] bg-white py-20 md:py-24">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
+          <Reveal>
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-xl">
               <SectionEyebrow dot="#0d9488">How I build products</SectionEyebrow>
@@ -488,7 +502,9 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
               It should look considered, feel intuitive, perform reliably and solve a meaningful problem — combining engineering, product thinking, and thoughtful design.
             </p>
           </div>
+          </Reveal>
 
+          <Reveal delay={100} variant="up">
           <div className="mt-12 grid gap-6 md:grid-cols-12">
             {approaches.map((item, idx) => {
               const spanClass =
@@ -556,11 +572,13 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
               );
             })}
           </div>
+          </Reveal>
         </div>
       </section>
 
       {/* 6. EXPERIENCE + IMPACT METRICS (3-Tier Animated Editorial Layout on #FFFFFF) */}
       <section id="experience" className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-24">
+        <Reveal>
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <SectionEyebrow dot="#0d9488">Experience</SectionEyebrow>
@@ -572,8 +590,10 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
             Shipping commercial software end to end — from scalable web platforms to applied AI systems for global teams.
           </p>
         </div>
+        </Reveal>
 
         {/* Tier 1: Full-Width Deep Teal-Obsidian Current Role Card + Animated Products Panel */}
+        <Reveal delay={100} variant="scale">
         {currentRole && (
           <div className="mt-12 grid items-center gap-8 overflow-hidden rounded-[30px] border border-[#184040] bg-gradient-to-br from-[#0d2424] to-[#081718] p-7 text-white shadow-[0_2px_6px_rgba(17,17,16,0.12),0_26px_54px_-18px_rgba(8,23,24,0.48)] md:p-9 lg:grid-cols-12">
             <div className="lg:col-span-6">
@@ -768,11 +788,13 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
             <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
           </Link>
         </div>
+        </Reveal>
       </section>
 
       {/* 7. OPEN-SOURCE ENGINEERING (Interactive Selector + Animated Preview on #FFFFFF) */}
       {openSourceProjects.length > 0 && activeOs && (
         <section id="open-source" className="border-y border-[#eceae3] bg-white py-20 md:py-24">
+          <Reveal>
           <div className="mx-auto max-w-7xl px-5 md:px-8">
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div>
@@ -988,12 +1010,14 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
               </a>
             </p>
           </div>
+          </Reveal>
         </section>
       )}
 
       {/* 8. TESTIMONIALS (Interactive Carousel + Selector) */}
       {testimonials.length > 0 && activeTestimonial && (
         <section id="testimonials" className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-24">
+          <Reveal>
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
               <SectionEyebrow>What people I&apos;ve worked with say</SectionEyebrow>
@@ -1107,12 +1131,14 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
               </div>
             </div>
           </div>
+          </Reveal>
         </section>
       )}
 
       {/* 9. SKILLS — Elevated 6-Row Matrix on #FFFFFF */}
       <section id="stack" className="border-y border-[#eceae3] bg-white py-20 md:py-24">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
+          <Reveal>
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
               <SectionEyebrow dot="#2563eb">Skills</SectionEyebrow>
@@ -1124,7 +1150,9 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
               TypeScript, React, Next.js and Node.js are my core stack, with NestJS, PostgreSQL and applied AI workflows on top.
             </p>
           </div>
+          </Reveal>
 
+          <Reveal delay={100} variant="up">
           <div className="card-elevated mt-12 overflow-hidden rounded-[28px] divide-y divide-[#eceae3]">
             {skill_categories.map((cat, idx) => {
               const rowAccents = [
@@ -1183,11 +1211,13 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
               <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
             </Link>
           </div>
+          </Reveal>
         </div>
       </section>
 
       {/* 10. BLOG / ENGINEERING NOTES */}
       <section id="notes" className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-24">
+        <Reveal>
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <SectionEyebrow dot="#db2777">From the blog</SectionEyebrow>
@@ -1203,10 +1233,13 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
             <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
           </Link>
         </div>
+        </Reveal>
 
         <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {homePosts.map((post) => (
-            <BlogCard key={post.id} post={post} headingLevel="h3" />
+          {homePosts.map((post, idx) => (
+            <Reveal key={post.id} delay={idx * 90} variant="up" className="h-full">
+              <BlogCard post={post} headingLevel="h3" />
+            </Reveal>
           ))}
         </div>
       </section>
@@ -1214,6 +1247,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
       {/* 11. RESEARCH */}
       <section id="research" className="border-y border-[#e7e5df] bg-white py-16 md:py-20">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
+          <Reveal>
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
               <SectionEyebrow>Research</SectionEyebrow>
@@ -1229,17 +1263,19 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
+          </Reveal>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
-            {research_items.slice(0, 3).map((item) => (
+            {research_items.slice(0, 3).map((item, idx) => (
+              <Reveal key={item.id} delay={idx * 80} variant="up">
               <div
-                key={item.id}
-                className="rounded-2xl border border-[#e7e5df] bg-[#fafaf8] p-5"
+                className="card-elevated h-full rounded-2xl p-5"
               >
                 <p className="text-[14.5px] font-semibold text-[#111110]">{item.title}</p>
                 <p className="mt-1.5 text-[13px] leading-relaxed text-[#5f5e59]">
                   {item.description}
                 </p>
               </div>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -1247,7 +1283,8 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
 
       {/* 12. CONTACT CTA */}
       <section id="contact" className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-24">
-        <div className="editorial-card grid gap-10 rounded-[32px] p-8 md:grid-cols-2 md:p-12">
+        <Reveal variant="scale">
+        <div className="card-elevated grid gap-10 rounded-[32px] p-8 md:grid-cols-2 md:p-12">
           <div>
             <SectionEyebrow>Reach out</SectionEyebrow>
             <h2 className="font-editorial mt-4 text-[52px] leading-[0.98] text-[#111110] md:text-[64px]">
@@ -1387,6 +1424,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
             </div>
           </form>
         </div>
+        </Reveal>
       </section>
     </div>
   );

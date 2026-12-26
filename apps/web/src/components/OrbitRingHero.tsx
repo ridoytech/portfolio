@@ -1,139 +1,42 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Code2, Cpu, Database, Layers, Sparkles } from 'lucide-react';
 
 interface OrbitProps {
   portraitUrl: string;
   ownerName: string;
 }
 
-type OrbitCardDef = {
+type StackCardDef = {
   id: string;
-  kind: 'glass' | 'photo';
-  title?: string;
-  subtitle?: string;
-  badgeBg?: string;
-  iconColor?: string;
-  icon?: 'cpu' | 'code' | 'layers' | 'db' | 'sparkles';
-  image?: string;
-  /** Initial angle around the 360° cylinder in degrees (0 = right, 90 = front, 180 = left, 270 = back) */
-  baseAngle: number;
-  /** Vertical stagger offset in px for natural organic spiral orbit */
+  title: string;
+  subtitle: string;
+  code: string;
+  badgeBg: string;
+  badgeText: string;
   yOffset: number;
-  width: number;
-  height: number;
 };
 
-const ORBIT_CARDS: OrbitCardDef[] = [
-  {
-    id: 'fullstack',
-    kind: 'glass',
-    title: 'Full-Stack',
-    subtitle: 'Next.js & NestJS',
-    badgeBg: '#c4b5fd',
-    iconColor: '#ffffff',
-    icon: 'code',
-    baseAngle: 122, // front-left focal on initial load
-    yOffset: 24,
-    width: 192,
-    height: 66,
-  },
-  {
-    id: 'applied-ai',
-    kind: 'glass',
-    title: 'Applied AI',
-    subtitle: 'RAG & agents',
-    badgeBg: '#d9f99d',
-    iconColor: '#1f2937',
-    icon: 'cpu',
-    baseAngle: 168, // upper-left clear of face on initial load
-    yOffset: -64,
-    width: 170,
-    height: 60,
-  },
-  {
-    id: 'mountain',
-    kind: 'photo',
-    image: '/images/orbit-mountain.jpg',
-    baseAngle: 194, // left rim receding slightly behind Applied AI / curving in
-    yOffset: 14,
-    width: 148,
-    height: 98,
-  },
-  {
-    id: 'postgres',
-    kind: 'glass',
-    title: 'PostgreSQL',
-    subtitle: 'Supabase & RLS',
-    badgeBg: '#bae6fd',
-    iconColor: '#0f172a',
-    icon: 'db',
-    baseAngle: 242, // back-left/crown behind head
-    yOffset: -42,
-    width: 168,
-    height: 58,
-  },
-  {
-    id: 'craft',
-    kind: 'glass',
-    title: 'Clean Craft',
-    subtitle: 'UI & performance',
-    badgeBg: '#e7e5df',
-    iconColor: '#111110',
-    icon: 'sparkles',
-    baseAngle: 298, // back-right behind head
-    yOffset: -36,
-    width: 166,
-    height: 58,
-  },
-  {
-    id: 'architecture',
-    kind: 'glass',
-    title: 'Architecture',
-    subtitle: 'Ideas to systems',
-    badgeBg: '#fdba74',
-    iconColor: '#ffffff',
-    icon: 'layers',
-    baseAngle: 16, // right side on initial load
-    yOffset: -20,
-    width: 174,
-    height: 60,
-  },
-  {
-    id: 'moon',
-    kind: 'photo',
-    image: '/images/orbit-moon.jpg',
-    baseAngle: 52, // front-right lower on initial load
-    yOffset: 44,
-    width: 146,
-    height: 92,
-  },
+const STACK_CARDS: StackCardDef[] = [
+  { id: 'nextjs', title: 'Next.js', subtitle: 'React Framework', code: 'NX', badgeBg: '#111110', badgeText: '#ffffff', yOffset: -54 },
+  { id: 'nestjs', title: 'NestJS', subtitle: 'Backend APIs', code: 'NS', badgeBg: '#ffe4e6', badgeText: '#be123c', yOffset: 36 },
+  { id: 'nodejs', title: 'Node.js', subtitle: 'JS Runtime', code: 'ND', badgeBg: '#dcfce7', badgeText: '#166534', yOffset: -22 },
+  { id: 'typescript', title: 'TypeScript', subtitle: 'Typed JavaScript', code: 'TS', badgeBg: '#dbeafe', badgeText: '#1d4ed8', yOffset: 52 },
+  { id: 'postgresql', title: 'PostgreSQL', subtitle: 'Supabase SQL', code: 'PG', badgeBg: '#e0f2fe', badgeText: '#0369a1', yOffset: -64 },
+  { id: 'prisma', title: 'Prisma', subtitle: 'Type-safe ORM', code: 'PR', badgeBg: '#e2e8f0', badgeText: '#0f172a', yOffset: 18 },
+  { id: 'php', title: 'PHP', subtitle: 'Web Backend', code: 'PHP', badgeBg: '#ede9fe', badgeText: '#5b21b6', yOffset: -36 },
+  { id: 'laravel', title: 'Laravel', subtitle: 'Full-stack PHP', code: 'LV', badgeBg: '#fee2e2', badgeText: '#b91c1c', yOffset: 44 },
+  { id: 'mysql', title: 'MySQL', subtitle: 'Relational DB', code: 'SQL', badgeBg: '#fef3c7', badgeText: '#92400e', yOffset: -58 },
+  { id: 'mongodb', title: 'MongoDB', subtitle: 'NoSQL Database', code: 'MG', badgeBg: '#d1fae5', badgeText: '#065f46', yOffset: 24 },
+  { id: 'redis', title: 'Redis', subtitle: 'Cache & Queues', code: 'RD', badgeBg: '#ffedd5', badgeText: '#9a3412', yOffset: -18 },
+  { id: 'docker', title: 'Docker', subtitle: 'Containers', code: 'DK', badgeBg: '#cffafe', badgeText: '#155e75', yOffset: 54 },
+  { id: 'git', title: 'Git', subtitle: 'Version Control', code: 'GIT', badgeBg: '#e7e5df', badgeText: '#292524', yOffset: -44 },
 ];
 
-function CardIcon({ icon, color }: { icon?: OrbitCardDef['icon']; color?: string }) {
-  const props = { className: 'h-3.5 w-3.5', style: { color } };
-  switch (icon) {
-    case 'cpu':
-      return <Cpu {...props} />;
-    case 'code':
-      return <Code2 {...props} />;
-    case 'layers':
-      return <Layers {...props} />;
-    case 'db':
-      return <Database {...props} />;
-    default:
-      return <Sparkles {...props} />;
-  }
-}
-
 /**
- * True 3D 360-degree cylindrical orbit around Irfan's untouched portrait.
- * - Uses strict dynamic z-index (NO preserve-3d Z-slicing!):
- *     zIndex < 10  => glides cleanly BEHIND Irfan's head/hair
- *     portrait     => locked at zIndex 10
- *     zIndex >= 20 => glides cleanly IN FRONT of Irfan's shoulders/neck
- * - Respects prefers-reduced-motion & pauses gently when hovered.
+ * Real-time 3D 360-degree revolving tech-stack carousel around Irfan's portrait.
+ * All 13 stack cards are evenly spaced around a tilted elliptical double-band orbit,
+ * passing seamlessly IN FRONT (zIndex >= 20) and BEHIND (zIndex < 10) the portrait.
  */
 export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
   const [angleDeg, setAngleDeg] = useState(0);
@@ -153,8 +56,8 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
 
     let rafId = 0;
     let lastTime = performance.now();
-    // Smooth, calm luxury orbit speed (~22 seconds per full 360° loop)
-    const degPerSecond = 16.5;
+    // Smooth, calm luxury orbit (~26 seconds per full 360° loop)
+    const degPerSecond = 14;
 
     const tick = (now: number) => {
       const dt = Math.min((now - lastTime) / 1000, 0.05);
@@ -169,14 +72,16 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
     return () => cancelAnimationFrame(rafId);
   }, []);
 
-  // Cylinder dimensions (smaller on mobile so nothing overflows horizontally)
-  const radiusX = isMobile ? 165 : 300;
-  const radiusY = isMobile ? 48 : 82;
-  const tiltRad = (-5 * Math.PI) / 180; // subtle editorial tilt
+  const radiusX = isMobile ? 162 : 332;
+  const radiusY = isMobile ? 46 : 78;
+  const tiltRad = (-4.5 * Math.PI) / 180;
+  const cardWidth = isMobile ? 116 : 144;
+  const cardHeight = isMobile ? 42 : 48;
+  const stepDeg = 360 / STACK_CARDS.length;
 
   return (
     <div
-      className="relative mx-auto mt-1 h-[380px] w-full max-w-[960px] sm:h-[435px] md:h-[485px] lg:h-[510px]"
+      className="relative mx-auto mt-1 h-[380px] w-full max-w-[1000px] sm:h-[435px] md:h-[485px] lg:h-[510px]"
       onMouseEnter={() => {
         pausedRef.current = true;
       }}
@@ -190,19 +95,19 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
         aria-hidden="true"
       />
 
-      {/* Whisper-subtle elliptical orbital path guide (behind portrait) */}
+      {/* Whisper-subtle elliptical orbital path guide */}
       <svg
-        viewBox="0 0 960 510"
+        viewBox="0 0 1000 510"
         fill="none"
         className="pointer-events-none absolute inset-0 z-[2] hidden h-full w-full sm:block"
         aria-hidden="true"
       >
         <ellipse
-          cx="480"
+          cx="500"
           cy="288"
-          rx="300"
-          ry="82"
-          transform="rotate(-5 480 288)"
+          rx="332"
+          ry="78"
+          transform="rotate(-4.5 500 288)"
           stroke="#dcd9d0"
           strokeOpacity="0.45"
           strokeWidth="1"
@@ -220,111 +125,74 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
         />
       </div>
 
-      {/* === 3D REVOLVING CARDS (strict z-index splits front vs back!) === */}
+      {/* === 13 REAL-TIME 3D REVOLVING TECH STACK CARDS === */}
       <div className="pointer-events-none absolute inset-0">
-        {ORBIT_CARDS.map((card) => {
-          const theta = ((card.baseAngle + angleDeg) * Math.PI) / 180;
-          // cos(theta): -1 (left edge) .. +1 (right edge)
-          // sin(theta): -1 (far back behind head) .. +1 (closest front)
+        {STACK_CARDS.map((card, idx) => {
+          const baseAngle = idx * stepDeg;
+          const theta = ((baseAngle + angleDeg) * Math.PI) / 180;
           const rawX = Math.cos(theta) * radiusX;
-          const depth = Math.sin(theta); // -1 .. +1
-          const rawY = depth * radiusY + card.yOffset;
+          const depth = Math.sin(theta); // -1 back -> +1 front
+          const rawY = depth * radiusY + (isMobile ? card.yOffset * 0.55 : card.yOffset);
 
-          // Apply slight orbital ring tilt so cards sweep diagonally around the head
           const x = rawX * Math.cos(tiltRad) - rawY * Math.sin(tiltRad);
           const y = rawX * Math.sin(tiltRad) + rawY * Math.cos(tiltRad);
 
-          // Perspective scale & opacity based on real depth (-1 back -> +1 front)
           const normDepth = (depth + 1) / 2; // 0 (back) .. 1 (front)
-          const scale = isMobile
-            ? 0.62 + normDepth * 0.24
-            : 0.72 + normDepth * 0.30; // 0.72 back -> 1.02 front
-          const opacity = 0.36 + normDepth * 0.62; // 0.36 back -> 0.98 front
-          const blurPx = normDepth < 0.45 ? (0.45 - normDepth) * 2.4 : 0;
+          const scale = isMobile ? 0.66 + normDepth * 0.24 : 0.72 + normDepth * 0.30;
+          const opacity = 0.36 + normDepth * 0.62;
+          const blurPx = normDepth < 0.42 ? (0.42 - normDepth) * 2.2 : 0;
 
-          // Tangent 3D rotation around Y axis so each card curves smoothly around the cylinder wall
-          // At front (depth=+1, cos=0): rotateY = 0deg (faces viewer)
-          // At right (cos=+1): rotateY = -58deg (curves into back right)
-          // At left  (cos=-1): rotateY = +58deg (curves into back left)
           const rotY = -Math.cos(theta) * 52;
-          const rotZ = Math.cos(theta) * 4.5 * (depth >= 0 ? 1 : -1);
+          const rotZ = Math.cos(theta) * 3.8 * (depth >= 0 ? 1 : -1);
 
-          // Strict z-index layer split around portrait (z-10)
           const isFront = depth >= 0.02;
           const zIndex = isFront ? 20 + Math.round(normDepth * 10) : 3 + Math.round(normDepth * 5);
-
-          // Subtle light-facing frosted sheen
-          const sheenAlpha = 0.58 + normDepth * 0.38;
+          const sheenAlpha = 0.62 + normDepth * 0.34;
 
           return (
             <div
               key={card.id}
               className="pointer-events-auto absolute left-1/2 top-[56%] will-change-transform"
               style={{
-                width: card.width,
-                height: card.height,
-                marginLeft: -card.width / 2,
-                marginTop: -card.height / 2,
+                width: cardWidth,
+                height: cardHeight,
+                marginLeft: -cardWidth / 2,
+                marginTop: -cardHeight / 2,
                 zIndex,
                 opacity,
                 filter: blurPx > 0.1 ? `blur(${blurPx.toFixed(2)}px)` : 'none',
                 transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) perspective(680px) rotateY(${rotY.toFixed(1)}deg) rotateZ(${rotZ.toFixed(1)}deg) scale(${scale.toFixed(3)})`,
-                backfaceVisibility: 'visible',
               }}
             >
-              {card.kind === 'photo' ? (
-                <div
-                  className="relative h-full w-full overflow-hidden rounded-[18px] border border-white/80 bg-[#141413]"
+              <div
+                className="flex h-full w-full items-center gap-2 rounded-[14px] border border-white/90 px-2.5 sm:rounded-[16px] sm:px-3"
+                style={{
+                  background: `linear-gradient(125deg, rgba(255,255,255,${sheenAlpha.toFixed(2)}) 0%, rgba(246,245,241,${(sheenAlpha * 0.90).toFixed(2)}) 62%, rgba(224,222,216,${(sheenAlpha * 0.74).toFixed(2)}) 100%)`,
+                  backdropFilter: 'blur(12px)',
+                  WebkitBackdropFilter: 'blur(12px)',
+                  boxShadow: isFront
+                    ? '0 14px 28px -16px rgba(17,17,16,0.20), 0 1px 0 rgba(255,255,255,0.92) inset'
+                    : '0 6px 14px -12px rgba(17,17,16,0.10)',
+                }}
+              >
+                <span
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[8px] font-bold tracking-tight sm:h-7 sm:w-7 sm:rounded-lg sm:text-[9px]"
                   style={{
-                    boxShadow: isFront
-                      ? '0 20px 40px -18px rgba(17,17,16,0.34)'
-                      : '0 8px 20px -14px rgba(17,17,16,0.16)',
+                    backgroundColor: card.badgeBg,
+                    color: card.badgeText,
                   }}
                 >
-                  <img
-                    src={card.image}
-                    alt=""
-                    className="h-full w-full object-cover grayscale contrast-125"
-                  />
-                  {/* Soft atmospheric edge sheen matching Mindly glass style */}
-                  <div
-                    className="pointer-events-none absolute inset-0"
-                    style={{
-                      background:
-                        card.id === 'mountain'
-                          ? 'linear-gradient(100deg, rgba(250,250,248,0.48) 0%, rgba(255,255,255,0.04) 40%, rgba(17,17,16,0.08) 100%)'
-                          : 'radial-gradient(circle at 22% 28%, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 24%)',
-                    }}
-                  />
+                  {card.code}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-[11px] font-semibold leading-tight text-[#141413] sm:text-[12px]">
+                    {card.title}
+                  </p>
+                  <p className="hidden truncate text-[9px] leading-tight text-[#5a5954] sm:block">
+                    {card.subtitle}
+                  </p>
                 </div>
-              ) : (
-                <div
-                  className="flex h-full w-full items-center gap-2.5 rounded-[18px] border border-white/90 px-3.5"
-                  style={{
-                    background: `linear-gradient(125deg, rgba(255,255,255,${sheenAlpha.toFixed(2)}) 0%, rgba(246,245,241,${(sheenAlpha * 0.88).toFixed(2)}) 60%, rgba(220,218,212,${(sheenAlpha * 0.72).toFixed(2)}) 100%)`,
-                    backdropFilter: 'blur(14px)',
-                    WebkitBackdropFilter: 'blur(14px)',
-                    boxShadow: isFront
-                      ? '0 18px 36px -18px rgba(17,17,16,0.20), 0 1px 0 rgba(255,255,255,0.9) inset'
-                      : '0 8px 18px -14px rgba(17,17,16,0.10)',
-                  }}
-                >
-                  <span
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg shadow-xs"
-                    style={{ backgroundColor: card.badgeBg }}
-                  >
-                    <CardIcon icon={card.icon} color={card.iconColor} />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-[12.5px] font-semibold leading-tight text-[#141413]">
-                      {card.title}
-                    </p>
-                    <p className="mt-0.5 truncate text-[9.5px] leading-tight text-[#5a5954]">
-                      {card.subtitle}
-                    </p>
-                  </div>
-                </div>
-              )}
+              </div>
             </div>
           );
         })}

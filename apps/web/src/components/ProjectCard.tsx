@@ -56,7 +56,7 @@ export default function ProjectCard({ project, headingLevel = 'h3' }: ProjectCar
           <Link
             href={`/projects/${project.slug}`}
             aria-label={`Read ${project.title} case study`}
-            className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#dbd8cf] bg-transparent text-[#111110] transition-all duration-300 group-hover:border-[#2347c5] group-hover:bg-[#2347c5] group-hover:text-white"
+            className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#dbd8cf] bg-transparent text-[#111110] transition-all duration-300 group-hover:border-[#191917] group-hover:bg-[#191917] group-hover:text-white"
           >
             <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-[1px] group-hover:-translate-y-[1px]" />
           </Link>

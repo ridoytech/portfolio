@@ -31,8 +31,8 @@ import type { PortfolioPayload } from '@/lib/types';
 
 function SectionEyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-[#e7e5df] bg-white px-3.5 py-1 text-[12px] font-medium text-[#4c4b46]">
-      <span className="h-1.5 w-1.5 rounded-full bg-[#2347c5]" aria-hidden="true" />
+    <span className="inline-flex items-center gap-2 rounded-full border border-[#dedbd2] bg-white px-3.5 py-1 text-[12px] font-medium text-[#4c4b46] shadow-[0_1px_3px_rgba(17,17,16,0.05)]">
+      <span className="h-1.5 w-1.5 rounded-full bg-[#6e5a3e]" aria-hidden="true" />
       {children}
     </span>
   );
@@ -133,15 +133,15 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
         </div>
       </section>
 
-      {/* 3. APPLIED AI SHOWCASE — Original Midnight-Navy Split Stage + Capability Strip */}
+      {/* 3. APPLIED AI SHOWCASE — Matte Obsidian Split Stage + Elevated Warm Cards */}
       {featuredAiProject && (
-        <section id="applied-ai" className="border-y border-[#e7e5df] bg-white py-20 md:py-24">
+        <section id="applied-ai" className="border-y border-[#e3e0d8] bg-[#f3f2ed] py-20 md:py-24">
           <div className="mx-auto max-w-7xl px-5 md:px-8">
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div>
                 <SectionEyebrow>Applied AI &amp; Automation</SectionEyebrow>
                 <h2 className="font-editorial mt-4 text-[44px] leading-[1.03] text-[#111110] md:text-[54px]">
-                  Intelligent systems, <span className="italic text-[#2347c5]">shipped safely</span>
+                  Intelligent systems, <span className="italic text-[#6e5a3e]">shipped safely</span>
                 </h2>
               </div>
               <p className="max-w-md text-[15px] leading-relaxed text-[#5f5e59]">
@@ -149,32 +149,20 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
               </p>
             </div>
 
-            {/* Single Commanding Midnight-Navy Split Showcase Card */}
-            <article className="relative mt-12 overflow-hidden rounded-[32px] border border-[#1d2842] bg-gradient-to-br from-[#101729] via-[#131d35] to-[#0b1120] p-7 text-white shadow-[0_32px_70px_-34px_rgba(16,23,41,0.65)] md:p-10 lg:p-12">
-              <div
-                className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#2347c5]/25 blur-3xl"
-                aria-hidden="true"
-              />
-              <div
-                className="pointer-events-none absolute -bottom-24 right-10 h-64 w-64 rounded-full bg-[#4f7cff]/15 blur-3xl"
-                aria-hidden="true"
-              />
-
+            {/* Single Commanding Matte Obsidian Split Showcase Card */}
+            <article className="relative mt-12 overflow-hidden rounded-[30px] border border-[#2c2b27] bg-gradient-to-b from-[#20201d] to-[#171715] p-7 text-white shadow-[0_2px_6px_rgba(17,17,16,0.12),0_26px_54px_-18px_rgba(17,17,16,0.42)] md:p-10 lg:p-12">
               <div className="relative grid items-center gap-10 lg:grid-cols-12">
                 {/* Left Narrative Column */}
                 <div className="lg:col-span-5">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1 text-[11.5px] font-medium text-[#c7d7ff]">
-                    <span className="relative flex h-2 w-2">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#60a5fa] opacity-60" />
-                      <span className="relative inline-flex h-2 w-2 rounded-full bg-[#60a5fa]" />
-                    </span>
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1 text-[11.5px] font-medium text-[#e7e4dc]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                     Featured production system
                   </span>
 
                   <h3 className="font-editorial mt-5 text-[36px] leading-[1.06] text-white md:text-[44px]">
                     {featuredAiProject.title}
                   </h3>
-                  <p className="mt-3 text-[15px] leading-relaxed text-slate-300">
+                  <p className="mt-3 text-[15px] leading-relaxed text-[#b9b6ae]">
                     Fixed-fee UK immigration booking, guided enquiry routing, and a unified PostgreSQL workspace keeping client files strictly isolated.
                   </p>
 
@@ -182,29 +170,29 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                   <div className="mt-7 grid grid-cols-3 gap-4 border-y border-white/10 py-5">
                     <div>
                       <p className="font-editorial text-[30px] leading-none text-white">30+</p>
-                      <p className="mt-1 text-[11.5px] text-slate-400">Service pages</p>
+                      <p className="mt-1 text-[11.5px] text-[#9b988f]">Service pages</p>
                     </div>
                     <div>
                       <p className="font-editorial text-[30px] leading-none text-white">£96</p>
-                      <p className="mt-1 text-[11.5px] text-slate-400">30-min booking</p>
+                      <p className="mt-1 text-[11.5px] text-[#9b988f]">30-min booking</p>
                     </div>
                     <div>
                       <p className="font-editorial text-[30px] leading-none text-white">24/7</p>
-                      <p className="mt-1 text-[11.5px] text-slate-400">Smart intake</p>
+                      <p className="mt-1 text-[11.5px] text-[#9b988f]">Smart intake</p>
                     </div>
                   </div>
 
                   <div className="mt-7 flex flex-wrap items-center gap-3">
                     <Link
                       href={`/projects/${featuredAiProject.slug}`}
-                      className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-[13.5px] font-semibold text-[#101729] transition-all hover:bg-[#eef2ff] hover:text-[#1b38a3]"
+                      className="inline-flex items-center gap-2 rounded-full bg-[#fafaf8] px-6 py-3 text-[13.5px] font-semibold text-[#171715] shadow-[0_6px_18px_-8px_rgba(0,0,0,0.45)] transition-colors hover:bg-[#eceae3]"
                     >
                       Explore case study
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                     <Link
                       href="/projects"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.04] px-5 py-3 text-[13px] font-medium text-white/90 transition-colors hover:border-white/40 hover:bg-white/[0.08]"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.04] px-5 py-3 text-[13px] font-medium text-white/90 transition-colors hover:border-white/35 hover:bg-white/[0.09]"
                     >
                       All projects
                       <ArrowUpRight className="h-3.5 w-3.5" />
@@ -216,7 +204,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                 <div className="lg:col-span-7">
                   <Link
                     href={`/projects/${featuredAiProject.slug}`}
-                    className="group block overflow-hidden rounded-[22px] border border-white/15 bg-white shadow-[0_28px_60px_-24px_rgba(0,0,0,0.55)] transition-transform duration-500 hover:-translate-y-1"
+                    className="group block overflow-hidden rounded-[22px] border border-white/15 bg-white shadow-[0_28px_60px_-20px_rgba(0,0,0,0.58)] transition-transform duration-500 hover:-translate-y-1"
                   >
                     <DeviceShowcase
                       title={featuredAiProject.title}
@@ -232,8 +220,8 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
               </div>
             </article>
 
-            {/* 4-Column Numbered Capability Strip */}
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {/* 4-Column Elevated Capability Cards */}
+            <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 {
                   num: '01',
@@ -262,10 +250,10 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
               ].map(({ num, Icon, title, body }) => (
                 <div
                   key={num}
-                  className="group rounded-[22px] border border-[#e7e5df] bg-[#fafaf8] p-6 transition-all duration-200 hover:border-[#2347c5]/35 hover:bg-white hover:shadow-[0_14px_34px_-24px_rgba(35,71,197,0.22)]"
+                  className="card-elevated rounded-[22px] p-6 hover:-translate-y-1"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#eef2ff] text-[#2347c5]">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#e5dfd4] bg-[#f3efe8] text-[#5e4c33] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
                       <Icon className="h-4 w-4" />
                     </span>
                     <span className="text-[11.5px] font-semibold tabular-nums text-[#8e8c84]">
@@ -278,31 +266,30 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
               ))}
             </div>
 
-            {/* Horizontal Core AI Stack Rail */}
-            <div className="mt-5 flex flex-col gap-4 rounded-[22px] border border-[#e7e5df] bg-[#fafaf8] px-6 py-5 lg:flex-row lg:items-center lg:justify-between">
+            {/* Single-Row Elevated Core AI Stack Rail */}
+            <div className="card-elevated mt-6 flex flex-col gap-4 rounded-[22px] px-6 py-4.5 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex shrink-0 items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#131b2e] text-white">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#191917] text-white shadow-[0_4px_10px_-4px_rgba(17,17,16,0.4)]">
                   <Cpu className="h-4 w-4" />
                 </span>
-                <span className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#131b2e]">
+                <span className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-[#191917]">
                   Core AI &amp; Automation Stack
                 </span>
               </div>
 
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 lg:flex-nowrap">
                 {[
                   'LLM Integration',
                   'AI Agents',
                   'RAG & pgvector',
                   'Tool Calling',
                   'WhatsApp Bots',
-                  'Document Intake',
-                  'Workflow Automation',
+                  'Doc Intake',
                   'Safety Guardrails',
                 ].map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-full border border-[#d4def9] bg-[#eef2ff] px-3 py-1 text-[12px] font-medium text-[#1e3a8a]"
+                    className="whitespace-nowrap rounded-full border border-[#e2dfd7] bg-[#f7f6f2] px-3 py-1 text-[11.5px] font-medium text-[#3b3a36] shadow-[0_1px_2px_rgba(17,17,16,0.04)]"
                   >
                     {tag}
                   </span>
@@ -347,10 +334,10 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
             return (
               <article
                 key={srv.id}
-                className={`editorial-card flex flex-col justify-between rounded-[26px] p-7 ${colSpan}`}
+                className={`card-elevated flex flex-col justify-between rounded-[26px] p-7 hover:-translate-y-0.5 ${colSpan}`}
               >
                 <div>
-                  <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl border border-[#d4def9] bg-[#eef2ff] text-[#2347c5]">
+                  <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-2xl border border-[#e5dfd4] bg-[#f3efe8] text-[#5e4c33]">
                     <Icon className="h-5 w-5" />
                   </div>
                   <h3 className="text-[21px] font-semibold tracking-tight text-[#111110]">
@@ -456,7 +443,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
           <div className="editorial-card mt-12 grid gap-8 rounded-[28px] p-8 lg:grid-cols-5">
             <div className="lg:col-span-3">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="rounded-full bg-[#131b2e] px-3 py-1 text-[11.5px] font-medium text-white">
+                <span className="rounded-full bg-[#191917] px-3 py-1 text-[11.5px] font-medium text-white">
                   Current role
                 </span>
                 <span className="text-[13px] text-[#8e8c84]">
@@ -769,7 +756,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
                   {(cat.primary_skills || []).map((sk) => (
                     <span
                       key={sk}
-                      className="rounded-full bg-[#131b2e] px-3.5 py-1 text-[12.5px] font-medium text-white"
+                      className="rounded-full bg-[#191917] px-3.5 py-1 text-[12.5px] font-medium text-white"
                     >
                       {sk}
                     </span>

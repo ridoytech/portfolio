@@ -60,7 +60,7 @@ export default function ArchitectureDiagram({ data }: { data?: ArchitectureData 
 
         {/* Center Highlight: Core API */}
         <div className="lg:col-span-3">
-          <div className="rounded-2xl border-2 border-[#2347c5] bg-[#131b2e] p-5 text-white shadow-sm">
+          <div className="rounded-2xl border border-[#2d2c28] bg-[#191917] p-5 text-white shadow-[0_14px_28px_-14px_rgba(17,17,16,0.38)]">
             <p className="text-[14px] font-semibold">{api.title}</p>
             <p className="mt-1 text-[12px] leading-snug text-white/75">{api.subtitle}</p>
           </div>

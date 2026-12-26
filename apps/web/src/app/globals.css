@@ -22,12 +22,12 @@
   --muted: #5f5e59;
   --tertiary: #8e8c84;
 
-  /* Irfan Hasan signature brand accent — Midnight Navy + Cobalt Blue */
-  --navy: #131b2e;
-  --accent: #2347c5;
-  --accent-hover: #1b38a3;
-  --accent-soft: #eef2ff;
-  --accent-line: #d4def9;
+  /* Signature editorial brand tokens — Matte Obsidian + Warm Stone-Bronze */
+  --navy: #191917;
+  --accent: #6e5a3e;
+  --accent-hover: #53432d;
+  --accent-soft: #f3efe8;
+  --accent-line: #e2dacb;
 }
 
 html {
@@ -92,6 +92,26 @@ body {
 .editorial-card:hover {
   border-color: #d7d4cb;
   box-shadow: 0 22px 44px -28px rgba(17, 17, 16, 0.22);
+}
+
+.card-elevated {
+  background: #ffffff;
+  border: 1px solid #e3e0d8;
+  box-shadow:
+    0 1px 2px rgba(17, 17, 16, 0.04),
+    0 8px 20px -6px rgba(17, 17, 16, 0.09),
+    0 20px 36px -18px rgba(17, 17, 16, 0.08);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease;
+}
+
+.card-elevated:hover {
+  border-color: #cfc9bc;
+  box-shadow:
+    0 2px 4px rgba(17, 17, 16, 0.05),
+    0 14px 28px -8px rgba(17, 17, 16, 0.13),
+    0 28px 48px -20px rgba(17, 17, 16, 0.12);
 }
 
 @keyframes spinSlow {

@@ -1,11 +1,135 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import BlogCard from '@/components/BlogCard';
+import BlogCoverVisual, { getBlogAccent } from '@/components/BlogCoverVisual';
 import { fetchPortfolio, fetchBlogBySlug } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
+
+type Block =
+  | { type: 'h2'; text: string; id: string }
+  | { type: 'h3'; text: string }
+  | { type: 'code'; lang: string; code: string }
+  | { type: 'ul'; items: string[] }
+  | { type: 'ol'; items: string[] }
+  | { type: 'p'; text: string };
+
+function slugify(text: string) {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-');
+}
+
+function parseMarkdown(raw: string): Block[] {
+  const blocks: Block[] = [];
+  const lines = (raw || '').replace(/\r\n/g, '\n').split('\n');
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i].trimEnd();
+
+    if (!line.trim()) {
+      i++;
+      continue;
+    }
+
+    // Fenced code block
+    if (line.trim().startsWith('```')) {
+      const lang = line.trim().slice(3).trim() || 'code';
+      const codeLines: string[] = [];
+      i++;
+      while (i < lines.length && !lines[i].trim().startsWith('```')) {
+        codeLines.push(lines[i]);
+        i++;
+      }
+      blocks.push({ type: 'code', lang, code: codeLines.join('\n') });
+      i++;
+      continue;
+    }
+
+    // Headings
+    if (line.startsWith('## ')) {
+      const text = line.slice(3).trim();
+      blocks.push({ type: 'h2', text, id: slugify(text) });
+      i++;
+      continue;
+    }
+    if (line.startsWith('### ')) {
+      blocks.push({ type: 'h3', text: line.slice(4).trim() });
+      i++;
+      continue;
+    }
+
+    // Unordered list
+    if (line.trim().startsWith('- ')) {
+      const items: string[] = [];
+      while (i < lines.length && lines[i].trim().startsWith('- ')) {
+        items.push(lines[i].trim().slice(2).trim());
+        i++;
+      }
+      blocks.push({ type: 'ul', items });
+      continue;
+    }
+
+    // Ordered list
+    if (/^\d+\.\s+/.test(line.trim())) {
+      const items: string[] = [];
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^\d+\.\s+/, ''));
+        i++;
+      }
+      blocks.push({ type: 'ol', items });
+      continue;
+    }
+
+    // Paragraph (join consecutive plain lines)
+    const pLines: string[] = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() !== '' &&
+      !lines[i].startsWith('## ') &&
+      !lines[i].startsWith('### ') &&
+      !lines[i].trim().startsWith('```') &&
+      !lines[i].trim().startsWith('- ') &&
+      !/^\d+\.\s+/.test(lines[i].trim())
+    ) {
+      pLines.push(lines[i].trim());
+      i++;
+    }
+    blocks.push({ type: 'p', text: pLines.join(' ') });
+  }
+
+  return blocks;
+}
+
+function renderInline(text: string): React.ReactNode {
+  const tokens = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return tokens.map((tok, i) => {
+    if (tok.startsWith('**') && tok.endsWith('**')) {
+      return (
+        <strong key={i} className="font-semibold text-[#111110]">
+          {tok.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (tok.startsWith('`') && tok.endsWith('`')) {
+      return (
+        <code
+          key={i}
+          className="rounded bg-[#f3f2ed] px-1.5 py-0.5 font-mono text-[13px] text-[#111110]"
+        >
+          {tok.slice(1, -1)}
+        </code>
+      );
+    }
+    return <span key={i}>{tok}</span>;
+  });
+}
 
 export default async function BlogDetailPage({
   params,
@@ -17,67 +141,217 @@ export default async function BlogDetailPage({
 
   if (!post) notFound();
 
-  const paragraphs = (post.content || '').split('\n\n');
+  const accent = getBlogAccent(post.category, post.slug);
+  const blocks = parseMarkdown(post.content || '');
+  const toc = blocks.filter((b): b is Extract<Block, { type: 'h2' }> => b.type === 'h2');
+  const keepReading = (data.blog_posts || []).filter((p) => p.slug !== post.slug).slice(0, 3);
+
+  const tags =
+    post.slug === 'nestjs-supabase-clean-architecture'
+      ? ['NestJS', 'PostgreSQL', 'Security']
+      : post.slug === 'postgres-pgvector-hybrid-rag'
+        ? ['PostgreSQL', 'pgvector', 'Applied AI']
+        : ['Design Craft', 'Next.js', 'Accessibility'];
 
   return (
     <main className="min-h-screen bg-[#ffffff]">
       <Navbar settings={data.site_settings} />
-      <article className="mx-auto max-w-3xl px-5 py-16 md:px-8 md:py-20">
-        <Link
-          href="/blog"
-          className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#5f5e59] hover:text-[#111110]"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          All posts
-        </Link>
 
-        <div className="mt-8 flex items-center gap-3 text-[12.5px]">
-          <span className="rounded-full bg-[#f2f1ed] px-3 py-1 font-medium text-[#5f5e59]">
-            {post.category}
-          </span>
-          <span className="text-[#8e8c84]">{post.published_at}</span>
-          <span className="text-[#8e8c84]">· {post.read_time_minutes} min read</span>
+      <article className="mx-auto max-w-5xl px-5 py-12 md:px-8 md:py-16">
+        {/* Breadcrumb */}
+        <nav className="flex flex-wrap items-center gap-2 text-[12.5px] text-[#7c7a72]">
+          <Link href="/" className="hover:text-[#111110]">Home</Link>
+          <span>/</span>
+          <Link href="/blog" className="hover:text-[#111110]">Blog</Link>
+          <span>/</span>
+          <span className="truncate font-semibold text-[#111110]">{post.title}</span>
+        </nav>
+
+        {/* Tag Pills */}
+        <div className="mt-6 flex flex-wrap gap-2">
+          {tags.map((tag) => (
+            <span
+              key={tag}
+              className={`rounded-full border px-3 py-0.5 text-[11.5px] font-semibold ${accent.pill}`}
+            >
+              {tag}
+            </span>
+          ))}
         </div>
 
-        <h1 className="font-editorial mt-5 text-[44px] leading-[1.06] text-[#111110] md:text-[58px]">
+        {/* Title & Meta */}
+        <h1 className="font-editorial mt-5 max-w-4xl text-[44px] leading-[1.03] text-[#111110] md:text-[62px]">
           {post.title}
         </h1>
-        <p className="mt-4 text-[17px] leading-relaxed text-[#5f5e59]">{post.excerpt}</p>
+        <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-[#5f5e59]">
+          {post.excerpt}
+        </p>
+        <p className="mt-4 text-[13px] font-medium text-[#7c7a72]">
+          {data.site_settings.owner_name} · {post.published_at} · {post.read_time_minutes} min read
+        </p>
 
-        {post.cover_image_url && (
-          <div className="mt-8 overflow-hidden rounded-[24px] border border-[#e7e5df] bg-white">
-            <img
-              src={post.cover_image_url}
-              alt={post.title}
-              className="aspect-[16/9] w-full object-cover"
-            />
-          </div>
-        )}
+        {/* Full-Width Split Cover Visual */}
+        <div className="mt-9">
+          <BlogCoverVisual
+            slug={post.slug}
+            title={post.title}
+            category={post.category}
+            coverImageUrl={post.cover_image_url}
+            size="hero"
+          />
+        </div>
 
-        <div className="mt-10 space-y-5 border-t border-[#e7e5df] pt-8 text-[16px] leading-relaxed text-[#2d2c29]">
-          {paragraphs.map((block, idx) => {
-            if (block.startsWith('## ')) {
-              return (
-                <h2 key={idx} className="font-editorial pt-4 text-[32px] text-[#111110]">
-                  {block.replace('## ', '')}
-                </h2>
-              );
-            }
-            if (block.startsWith('### ')) {
-              return (
-                <h3 key={idx} className="pt-2 text-[20px] font-semibold text-[#111110]">
-                  {block.replace('### ', '')}
-                </h3>
-              );
-            }
-            return (
-              <p key={idx} className="whitespace-pre-line">
-                {block}
+        {/* 2-Column Article Body + Sticky Sidebar */}
+        <div className="mt-12 grid gap-10 lg:grid-cols-12">
+          {/* Left 8-Col Main Narrative */}
+          <div className="lg:col-span-8">
+            {/* In short card */}
+            <div className="card-elevated rounded-[22px] p-6 md:p-7">
+              <h2 className="font-editorial text-[28px] leading-none text-[#111110]">In short</h2>
+              <p className="mt-3 text-[15px] leading-[1.7] text-[#3b3a36]">{post.excerpt}</p>
+              <p className="mt-4 border-t border-[#f0eee8] pt-3.5 text-[12.5px] text-[#7c7a72]">
+                Related work:{' '}
+                <Link
+                  href="/projects"
+                  className={`font-semibold underline underline-offset-4 ${accent.text}`}
+                >
+                  Browse commercial case studies
+                </Link>
               </p>
-            );
-          })}
+            </div>
+
+            {/* Structured Markdown Content */}
+            <div className="mt-9 space-y-5 text-[15.5px] leading-[1.75] text-[#2c2b28]">
+              {blocks.map((block, idx) => {
+                if (block.type === 'h2') {
+                  return (
+                    <h2
+                      key={idx}
+                      id={block.id}
+                      className="font-editorial scroll-mt-24 pt-6 text-[34px] leading-[1.1] text-[#111110]"
+                    >
+                      {block.text}
+                    </h2>
+                  );
+                }
+                if (block.type === 'h3') {
+                  return (
+                    <h3 key={idx} className="pt-3 text-[19px] font-semibold text-[#111110]">
+                      {block.text}
+                    </h3>
+                  );
+                }
+                if (block.type === 'code') {
+                  return (
+                    <div
+                      key={idx}
+                      className="my-6 overflow-hidden rounded-2xl border border-[#262b3b] bg-[#12151e] shadow-[0_18px_36px_-22px_rgba(17,17,16,0.45)]"
+                    >
+                      <div className="flex items-center justify-between border-b border-white/10 bg-[#191d29] px-4 py-2">
+                        <div className="flex items-center gap-1.5">
+                          <span className="h-2 w-2 rounded-full bg-white/20" />
+                          <span className="h-2 w-2 rounded-full bg-white/20" />
+                          <span className="h-2 w-2 rounded-full bg-white/20" />
+                        </div>
+                        <span className="font-mono text-[10.5px] uppercase tracking-wider text-slate-400">
+                          {block.lang}
+                        </span>
+                      </div>
+                      <pre className="overflow-x-auto p-5 font-mono text-[12.5px] leading-relaxed text-[#e2e8f0]">
+                        <code>{block.code}</code>
+                      </pre>
+                    </div>
+                  );
+                }
+                if (block.type === 'ul') {
+                  return (
+                    <ul key={idx} className="space-y-2.5 pl-1">
+                      {block.items.map((item, j) => (
+                        <li key={j} className="flex items-start gap-3">
+                          <span
+                            className={`mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full ${accent.dot}`}
+                          />
+                          <span>{renderInline(item)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  );
+                }
+                if (block.type === 'ol') {
+                  return (
+                    <ol key={idx} className="space-y-3 pl-1">
+                      {block.items.map((item, j) => (
+                        <li key={j} className="flex items-start gap-3">
+                          <span
+                            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${accent.pill}`}
+                          >
+                            {j + 1}
+                          </span>
+                          <span>{renderInline(item)}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  );
+                }
+                return <p key={idx}>{renderInline(block.text)}</p>;
+              })}
+            </div>
+          </div>
+
+          {/* Right 4-Col Sticky TOC + Hiring CTA */}
+          <aside className="lg:col-span-4">
+            <div className="sticky top-24 space-y-5">
+              {toc.length > 0 && (
+                <div className="card-elevated rounded-[22px] p-6">
+                  <p className="text-[12.5px] font-semibold text-[#111110]">In this article</p>
+                  <nav className="mt-4 space-y-2.5 text-[13px]">
+                    {toc.map((heading) => (
+                      <a
+                        key={heading.id}
+                        href={`#${heading.id}`}
+                        className="block leading-snug text-[#5f5e59] transition-colors hover:text-[#111110]"
+                      >
+                        {heading.text}
+                      </a>
+                    ))}
+                  </nav>
+                </div>
+              )}
+
+              <div className="rounded-[24px] border border-[#184040] bg-gradient-to-br from-[#0d2424] to-[#081718] p-6 text-white shadow-[0_20px_42px_-20px_rgba(8,23,24,0.48)]">
+                <p className="text-[15px] font-semibold">Hiring?</p>
+                <p className="mt-2 text-[13px] leading-relaxed text-[#bed3d2]">
+                  {data.site_settings.role_headline}. Open to full-stack, applied AI, and product engineering roles worldwide.
+                </p>
+                <Link
+                  href="/contact"
+                  className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#0d9488] px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#0f766e]"
+                >
+                  Get in touch
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </div>
+          </aside>
         </div>
       </article>
+
+      {/* Keep Reading Strip */}
+      {keepReading.length > 0 && (
+        <section className="border-t border-[#eceae3] bg-[#ffffff] py-16 md:py-20">
+          <div className="mx-auto max-w-7xl px-5 md:px-8">
+            <h2 className="font-editorial text-[36px] leading-none text-[#111110] md:text-[42px]">
+              Keep reading
+            </h2>
+            <div className="mt-8 grid gap-6 md:grid-cols-3">
+              {keepReading.map((item) => (
+                <BlogCard key={item.id} post={item} headingLevel="h3" />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       <Footer settings={data.site_settings} />
     </main>
   );

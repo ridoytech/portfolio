@@ -30,6 +30,7 @@ import ProjectCard from './ProjectCard';
 import ServiceVisual from './ServiceVisuals';
 import ApproachVisual from './ApproachVisuals';
 import ExperienceMetricVisual from './ExperienceVisuals';
+import BlogCard from './BlogCard';
 import type { PortfolioPayload } from '@/lib/types';
 
 function SectionEyebrow({ children, dot = '#0891b2' }: { children: React.ReactNode; dot?: string }) {
@@ -1189,52 +1190,23 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
       <section id="notes" className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-24">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <SectionEyebrow>From the blog</SectionEyebrow>
+            <SectionEyebrow dot="#db2777">From the blog</SectionEyebrow>
             <h2 className="font-editorial mt-4 text-[44px] leading-[1.03] text-[#111110] md:text-[54px]">
               Engineering <span className="italic">notes</span>
             </h2>
           </div>
           <Link
             href="/blog"
-            className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#e7e5df] bg-white px-5 py-2.5 text-[13.5px] font-medium text-[#111110] hover:border-[#111110]"
+            className="group inline-flex w-fit items-center gap-2 border-b border-[#111110] pb-1 text-[13.5px] font-semibold text-[#111110] transition-opacity hover:opacity-75"
           >
             All posts
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
           </Link>
         </div>
 
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {homePosts.map((post) => (
-            <Link
-              key={post.id}
-              href={`/blog/${post.slug}`}
-              className="editorial-card flex flex-col justify-between overflow-hidden rounded-[24px]"
-            >
-              <div>
-                {post.cover_image_url && (
-                  <img
-                    src={post.cover_image_url}
-                    alt={post.title}
-                    className="aspect-[16/9] w-full border-b border-[#efede7] object-cover"
-                  />
-                )}
-                <div className="p-7 pb-0">
-                  <div className="mb-4 flex items-center justify-between text-[12px]">
-                    <span className="rounded-full bg-[#f2f1ed] px-3 py-1 font-medium text-[#5f5e59]">
-                      {post.category}
-                    </span>
-                    <span className="text-[#8e8c84]">{post.read_time_minutes} min read</span>
-                  </div>
-                  <h3 className="text-[19px] font-semibold leading-snug text-[#111110]">
-                    {post.title}
-                  </h3>
-                  <p className="mt-2.5 text-[13.5px] leading-relaxed text-[#5f5e59]">
-                    {post.excerpt}
-                  </p>
-                </div>
-              </div>
-              <p className="px-7 pb-7 pt-5 text-[12px] text-[#8e8c84]">{post.published_at}</p>
-            </Link>
+            <BlogCard key={post.id} post={post} headingLevel="h3" />
           ))}
         </div>
       </section>

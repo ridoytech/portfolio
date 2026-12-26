@@ -55,7 +55,9 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
     research_items,
   } = data;
 
-  const homeProjects = projects.filter((p) => p.featured_on_home).slice(0, 6);
+  const homeProjects = projects
+    .filter((p) => p.featured_on_home && !p.is_open_source)
+    .slice(0, 6);
   const openSourceProjects = projects.filter((p) => p.is_open_source);
   const featuredAiProject = projects.find((p) => p.is_ai_featured) || projects[1] || projects[0];
   const currentRole = experiences.find((e) => e.is_current) || experiences[0];
@@ -767,89 +769,223 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
         </div>
       </section>
 
-      {/* 7. OPEN-SOURCE ENGINEERING (Interactive Tabs) */}
+      {/* 7. OPEN-SOURCE ENGINEERING (Interactive Selector + Animated Preview on #FFFFFF) */}
       {openSourceProjects.length > 0 && activeOs && (
-        <section id="open-source" className="border-y border-[#e7e5df] bg-white py-20 md:py-24">
+        <section id="open-source" className="border-y border-[#eceae3] bg-white py-20 md:py-24">
           <div className="mx-auto max-w-7xl px-5 md:px-8">
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div>
-                <SectionEyebrow>Open-source engineering</SectionEyebrow>
+                <SectionEyebrow dot="#db2777">Open-source engineering</SectionEyebrow>
                 <h2 className="font-editorial mt-4 text-[44px] leading-[1.03] text-[#111110] md:text-[54px]">
                   Engineering, <span className="italic">in the open</span>
                 </h2>
               </div>
-              <div className="flex flex-wrap gap-1.5 rounded-full border border-[#e7e5df] bg-[#fafaf8] p-1">
-                {openSourceProjects.map((os, idx) => (
-                  <button
-                    key={os.id}
-                    type="button"
-                    onClick={() => setActiveOsIdx(idx)}
-                    className={`rounded-full px-4 py-1.5 text-[13px] font-medium transition-all ${
-                      idx === activeOsIdx
-                        ? 'bg-[#111110] text-white'
-                        : 'text-[#5f5e59] hover:text-[#111110]'
-                    }`}
-                  >
-                    {os.title}
-                  </button>
-                ))}
-              </div>
+              <p className="max-w-md text-[14.5px] leading-relaxed text-[#5f5e59]">
+                Self-hostable tools and engineering starters with public code: AI reliability, RBAC security, concurrency, and resilient background jobs.
+              </p>
             </div>
 
-            <div className="editorial-card mt-10 grid gap-8 rounded-[28px] bg-[#fafaf8] p-8 md:grid-cols-2">
-              <div>
-                <h3 className="text-[26px] font-semibold tracking-tight text-[#111110]">
-                  {activeOs.title}
-                </h3>
-                <p className="mt-3 text-[15px] leading-relaxed text-[#5f5e59]">
-                  {activeOs.problem_headline}
-                </p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {(activeOs.tech_stack || []).map((t) => (
-                    <span
-                      key={t}
-                      className="rounded-full border border-[#e7e5df] bg-white px-3 py-1 text-[12px] text-[#5f5e59]"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-                <div className="mt-7 flex flex-wrap gap-2.5">
-                  <Link
-                    href={`/projects/${activeOs.slug}`}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#111110] px-5 py-2.5 text-[13px] font-medium text-white"
-                  >
-                    Case study
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                  {activeOs.github_url && (
-                    <a
-                      href={activeOs.github_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5df] bg-white px-5 py-2.5 text-[13px] font-medium text-[#111110]"
-                    >
-                      <Github className="h-3.5 w-3.5" />
-                      GitHub
-                    </a>
-                  )}
-                </div>
-              </div>
+            {(() => {
+              const osAccents = [
+                {
+                  hex: '#db2777',
+                  darkCard: 'border-[#3b1c2e] from-[#1c1118] to-[#120b10]',
+                  btn: 'bg-[#db2777] hover:bg-[#be185d] text-white shadow-[0_8px_20px_-6px_rgba(219,39,119,0.55)]',
+                  arrowBg: 'bg-[#db2777] text-white',
+                  check: 'bg-[#fdf2f8] text-[#db2777] ring-[#fbcfe8]',
+                  pill: 'border-[#fbcfe8] bg-[#fdf2f8] text-[#be185d]',
+                },
+                {
+                  hex: '#2563eb',
+                  darkCard: 'border-[#1e2d4f] from-[#111827] to-[#0b101b]',
+                  btn: 'bg-[#2563eb] hover:bg-[#1d4ed8] text-white shadow-[0_8px_20px_-6px_rgba(37,99,235,0.55)]',
+                  arrowBg: 'bg-[#2563eb] text-white',
+                  check: 'bg-[#eff6ff] text-[#2563eb] ring-[#bfdbfe]',
+                  pill: 'border-[#bfdbfe] bg-[#eff6ff] text-[#1d4ed8]',
+                },
+                {
+                  hex: '#0d9488',
+                  darkCard: 'border-[#184040] from-[#0d2424] to-[#081718]',
+                  btn: 'bg-[#0d9488] hover:bg-[#0f766e] text-white shadow-[0_8px_20px_-6px_rgba(13,148,136,0.55)]',
+                  arrowBg: 'bg-[#0d9488] text-white',
+                  check: 'bg-[#f0fdfa] text-[#0d9488] ring-[#99f6e4]',
+                  pill: 'border-[#99f6e4] bg-[#f0fdfa] text-[#0f766e]',
+                },
+                {
+                  hex: '#d97706',
+                  darkCard: 'border-[#3e2b14] from-[#1d150c] to-[#120d07]',
+                  btn: 'bg-[#d97706] hover:bg-[#b45309] text-white shadow-[0_8px_20px_-6px_rgba(217,119,6,0.55)]',
+                  arrowBg: 'bg-[#d97706] text-white',
+                  check: 'bg-[#fffbeb] text-[#d97706] ring-[#fde68a]',
+                  pill: 'border-[#fde68a] bg-[#fffbeb] text-[#b45309]',
+                },
+                {
+                  hex: '#e11d48',
+                  darkCard: 'border-[#352028] from-[#1c1317] to-[#120c0f]',
+                  btn: 'bg-[#e11d48] hover:bg-[#be123c] text-white shadow-[0_8px_20px_-6px_rgba(225,29,72,0.55)]',
+                  arrowBg: 'bg-[#e11d48] text-white',
+                  check: 'bg-[#fff1f2] text-[#e11d48] ring-[#fecdd3]',
+                  pill: 'border-[#fecdd3] bg-[#fff1f2] text-[#be123c]',
+                },
+              ];
+              const ac = osAccents[activeOsIdx % osAccents.length];
 
-              <div className="rounded-2xl border border-[#e7e5df] bg-white p-6">
-                <p className="text-[12.5px] font-medium text-[#5f5e59]">Engineering highlights</p>
-                <ul className="mt-4 space-y-3">
-                  {(activeOs.highlights || []).map((h, i) => (
-                    <li key={i} className="flex items-start gap-3 text-[13.5px] text-[#111110]">
-                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#f2f1ed] text-[#111110]">
-                        <Check className="h-3 w-3" />
-                      </span>
-                      {h}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+              return (
+                <div className="mt-12 grid items-stretch gap-6 lg:grid-cols-12">
+                  {/* Left: Vertical Selectable Stack */}
+                  <div className="flex flex-col gap-3 lg:col-span-4">
+                    {openSourceProjects.map((os, idx) => {
+                      const isSelected = idx === activeOsIdx;
+                      const itemAccent = osAccents[idx % osAccents.length];
+                      return (
+                        <button
+                          key={os.id}
+                          type="button"
+                          onClick={() => setActiveOsIdx(idx)}
+                          className={`group flex w-full items-center justify-between gap-4 rounded-[20px] border p-4.5 text-left transition-all duration-200 ${
+                            isSelected
+                              ? `bg-gradient-to-br text-white shadow-[0_18px_36px_-18px_rgba(17,17,16,0.45)] ${itemAccent.darkCard}`
+                              : 'card-elevated border-[#e7e5df] bg-white text-[#111110] hover:-translate-y-0.5'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <p
+                              className={`text-[15.5px] font-semibold tracking-tight ${
+                                isSelected ? 'text-white' : 'text-[#111110]'
+                              }`}
+                            >
+                              {os.title}
+                            </p>
+                            <p
+                              className={`mt-1 line-clamp-2 text-[12px] leading-snug ${
+                                isSelected ? 'text-white/70' : 'text-[#6c6a63]'
+                              }`}
+                            >
+                              {os.tagline || os.problem_headline}
+                            </p>
+                          </div>
+
+                          <span
+                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-transform duration-200 ${
+                              isSelected
+                                ? itemAccent.arrowBg
+                                : 'bg-[#f4f3ef] text-[#6c6a63] group-hover:translate-x-0.5 group-hover:text-[#111110]'
+                            }`}
+                          >
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Right: Wide Animated Detail Panel */}
+                  <div className="lg:col-span-8">
+                    <div
+                      key={activeOs.id}
+                      className="os-panel-enter card-elevated flex h-full flex-col justify-center rounded-[28px] p-6 md:p-8"
+                    >
+                      <div className="grid items-center gap-7 md:grid-cols-12">
+                        {/* Mockup Stage */}
+                        <div className="md:col-span-6">
+                          <Link
+                            href={`/projects/${activeOs.slug}`}
+                            className="group block overflow-hidden rounded-[20px] shadow-[0_14px_34px_-22px_rgba(17,17,16,0.22)]"
+                          >
+                            <DeviceShowcase
+                              title={activeOs.title}
+                              coverImage={activeOs.cover_image_url}
+                              size="compact"
+                              dotColor={ac.hex}
+                              framed
+                            />
+                          </Link>
+                        </div>
+
+                        {/* Details & Actions */}
+                        <div className="md:col-span-6">
+                          <h3 className="font-editorial text-[34px] leading-none text-[#111110]">
+                            {activeOs.title}
+                          </h3>
+                          <p className="mt-2.5 text-[13.5px] leading-relaxed text-[#5f5e59]">
+                            {activeOs.problem_headline}
+                          </p>
+
+                          <ul className="mt-4 space-y-2.5">
+                            {(activeOs.highlights || []).slice(0, 4).map((h, i) => (
+                              <li
+                                key={i}
+                                className="flex items-start gap-2.5 text-[12.5px] leading-snug text-[#2c2b28]"
+                              >
+                                <span
+                                  className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full ring-1 ${ac.check}`}
+                                >
+                                  <Check className="h-2.5 w-2.5" />
+                                </span>
+                                <span>{h}</span>
+                              </li>
+                            ))}
+                          </ul>
+
+                          <div className="mt-4 flex flex-wrap gap-1.5">
+                            {(activeOs.tech_stack || []).slice(0, 4).map((t) => (
+                              <span
+                                key={t}
+                                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${ac.pill}`}
+                              >
+                                {t}
+                              </span>
+                            ))}
+                          </div>
+
+                          <div className="mt-6 flex flex-wrap items-center gap-2.5">
+                            <Link
+                              href={`/projects/${activeOs.slug}`}
+                              className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-[12.5px] font-semibold transition-colors ${ac.btn}`}
+                            >
+                              Case study
+                              <ArrowRight className="h-3.5 w-3.5" />
+                            </Link>
+                            {activeOs.github_url && (
+                              <a
+                                href={activeOs.github_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-full bg-[#141518] px-4.5 py-2.5 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#2a2c32]"
+                              >
+                                <Github className="h-3.5 w-3.5" />
+                                GitHub
+                              </a>
+                            )}
+                            {activeOs.demo_url && (
+                              <Link
+                                href={activeOs.demo_url.replace('https://irfanhasan.xyz', '') || `/projects/${activeOs.slug}`}
+                                className="inline-flex items-center gap-1 rounded-full border border-[#dbd8cf] bg-white px-4 py-2 text-[12.5px] font-medium text-[#111110] transition-colors hover:border-[#111110]"
+                              >
+                                Live demo
+                                <ArrowUpRight className="h-3.5 w-3.5" />
+                              </Link>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+
+            <p className="mt-8 text-center text-[12.5px] text-[#7c7a72]">
+              These are open-source engineering demonstrations, separate from the commercial client work above.{' '}
+              <a
+                href={settings.github_url}
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-[#111110] underline underline-offset-4 hover:opacity-75"
+              >
+                github.com/ridoytech
+              </a>
+            </p>
           </div>
         </section>
       )}

@@ -306,6 +306,12 @@ body {
 }
 .exp-prod-row { animation: expRowHighlight 6.4s ease-in-out infinite; }
 
+@keyframes osPanelEnter {
+  0% { opacity: 0; transform: translateY(8px) scale(0.992); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.os-panel-enter { animation: osPanelEnter 0.36s cubic-bezier(0.16, 1, 0.3, 1); }
+
 /* ============================================================
    Animated "How I build products" (#approach) Bento Visuals
    ============================================================ */

@@ -1,15 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import {
-  ArrowRight,
-  AudioLines,
-  Code2,
-  Cpu,
-  Layers,
-  Play,
-  Plus,
-} from 'lucide-react';
+import { ArrowRight, AudioLines, Play, Plus } from 'lucide-react';
+import OrbitRingHero from './OrbitRingHero';
 import type { SiteSettings, HeroStat } from '@/lib/types';
 
 export default function HeroSection({
@@ -26,7 +19,7 @@ export default function HeroSection({
       className="relative overflow-hidden border-b border-[#eceae4] bg-[#fafaf8] pt-5 md:pt-7"
     >
       <div className="relative mx-auto min-h-[710px] w-full max-w-[1800px] px-6 sm:min-h-[750px] md:px-10 lg:min-h-[800px] lg:px-16">
-        {/* Delicate Curved SVG Connector Lines */}
+        {/* Delicate Curved SVG Connector Lines flowing cleanly from side cards into outer orbit ring */}
         <svg
           viewBox="0 0 1800 800"
           fill="none"
@@ -35,15 +28,15 @@ export default function HeroSection({
           aria-hidden="true"
         >
           <path
-            d="M 218 408 C 218 555, 385 592, 550 548"
+            d="M 218 408 C 218 538, 370 572, 540 530"
             stroke="#d8d5cc"
-            strokeWidth="1.25"
+            strokeWidth="1.2"
             fill="none"
           />
           <path
-            d="M 1572 482 C 1510 605, 1365 628, 1215 582"
+            d="M 1572 482 C 1510 600, 1345 618, 1185 574"
             stroke="#d8d5cc"
-            strokeWidth="1.25"
+            strokeWidth="1.2"
             fill="none"
           />
         </svg>
@@ -199,172 +192,11 @@ export default function HeroSection({
           </div>
         </div>
 
-        {/* === CENTER BOTTOM: WIDE 7-CARD CURVED CYLINDRICAL ORBIT (low perspective = REAL curved bend!) === */}
-        <div className="relative mx-auto mt-2 flex h-[370px] w-full max-w-[1060px] items-end justify-center sm:h-[430px] md:mt-0 md:h-[480px] lg:h-[495px]">
-          {/* Soft ambient white glow behind head */}
-          <div
-            className="pointer-events-none absolute bottom-10 left-1/2 z-[1] h-[340px] w-[540px] -translate-x-1/2 rounded-full bg-white/95 blur-3xl"
-            aria-hidden="true"
-          />
-
-          {/* [1] FAR-LEFT UPPER CURVED CARD — sharp 3D bend curving away into the back */}
-          <div
-            className="pointer-events-none absolute bottom-[37%] left-[8%] z-[6] hidden h-[132px] w-[138px] overflow-hidden rounded-[22px] border border-white/80 bg-white/75 opacity-80 shadow-[0_20px_40px_-20px_rgba(17,17,16,0.2)] sm:block md:left-[10.5%]"
-            style={{
-              transformOrigin: 'right center',
-              transform: 'perspective(460px) rotateY(58deg) rotateZ(-3deg) skewY(-8deg)',
-            }}
-            aria-hidden="true"
-          >
-            <img
-              src="/images/orbit-mountain.jpg"
-              alt=""
-              className="h-full w-full scale-125 object-cover object-top grayscale opacity-50"
-            />
-          </div>
-
-          {/* [7] TOP-RIGHT BACK FROSTED CARD — sharp curved fade behind crown */}
-          <div
-            className="pointer-events-none absolute bottom-[47%] right-[16%] z-[6] hidden h-[126px] w-[124px] rounded-[24px] border border-white/90 backdrop-blur-md sm:block md:right-[19%]"
-            style={{
-              transformOrigin: 'left center',
-              transform: 'perspective(480px) rotateY(-48deg) rotateZ(4deg) skewY(6deg)',
-              background:
-                'linear-gradient(155deg, rgba(226,225,220,0.82) 0%, rgba(246,246,243,0.68) 65%, rgba(255,255,255,0.28) 100%)',
-            }}
-            aria-hidden="true"
-          />
-
-          {/* Back-Right Slim Dark Curved Carousel Rim */}
-          <div
-            className="pointer-events-none absolute bottom-[31%] right-[6%] z-[7] hidden h-[132px] w-[96px] overflow-hidden rounded-[22px] border border-white/70 opacity-85 shadow-md sm:block md:right-[8.5%]"
-            style={{
-              transformOrigin: 'left center',
-              transform: 'perspective(460px) rotateY(-64deg) rotateZ(4deg) skewY(11deg)',
-            }}
-            aria-hidden="true"
-          >
-            <img
-              src="/images/orbit-moon.jpg"
-              alt=""
-              className="h-full w-full object-cover grayscale contrast-125"
-            />
-          </div>
-
-          {/* USER'S CROPPED B&W PORTRAIT — BIG, HEROIC, 100% OPEN FACE */}
-          <img
-            src={settings.portrait_url || '/images/irfan-portrait.png'}
-            alt={`${settings.owner_name} portrait`}
-            className="pointer-events-none relative z-10 h-full max-h-[490px] w-auto select-none object-contain object-bottom mix-blend-multiply [filter:contrast(1.06)]"
-          />
-
-          {/* [2] LEFT-LOWER REAL B&W MOUNTAIN PHOTO — dramatic wide curved bend! */}
-          <div
-            className="pointer-events-none absolute bottom-[22%] left-[10%] z-[16] hidden h-[132px] w-[196px] overflow-hidden rounded-[24px] border border-white/85 bg-white shadow-[0_26px_54px_-22px_rgba(17,17,16,0.34)] sm:block md:left-[12%]"
-            style={{
-              transformOrigin: 'right center',
-              transform: 'perspective(490px) rotateY(46deg) rotateZ(-5deg) skewY(-8deg)',
-            }}
-            aria-hidden="true"
-          >
-            <img
-              src="/images/orbit-mountain.jpg"
-              alt=""
-              className="h-full w-full object-cover grayscale contrast-125"
-            />
-          </div>
-
-          {/* [3] UPPER-LEFT CURVED FROSTED CARD — Applied AI (wide, sleek, clear of face & lips!) */}
-          <div
-            className="pointer-events-none absolute bottom-[52%] left-[11%] z-[22] hidden h-[86px] w-[224px] items-center rounded-[22px] border border-white/95 px-4 shadow-[0_24px_48px_-22px_rgba(17,17,16,0.20)] backdrop-blur-xl sm:flex md:left-[13%]"
-            style={{
-              transformOrigin: 'right center',
-              transform: 'perspective(540px) rotateY(28deg) rotateZ(-6deg) skewY(-4deg)',
-              background:
-                'linear-gradient(108deg, rgba(255,255,255,0.98) 0%, rgba(246,245,241,0.92) 55%, rgba(214,212,206,0.74) 100%)',
-            }}
-          >
-            <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#d9f99d] text-[#111110]">
-                <Cpu className="h-4 w-4" />
-              </span>
-              <div>
-                <p className="text-[13.5px] font-semibold leading-tight text-[#111110]">
-                  Applied AI
-                </p>
-                <p className="mt-0.5 text-[10.5px] leading-tight text-[#4c4b46]">
-                  RAG &amp; grounded agents
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* [4] LOWER-LEFT FOCAL CURVED FROSTED CARD — Full-Stack (sleek horizontal glass curve over neck/collar!) */}
-          <div
-            className="pointer-events-none absolute bottom-[22%] left-[21%] z-[24] hidden h-[92px] w-[238px] items-center rounded-[24px] border border-white px-5 shadow-[0_28px_56px_-22px_rgba(17,17,16,0.26)] backdrop-blur-xl sm:flex md:left-[23%]"
-            style={{
-              transformOrigin: 'center center',
-              transform: 'perspective(560px) rotateY(18deg) rotateZ(-4deg) skewY(-2deg)',
-              background:
-                'linear-gradient(112deg, rgba(255,255,255,0.98) 0%, rgba(245,244,240,0.92) 60%, rgba(208,206,200,0.78) 100%)',
-            }}
-          >
-            <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ddd6fe] text-[#111110]">
-                <Code2 className="h-4 w-4" />
-              </span>
-              <div>
-                <p className="text-[14.5px] font-semibold leading-tight text-[#111110]">
-                  Full-Stack
-                </p>
-                <p className="mt-0.5 text-[11px] leading-tight text-[#4c4b46]">
-                  Next.js, NestJS &amp; Postgres
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* [6] RIGHT UPPER CURVED FROSTED CARD — Architecture (sharper inward bend, clear gap above Moon!) */}
-          <div
-            className="pointer-events-none absolute bottom-[36%] right-[13%] z-[22] hidden h-[106px] w-[198px] items-center rounded-[24px] border border-white/95 px-4 shadow-[0_24px_48px_-22px_rgba(17,17,16,0.20)] backdrop-blur-xl sm:flex md:right-[15%]"
-            style={{
-              transformOrigin: 'left center',
-              transform: 'perspective(500px) rotateY(-34deg) rotateZ(5deg) skewY(5deg)',
-              background:
-                'linear-gradient(250deg, rgba(255,255,255,0.98) 0%, rgba(246,245,241,0.92) 62%, rgba(214,212,206,0.76) 100%)',
-            }}
-          >
-            <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#fed7aa] text-[#111110]">
-                <Layers className="h-4 w-4" />
-              </span>
-              <div>
-                <p className="text-[13.5px] font-semibold leading-tight text-[#111110]">
-                  Architecture
-                </p>
-                <p className="mt-0.5 text-[10.5px] leading-tight text-[#4c4b46]">
-                  Ideas turned into systems
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* [5] RIGHT LOWER REAL B&W CRESCENT MOON — sleek curved card cleanly spaced BELOW Card 6! */}
-          <div
-            className="pointer-events-none absolute bottom-[16%] right-[15%] z-[18] hidden h-[106px] w-[160px] overflow-hidden rounded-[22px] border border-white/75 bg-[#121211] shadow-[0_26px_52px_-18px_rgba(17,17,16,0.44)] sm:block md:right-[17%]"
-            style={{
-              transformOrigin: 'left center',
-              transform: 'perspective(490px) rotateY(-38deg) rotateZ(5deg) skewY(7deg)',
-            }}
-            aria-hidden="true"
-          >
-            <img
-              src="/images/orbit-moon.jpg"
-              alt=""
-              className="h-full w-full object-cover grayscale contrast-125"
-            />
-          </div>
-        </div>
+        {/* === CENTER BOTTOM: True Curved Cubic-Bezier SVG Orbit Ring Around Untouched Portrait === */}
+        <OrbitRingHero
+          portraitUrl={settings.portrait_url || '/images/irfan-portrait.png'}
+          ownerName={settings.owner_name}
+        />
       </div>
     </section>
   );

@@ -122,7 +122,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
           </Link>
         </div>
 
-        <div className="mt-14 grid gap-x-9 gap-y-14 md:grid-cols-2 lg:gap-x-12 lg:gap-y-16">
+        <div className="mt-12 grid gap-x-7 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
           {homeProjects.map((project) => (
             <ProjectCard key={project.id} project={project} headingLevel="h3" />
           ))}

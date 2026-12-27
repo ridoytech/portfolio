@@ -30,20 +30,20 @@ export default function OpenGraphImage() {
                 width: 48,
                 height: 48,
                 borderRadius: 12,
-                background: '#111110',
+                background: '#0a0a09',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#ffffff',
-                fontSize: 28,
-                fontFamily: 'Georgia, serif',
-                fontWeight: 700,
               }}
             >
-              I.
+              <svg width="32" height="32" viewBox="0 0 100 100" fill="#ffffff">
+                <polygon points="18,12 34,27 34,73 18,88" />
+                <polygon points="82,12 66,27 66,73 82,88" />
+                <polygon points="38.5,58.5 66.5,35 66.5,48.5 38.5,72" />
+              </svg>
             </div>
-            <span style={{ fontSize: 26, fontWeight: 600, color: '#111110', letterSpacing: '-0.02em' }}>
-              irfanhasan.xyz
+            <span style={{ fontSize: 22, fontWeight: 700, color: '#111110', letterSpacing: '0.2em' }}>
+              HRIDOY
             </span>
           </div>
 

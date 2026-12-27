@@ -1,14 +1,18 @@
 import Link from 'next/link';
 import { Github, Linkedin, Mail, MessageCircle, Phone } from 'lucide-react';
+import BrandLogo from './BrandLogo';
 import type { SiteSettings } from '@/lib/types';
 
 export default function Footer({ settings }: { settings: SiteSettings }) {
   return (
     <footer className="border-t border-[#e7e5df] bg-[#ffffff] py-16">
       <div className="mx-auto flex max-w-3xl flex-col items-center px-5 text-center">
-        <Link href="/" className="text-[24px] font-semibold tracking-tight text-[#111110]">
-          {settings.brand_name.replace('.', '')}
-          <span className="ml-0.5 inline-block h-1.5 w-1.5 rounded-full bg-[#111110] align-super" />
+        <Link
+          href="/"
+          aria-label={settings.owner_name || 'HRIDOY'}
+          className="transition-opacity hover:opacity-75"
+        >
+          <BrandLogo layout="stacked" />
         </Link>
 
         <div className="mt-6 flex flex-wrap items-center justify-center gap-6 text-[13.5px] text-[#5f5e59]">

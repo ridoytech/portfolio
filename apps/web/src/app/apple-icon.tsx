@@ -13,35 +13,15 @@ export default function AppleIcon() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: '#111110',
+          background: '#0a0a09',
           borderRadius: 40,
-          position: 'relative',
-          fontFamily: 'Georgia, serif',
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'flex-end',
-            color: '#ffffff',
-            fontSize: 108,
-            fontWeight: 700,
-            lineHeight: 1,
-            letterSpacing: '-0.04em',
-          }}
-        >
-          <span>I</span>
-          <span
-            style={{
-              width: 22,
-              height: 22,
-              borderRadius: '50%',
-              background: '#0d9488',
-              marginLeft: 10,
-              marginBottom: 14,
-            }}
-          />
-        </div>
+        <svg width="124" height="124" viewBox="0 0 100 100" fill="#ffffff">
+          <polygon points="18,12 34,27 34,73 18,88" />
+          <polygon points="82,12 66,27 66,73 82,88" />
+          <polygon points="38.5,58.5 66.5,35 66.5,48.5 38.5,72" />
+        </svg>
       </div>
     ),
     { ...size },

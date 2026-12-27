@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
+import BrandLogo from './BrandLogo';
 import type { SiteSettings } from '@/lib/types';
 
 const NAV_ITEMS = [
@@ -21,13 +22,13 @@ export default function Navbar({ settings }: { settings: SiteSettings }) {
   return (
     <header className="sticky top-0 z-50 w-full bg-[#ffffff]/85 backdrop-blur-md">
       <div className="mx-auto flex w-full max-w-[1800px] items-center justify-between px-6 py-4 md:px-10 lg:px-16">
-        {/* Left Wordmark */}
+        {/* Left Brand Mark (HRIDOY) */}
         <Link
           href="/"
-          className="text-[19px] font-semibold tracking-tight text-[#111110] transition-opacity hover:opacity-75"
+          aria-label={settings.owner_name || 'HRIDOY'}
+          className="transition-opacity hover:opacity-75"
         >
-          {settings.brand_name.replace('.', '')}
-          <span className="ml-0.5 inline-block h-1.5 w-1.5 rounded-full bg-[#111110] align-super" />
+          <BrandLogo layout="inline" />
         </Link>
 
         {/* Center Pill Navigation (Reference Mindly style) */}

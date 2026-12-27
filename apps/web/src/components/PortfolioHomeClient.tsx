@@ -791,8 +791,8 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
         </Reveal>
       </section>
 
-      {/* 7. OPEN-SOURCE ENGINEERING (Interactive Selector + Animated Preview on #FFFFFF) */}
-      {openSourceProjects.length > 0 && activeOs && (
+      {/* 7. OPEN-SOURCE ENGINEERING — TEMPORARILY HIDDEN (remove `false &&` below to restore) */}
+      {false && openSourceProjects.length > 0 && activeOs && (
         <section id="open-source" className="border-y border-[#eceae3] bg-white py-20 md:py-24">
           <Reveal>
           <div className="mx-auto max-w-7xl px-5 md:px-8">

@@ -234,8 +234,8 @@ export default async function ProjectDetailPage({
     { id: 'in-short', label: 'In short' },
     ...(phases.length > 0 ? [{ id: 'phases', label: 'Project phases' }] : []),
     ...(problemParagraphs.length > 0 || beforeAfter ? [{ id: 'problem', label: 'The problem' }] : []),
-    ...(whatIBuiltParagraphs.length > 0 ? [{ id: 'what-i-built', label: 'What I built' }] : []),
-    ...(myRole ? [{ id: 'my-role', label: 'My role' }] : []),
+    ...(whatIBuiltParagraphs.length > 0 ? [{ id: 'what-i-built', label: 'Project scope' }] : []),
+    ...(myRole ? [{ id: 'my-role', label: 'My contribution' }] : []),
     ...(resultMetrics.length > 0 || resultsSummary || resultsList.length > 0
       ? [{ id: 'results', label: 'Results' }]
       : []),
@@ -445,10 +445,10 @@ export default async function ProjectDetailPage({
               </section>
             )}
 
-            {/* 4. What I built */}
+            {/* 4. Project scope & solution */}
             {whatIBuiltParagraphs.length > 0 && (
               <section id="what-i-built" className="card-elevated scroll-mt-24 rounded-[24px] p-7 md:p-8">
-                <SectionTitle>What I built</SectionTitle>
+                <SectionTitle>Project scope &amp; solution</SectionTitle>
                 <div className="mt-3.5 space-y-3.5 text-[15px] leading-[1.72] text-[#3b3a36]">
                   {whatIBuiltParagraphs.map((p, i) => (
                     <p key={i}>{p}</p>
@@ -457,10 +457,10 @@ export default async function ProjectDetailPage({
               </section>
             )}
 
-            {/* 5. My role */}
+            {/* 5. My contribution */}
             {myRole && (
               <section id="my-role" className="card-elevated scroll-mt-24 rounded-[24px] p-7 md:p-8">
-                <SectionTitle>My role</SectionTitle>
+                <SectionTitle>My contribution</SectionTitle>
                 <p className="mt-3.5 text-[15px] leading-[1.72] text-[#3b3a36]">{myRole}</p>
               </section>
             )}

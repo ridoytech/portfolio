@@ -1326,24 +1326,28 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
             </div>
 
             <div className="mt-6 flex items-center gap-2.5">
-              <a
-                href={settings.linkedin_url}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5df] bg-white px-4 py-2 text-[13px] font-medium text-[#111110] hover:border-[#111110]"
-              >
-                <Linkedin className="h-3.5 w-3.5" />
-                LinkedIn
-              </a>
-              <a
-                href={settings.github_url}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5df] bg-white px-4 py-2 text-[13px] font-medium text-[#111110] hover:border-[#111110]"
-              >
-                <Github className="h-3.5 w-3.5" />
-                GitHub
-              </a>
+              {settings.linkedin_url && (
+                <a
+                  href={settings.linkedin_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5df] bg-white px-4 py-2 text-[13px] font-medium text-[#111110] hover:border-[#111110]"
+                >
+                  <Linkedin className="h-3.5 w-3.5" />
+                  LinkedIn
+                </a>
+              )}
+              {settings.github_url && (
+                <a
+                  href={settings.github_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e5df] bg-white px-4 py-2 text-[13px] font-medium text-[#111110] hover:border-[#111110]"
+                >
+                  <Github className="h-3.5 w-3.5" />
+                  GitHub
+                </a>
+              )}
             </div>
           </div>
 

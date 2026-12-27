@@ -66,16 +66,20 @@ export default function ContactPageClient({
   };
 
   const channels = [
-    {
-      label: 'LinkedIn',
-      value: cleanHandle(settings.linkedin_url, 'linkedin.com/in/irfanhasan'),
-      hint: 'Best for roles & partnerships',
-      cta: 'Open profile',
-      href: settings.linkedin_url || 'https://linkedin.com',
-      icon: Linkedin,
-      box: 'border-[#bfdbfe] bg-[#eff6ff] text-[#2563eb]',
-      link: 'text-[#1d4ed8]',
-    },
+    ...(settings.linkedin_url
+      ? [
+          {
+            label: 'LinkedIn',
+            value: cleanHandle(settings.linkedin_url, ''),
+            hint: 'Best for roles & partnerships',
+            cta: 'Open profile',
+            href: settings.linkedin_url,
+            icon: Linkedin,
+            box: 'border-[#bfdbfe] bg-[#eff6ff] text-[#2563eb]',
+            link: 'text-[#1d4ed8]',
+          },
+        ]
+      : []),
     {
       label: 'WhatsApp',
       value: settings.phone || settings.whatsapp,
@@ -129,10 +133,19 @@ export default function ContactPageClient({
           Contact<span className="text-[#0d9488]">.</span>
         </h1>
         <p className="mt-5 text-[16px] leading-[1.68] text-[#4c4b46]">
-          Reach out about full-stack engineering roles, Next.js &amp; NestJS product builds, Supabase PostgreSQL architecture, or applied AI automation. Email or LinkedIn works best; WhatsApp and phone are always open too.
+          Reach out about software development projects, Next.js &amp; NestJS web applications, PostgreSQL work, or engineering collaborations. Email works best; WhatsApp and phone are always open too.
         </p>
         <p className="mt-3 text-[15px] leading-[1.65] text-[#6a6861]">
-          {settings.availability_text} — collaborating with founders, agencies, and product teams worldwide.
+          Currently working as a Junior Software Developer at{' '}
+          <a
+            href="https://setstech.co.uk/"
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold text-[#0f766e] underline decoration-[#99f6e4] underline-offset-4 transition-colors hover:text-[#111110]"
+          >
+            SETS Tech
+          </a>
+          . {settings.availability_text}.
         </p>
       </header>
 
@@ -265,8 +278,12 @@ export default function ContactPageClient({
         </section>
       </Reveal>
 
-      {/* 4-Column Elevated Channel Cards */}
-      <section className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Elevated Channel Cards (3-col when LinkedIn is hidden, 4-col when enabled) */}
+      <section
+        className={`mt-7 grid gap-5 sm:grid-cols-2 ${
+          channels.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'
+        }`}
+      >
         {channels.map((ch, idx) => {
           const Icon = ch.icon;
           const isExternal = ch.href.startsWith('http');
@@ -338,9 +355,16 @@ export default function ContactPageClient({
                     Currently
                   </p>
                   <p className="mt-1.5 text-[14px] font-semibold leading-snug text-[#111110]">
-                    {currentRole
-                      ? `${currentRole.job_title}, ${currentRole.company_name}`
-                      : settings.role_headline}
+                    Junior Software Developer at{' '}
+                    <a
+                      href="https://setstech.co.uk/"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-0.5 text-[#be185d] underline decoration-[#fbcfe8] underline-offset-4 hover:text-[#111110]"
+                    >
+                      {currentRole?.company_name || 'SETS Tech'}
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
                   </p>
                 </div>
               </div>

@@ -38,24 +38,28 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
         </div>
 
         <div className="mt-5 flex items-center gap-3">
-          <a
-            href={settings.linkedin_url}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="LinkedIn"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e7e5df] bg-white text-[#111110] transition-colors hover:border-[#111110]"
-          >
-            <Linkedin className="h-4 w-4" />
-          </a>
-          <a
-            href={settings.github_url}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="GitHub"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e7e5df] bg-white text-[#111110] transition-colors hover:border-[#111110]"
-          >
-            <Github className="h-4 w-4" />
-          </a>
+          {settings.linkedin_url && (
+            <a
+              href={settings.linkedin_url}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="LinkedIn"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e7e5df] bg-white text-[#111110] transition-colors hover:border-[#111110]"
+            >
+              <Linkedin className="h-4 w-4" />
+            </a>
+          )}
+          {settings.github_url && (
+            <a
+              href={settings.github_url}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="GitHub"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e7e5df] bg-white text-[#111110] transition-colors hover:border-[#111110]"
+            >
+              <Github className="h-4 w-4" />
+            </a>
+          )}
         </div>
 
         <p className="mt-6 max-w-md text-[13.5px] leading-relaxed text-[#5f5e59]">

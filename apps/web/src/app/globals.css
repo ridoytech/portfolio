@@ -591,10 +591,40 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .hero-enter,
   .hero-enter-scale,
+  .contact-send-btn,
+  .contact-sent-badge,
+  .contact-cursor,
   [data-reveal] {
     opacity: 1 !important;
     transform: none !important;
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* === Contact Compose Window Micro-Animation === */
+@keyframes contactSendPulse {
+  0%, 55%, 100% { transform: scale(1); }
+  65% { transform: scale(0.95); }
+  72% { transform: scale(1.02); }
+}
+.contact-send-btn {
+  animation: contactSendPulse 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes contactSentPop {
+  0%, 62%, 100% { opacity: 0.45; transform: translateY(3px) scale(0.95); }
+  70%, 92% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.contact-sent-badge {
+  animation: contactSentPop 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes contactCursorDrift {
+  0%, 100% { transform: translate3d(24px, 14px, 0); opacity: 0.7; }
+  45%, 68% { transform: translate3d(0px, 0px, 0); opacity: 1; }
+  88% { transform: translate3d(18px, 10px, 0); opacity: 0.65; }
+}
+.contact-cursor {
+  animation: contactCursorDrift 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }

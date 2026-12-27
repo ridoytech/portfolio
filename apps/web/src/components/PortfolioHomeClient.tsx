@@ -1244,7 +1244,8 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
         </div>
       </section>
 
-      {/* 11. RESEARCH */}
+      {/* 11. RESEARCH — TEMPORARILY HIDDEN (remove `false && (` and closing `)}` below to restore) */}
+      {false && (
       <section id="research" className="border-y border-[#e7e5df] bg-white py-16 md:py-20">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
           <Reveal>
@@ -1280,6 +1281,7 @@ export default function PortfolioHomeClient({ data }: { data: PortfolioPayload }
           </div>
         </div>
       </section>
+      )}
 
       {/* 12. CONTACT CTA */}
       <section id="contact" className="mx-auto max-w-7xl px-5 py-20 md:px-8 md:py-24">

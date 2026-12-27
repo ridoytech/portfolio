@@ -8,11 +8,11 @@ import BrandLogo from './BrandLogo';
 import type { SiteSettings } from '@/lib/types';
 
 const NAV_ITEMS = [
+  { label: 'Home', href: '/' },
   { label: 'Projects', href: '/projects' },
   { label: 'Experience', href: '/experience' },
   { label: 'About', href: '/about' },
   { label: 'Blog', href: '/blog' },
-  { label: 'Contact', href: '/contact' },
 ];
 
 export default function Navbar({ settings }: { settings: SiteSettings }) {

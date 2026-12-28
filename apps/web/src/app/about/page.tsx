@@ -70,13 +70,13 @@ export default async function AboutPage() {
             <p className="mt-4 text-[15px] leading-relaxed text-[#5f5e59]">{s.footer_bio}</p>
           </div>
           <div
-            className="hero-enter-scale overflow-hidden rounded-[28px] border border-[#e7e5df] bg-white p-4 md:col-span-2"
+            className="hero-enter-scale card-elevated overflow-hidden rounded-[28px] bg-white md:col-span-2"
             style={{ animationDelay: '180ms' }}
           >
             <img
-              src={s.portrait_url || '/images/irfan-portrait.png'}
+              src="/images/irfan-about.jpg"
               alt={`${s.owner_name} (Hridoy) — Junior Software Developer`}
-              className="aspect-square w-full object-contain mix-blend-multiply"
+              className="aspect-[4/5] w-full object-cover object-top"
             />
           </div>
         </div>

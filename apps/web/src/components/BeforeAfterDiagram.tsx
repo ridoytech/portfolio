@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRight, Check, CircleDashed, X } from 'lucide-react';
+import Reveal from './Reveal';
 
 export interface BeforeAfterColumn {
   label: string;
@@ -23,67 +24,67 @@ export default function BeforeAfterDiagram({ data }: { data?: BeforeAfterData | 
         {data.columns.map((col, idx) => {
           const isBefore = col.variant === 'before';
           const isAfter = col.variant === 'after';
-          const isPlanned = col.variant === 'planned';
 
           return (
-            <div
-              key={col.label + idx}
-              className={`relative flex flex-col rounded-xl p-4 ${
-                isBefore
-                  ? 'border border-[#e5e3dc] bg-[#f3f2ed]/80'
-                  : isAfter
-                    ? 'border border-[#cfc7b8] bg-white shadow-[0_10px_24px_-14px_rgba(17,17,16,0.16)]'
-                    : 'border border-dashed border-[#c9c6bd] bg-white/70'
-              }`}
-            >
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <p
-                  className={`text-[12.5px] font-semibold tracking-tight ${
-                    isBefore ? 'text-[#6c6a63]' : 'text-[#111110]'
-                  }`}
-                >
-                  {col.label}
-                </p>
-                {idx < data.columns.length - 1 && (
-                  <span
-                    className="hidden h-5 w-5 items-center justify-center rounded-full border border-[#e5e3dc] bg-white text-[#8e8c84] md:inline-flex"
-                    aria-hidden="true"
-                  >
-                    <ArrowRight className="h-3 w-3" />
-                  </span>
-                )}
-              </div>
-
-              <ul className="space-y-2.5">
-                {col.items.map((item, i) => (
-                  <li
-                    key={i}
-                    className={`flex items-start gap-2 text-[12.5px] leading-snug ${
-                      isBefore ? 'text-[#6c6a63]' : 'text-[#2c2b28]'
+            <Reveal key={col.label + idx} delay={idx * 100} variant="up" className="h-full">
+              <div
+                className={`relative flex h-full flex-col rounded-xl p-4 transition-transform duration-200 hover:-translate-y-0.5 ${
+                  isBefore
+                    ? 'border border-[#e5e3dc] bg-[#f3f2ed]/80'
+                    : isAfter
+                      ? 'border border-[#cfc7b8] bg-white shadow-[0_12px_26px_-14px_rgba(17,17,16,0.18)]'
+                      : 'border border-dashed border-[#c9c6bd] bg-white/70'
+                }`}
+              >
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <p
+                    className={`text-[12.5px] font-semibold tracking-tight ${
+                      isBefore ? 'text-[#6c6a63]' : 'text-[#111110]'
                     }`}
                   >
+                    {col.label}
+                  </p>
+                  {idx < data.columns.length - 1 && (
                     <span
-                      className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
-                        isBefore
-                          ? 'bg-[#e5e3dc] text-[#7c7a72]'
-                          : isAfter
-                            ? 'bg-[#059669] text-white'
-                            : 'bg-[#efede7] text-[#5f5e59]'
+                      className="ba-arrow-nudge hidden h-5 w-5 items-center justify-center rounded-full border border-[#e5e3dc] bg-white text-[#5f5e59] md:inline-flex"
+                      aria-hidden="true"
+                    >
+                      <ArrowRight className="h-3 w-3" />
+                    </span>
+                  )}
+                </div>
+
+                <ul className="space-y-2.5">
+                  {col.items.map((item, i) => (
+                    <li
+                      key={i}
+                      className={`flex items-start gap-2 text-[12.5px] leading-snug ${
+                        isBefore ? 'text-[#6c6a63]' : 'text-[#2c2b28]'
                       }`}
                     >
-                      {isBefore ? (
-                        <X className="h-2.5 w-2.5" />
-                      ) : isAfter ? (
-                        <Check className="h-2.5 w-2.5" />
-                      ) : (
-                        <CircleDashed className="h-2.5 w-2.5" />
-                      )}
-                    </span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+                      <span
+                        className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
+                          isBefore
+                            ? 'bg-[#e5e3dc] text-[#7c7a72]'
+                            : isAfter
+                              ? 'bg-[#059669] text-white'
+                              : 'bg-[#efede7] text-[#5f5e59]'
+                        }`}
+                      >
+                        {isBefore ? (
+                          <X className="h-2.5 w-2.5" />
+                        ) : isAfter ? (
+                          <Check className="h-2.5 w-2.5" />
+                        ) : (
+                          <CircleDashed className="h-2.5 w-2.5" />
+                        )}
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
           );
         })}
       </div>

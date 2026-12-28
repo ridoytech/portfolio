@@ -594,12 +594,50 @@ body {
   .contact-send-btn,
   .contact-sent-badge,
   .contact-cursor,
+  .arch-packet,
+  .arch-api-pulse,
+  .arch-node-sync,
+  .ba-arrow-nudge,
   [data-reveal] {
     opacity: 1 !important;
     transform: none !important;
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* === Case Study Diagram Live Animations === */
+@keyframes archPacketFlow {
+  0% { transform: translateX(-10px); opacity: 0; }
+  20%, 80% { opacity: 1; }
+  100% { transform: translateX(48px); opacity: 0; }
+}
+.arch-packet {
+  animation: archPacketFlow 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes archApiPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.022); }
+}
+.arch-api-pulse {
+  animation: archApiPulse 3.6s ease-in-out infinite;
+}
+
+@keyframes archNodeSync {
+  0%, 55%, 100% { transform: translateY(0); }
+  72% { transform: translateY(-2.5px); }
+}
+.arch-node-sync {
+  animation: archNodeSync 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes baArrowNudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(3px); }
+}
+.ba-arrow-nudge {
+  animation: baArrowNudge 2.1s ease-in-out infinite;
 }
 
 /* === Contact Compose Window Micro-Animation === */

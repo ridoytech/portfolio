@@ -523,7 +523,7 @@ export default async function ProjectDetailPage({
                             {step}
                           </div>
                           {i < flow.length - 1 && (
-                            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#9c9a92]" />
+                            <ArrowRight className="ba-arrow-nudge h-3.5 w-3.5 shrink-0 text-[#9c9a92]" />
                           )}
                         </div>
                       ))}
@@ -593,7 +593,7 @@ export default async function ProjectDetailPage({
                       )}
                       {cs.architecture && (
                         <div className="mt-4">
-                          <ArchitectureDiagram data={cs.architecture} />
+                          <ArchitectureDiagram data={cs.architecture} accentColor={accent.hex} />
                         </div>
                       )}
                     </div>

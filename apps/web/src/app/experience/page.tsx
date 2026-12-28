@@ -6,9 +6,9 @@ import { fetchPortfolio } from '@/lib/api';
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'Experience & Education',
+  title: 'Experience & Skills — Irfan Hasan (Hridoy)',
   description:
-    'Career timeline, engineering leadership, full-stack delivery history, and technical stack of Irfan Hasan.',
+    'Career experience, Junior Software Developer role at SETS Tech, education, and full-stack technical skills of Irfan Hasan (Hridoy).',
   alternates: { canonical: '/experience' },
 };
 

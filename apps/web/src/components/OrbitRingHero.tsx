@@ -119,7 +119,7 @@ export default function OrbitRingHero({ portraitUrl, ownerName }: OrbitProps) {
       <div className="pointer-events-none relative z-10 flex h-full w-full items-end justify-center">
         <img
           src={portraitUrl}
-          alt={`${ownerName} portrait`}
+          alt={`${ownerName} (Hridoy) — Junior Software Developer portrait`}
           className="h-full max-h-[502px] w-auto select-none object-contain object-bottom mix-blend-multiply [filter:contrast(1.06)]"
           style={{
             WebkitMaskImage:

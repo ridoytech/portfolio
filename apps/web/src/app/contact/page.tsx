@@ -7,9 +7,9 @@ import { fetchPortfolio } from '@/lib/api';
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'Contact',
+  title: 'Contact Irfan Hasan (Hridoy)',
   description:
-    'Get in touch with Irfan Hasan for full-stack software engineering, Next.js + NestJS platforms, applied AI projects, or engineering roles.',
+    'Contact Irfan Hasan (Hridoy), Junior Software Developer at SETS Tech, Dhaka, Bangladesh. Email ridoy101090@gmail.com, WhatsApp, or send a direct message.',
   alternates: { canonical: '/contact' },
 };
 

@@ -1,0 +1,29 @@
+# Irfan Hasan (Hridoy)
+
+> Official portfolio of Irfan Hasan (also known as Hridoy / @ridoytech), Junior Software Developer at SETS Tech (https://setstech.co.uk/), based in Dhaka, Bangladesh.
+
+## Summary
+- Name: Irfan Hasan (Hridoy)
+- Role: Junior Software Developer at SETS Tech
+- Location: Dhaka, Bangladesh (Remote · Global)
+- Website: https://irfanhasan.xyz
+- GitHub: https://github.com/ridoytech
+- Email: ridoy101090@gmail.com
+- Core Stack: Next.js, React, TypeScript, Node.js, NestJS, PostgreSQL, Supabase, Prisma, Redis, PHP, Laravel, MySQL, MongoDB, Docker, Git, Applied AI (RAG, pgvector)
+
+## Key Pages
+- Home: https://irfanhasan.xyz/
+- Projects & Case Studies: https://irfanhasan.xyz/projects
+- Experience & Skills: https://irfanhasan.xyz/experience
+- Engineering Blog: https://irfanhasan.xyz/blog
+- About Irfan Hasan: https://irfanhasan.xyz/about
+- Contact: https://irfanhasan.xyz/contact
+
+## Commercial Projects (Contributed as Team Developer)
+- Mountenna Edu: https://mountennaedu.co.uk/ (https://irfanhasan.xyz/projects/mountenna-edu)
+- Stonebridge Legal Solutions: https://stonebridgelegal.co.uk/ (https://irfanhasan.xyz/projects/stonebridge-legal)
+- MBS Builders Ltd: https://mbsbuildersltd.com/ (https://irfanhasan.xyz/projects/mbs-builders-ltd)
+- BD Minority Lawyers Forum: https://bdminoritylawyersforum.com/ (https://irfanhasan.xyz/projects/bd-minority-lawyers-forum)
+- Off The Boat IT: https://offtheboat.co.uk/ (https://irfanhasan.xyz/projects/off-the-boat-it)
+- Madison Bloom Constructions: https://madisonbloomconstructions.co.uk/ (https://irfanhasan.xyz/projects/madison-bloom)
+- SoBha Restaurant: https://sobharestaurant.co.uk/ (https://irfanhasan.xyz/projects/sobha-restaurant)

@@ -7,9 +7,9 @@ import { fetchPortfolio } from '@/lib/api';
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'Projects & Case Studies',
+  title: 'Projects & Case Studies by Irfan Hasan (Hridoy)',
   description:
-    'Selected commercial web platforms, NestJS backends, multi-tenant SaaS apps, and applied AI engineering case studies by Irfan Hasan.',
+    'Commercial web platforms, NestJS backends, and full-stack case studies contributed to by Irfan Hasan (Hridoy), Junior Software Developer at SETS Tech.',
   alternates: { canonical: '/projects' },
 };
 

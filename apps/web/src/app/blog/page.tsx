@@ -7,9 +7,9 @@ import { fetchPortfolio } from '@/lib/api';
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'Engineering Notes & Blog',
+  title: 'Engineering Notes & Blog by Irfan Hasan (Hridoy)',
   description:
-    'Practical technical essays on Next.js, NestJS multi-tenancy, PostgreSQL, pgvector hybrid RAG, and calm editorial UI engineering.',
+    'Technical articles by Irfan Hasan (Hridoy) on Next.js, NestJS multi-tenancy, PostgreSQL, pgvector hybrid RAG, and editorial UI engineering.',
   alternates: { canonical: '/blog' },
 };
 

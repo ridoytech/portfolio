@@ -10,7 +10,6 @@ import {
   Briefcase,
   Check,
   Database,
-  ExternalLink,
   Eye,
   EyeOff,
   FileText,
@@ -36,8 +35,14 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
-import BrandLogo, { HridoyMark } from './BrandLogo';
+import BrandLogo from './BrandLogo';
 import BlogCoverVisual from './BlogCoverVisual';
+import {
+  DeleteConfirmModal,
+  MultiImageManager,
+  RichTextEditor,
+  getTechBadgeStyle,
+} from './AdminHelpers';
 import { API_BASE_URL } from '@/lib/api';
 import { DEFAULT_PORTFOLIO } from '@/lib/default-data';
 import type { PortfolioPayload, InquiryItem } from '@/lib/types';
@@ -263,12 +268,14 @@ export default function AdminDashboardClient() {
   const [settingsForm, setSettingsForm] = useState<Record<string, any>>(DEFAULT_PORTFOLIO.site_settings);
   const [savingSettings, setSavingSettings] = useState(false);
 
-  // Generic Slide-Over Create/Edit Drawer
+  // Generic Dedicated Full-Page Create/Edit Editor + Custom Delete Modal
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerCollection, setDrawerCollection] = useState<string>('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Record<string, any>>({});
   const [savingDraft, setSavingDraft] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{ collection: string; id: string; label: string } | null>(null);
+  const [deletingItem, setDeletingItem] = useState(false);
 
   const notify = (msg: string, kind: 'ok' | 'err' = 'ok') => {
     setToast({ msg, kind });
@@ -621,22 +628,29 @@ export default function AdminDashboardClient() {
     setSavingDraft(false);
   };
 
-  const handleDelete = async (collection: string, id: string, label?: string) => {
-    if (!window.confirm(`Delete "${label || 'this item'}"? This updates the live site immediately.`)) return;
+  const handleDelete = (collection: string, id: string, label?: string) => {
+    setDeleteTarget({ collection, id, label: label || 'this item' });
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeletingItem(true);
     try {
       const res = USE_NEST
-        ? await fetch(`${API_BASE_URL}/${collection}/${id}`, {
+        ? await fetch(`${API_BASE_URL}/${deleteTarget.collection}/${deleteTarget.id}`, {
             method: 'DELETE',
             headers: { Authorization: `Bearer ${token}` },
           })
-        : await supaMutate(`${collection}?id=eq.${encodeURIComponent(id)}`, 'DELETE');
+        : await supaMutate(`${deleteTarget.collection}?id=eq.${encodeURIComponent(deleteTarget.id)}`, 'DELETE');
       if (!res.ok) throw new Error('Delete failed');
+      setDeleteTarget(null);
       notify('Deleted from database.');
       fetch('/api/revalidate', { method: 'POST' }).catch(() => {});
       await loadData(token);
     } catch {
       notify('Could not delete item.', 'err');
     }
+    setDeletingItem(false);
   };
 
   const handleUpdateInquiryStatus = async (id: string, status: string) => {
@@ -685,103 +699,41 @@ export default function AdminDashboardClient() {
     return list.filter((item) => JSON.stringify(item).toLowerCase().includes(q));
   };
 
-  // === LOGIN SCREEN (Editorial Split-Screen Studio CMS) ===
+  // === LOGIN SCREEN (Fresh Minimalist Centered Editorial Portal) ===
   if (!token) {
     return (
-      <div className="grid min-h-screen w-full bg-[#ffffff] lg:grid-cols-12">
-        {/* Left Dark Teal-Obsidian Showcase Panel */}
-        <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0d2424] via-[#0a1c1e] to-[#061213] p-12 text-white lg:col-span-6 lg:flex xl:p-16">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#0d9488]/25 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 left-8 h-72 w-72 rounded-full bg-[#2563eb]/20 blur-3xl"
-          />
+      <div
+        className="flex min-h-screen w-full flex-col items-center justify-center bg-[#fafaf8] px-5 py-10"
+        style={{
+          backgroundImage:
+            'radial-gradient(rgba(17,17,16,0.06) 1px, transparent 1px)',
+          backgroundSize: '24px 24px',
+        }}
+      >
+        <div className="w-full max-w-[440px]">
+          <div className="mb-8 flex justify-center">
+            <Link href="/" className="transition-opacity hover:opacity-80">
+              <BrandLogo layout="stacked" />
+            </Link>
+          </div>
 
-          <div className="relative flex items-center justify-between">
-            <Link href="/" className="inline-flex items-center gap-2.5 text-white transition-opacity hover:opacity-85">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/10">
-                <HridoyMark className="h-6 w-6 text-white" />
+          <div className="rounded-[30px] border border-[#e3e0d8] bg-white p-8 shadow-[0_2px_6px_rgba(17,17,16,0.04),0_26px_54px_-22px_rgba(17,17,16,0.16)] sm:p-10">
+            <div className="text-center">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#e7e5df] bg-[#fafaf8] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#5f5e59]">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                Admin Portal
               </span>
-              <span className="text-[15px] font-semibold uppercase tracking-[0.28em]">HRIDOY</span>
-            </Link>
-            <span className="inline-flex items-center gap-2 rounded-full border border-teal-400/25 bg-teal-400/10 px-3.5 py-1 text-[11.5px] font-semibold text-teal-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#0d9488]" />
-              Studio CMS
-            </span>
-          </div>
-
-          <div className="relative max-w-lg">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-teal-300/90">
-              irfanhasan.xyz
-            </p>
-            <h1 className="font-editorial mt-3 text-[54px] leading-[1.02] tracking-[-0.02em] text-white xl:text-[62px]">
-              Manage your portfolio, <span className="italic text-teal-300">live.</span>
-            </h1>
-            <p className="mt-5 text-[15.5px] leading-relaxed text-[#b9cecd]">
-              Edit projects, upload cover mockups, publish engineering notes, update contact details, and reply to inquiries — synced instantly to Supabase PostgreSQL.
-            </p>
-
-            <div className="mt-9 grid grid-cols-3 gap-3.5">
-              {[
-                { label: 'Live Projects', value: activeProjects.length },
-                { label: 'Blog Notes', value: portfolio.blog_posts.length },
-                { label: 'Skills Groups', value: portfolio.skill_categories.length },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3.5 backdrop-blur-sm"
-                >
-                  <p className="font-editorial text-[34px] leading-none text-white">{stat.value}</p>
-                  <p className="mt-1.5 text-[11.5px] text-teal-100/75">{stat.label}</p>
-                </div>
-              ))}
+              <h1 className="font-editorial mt-4 text-[42px] leading-none text-[#111110]">
+                Sign in to <span className="italic">Studio</span>
+              </h1>
+              <p className="mt-2.5 text-[13.5px] leading-relaxed text-[#6a6861]">
+                Manage projects, case studies, images, blog notes, and profile settings.
+              </p>
             </div>
-          </div>
 
-          <div className="relative flex flex-wrap items-center gap-5 text-[12px] text-teal-100/70">
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 text-teal-400" />
-              Supabase Auth + RLS
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Database className="h-4 w-4 text-teal-400" />
-              Instant ISR Revalidation
-            </span>
-          </div>
-        </div>
-
-        {/* Right Crisp White Sign-In Form */}
-        <div className="flex flex-col justify-between bg-[#ffffff] px-6 py-10 sm:px-12 lg:col-span-6 lg:px-16 xl:px-24">
-          <div className="flex items-center justify-between">
-            <div className="lg:hidden">
-              <BrandLogo layout="inline" />
-            </div>
-            <Link
-              href="/"
-              className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#e3e0d8] bg-white px-4 py-1.5 text-[12.5px] font-medium text-[#5f5e59] transition-colors hover:border-[#111110] hover:text-[#111110]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Back to site
-            </Link>
-          </div>
-
-          <div className="mx-auto my-12 w-full max-w-[400px]">
-            <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[#99f6e4] bg-[#f0fdfa] text-[#0f766e]">
-              <Lock className="h-5 w-5" />
-            </div>
-            <h2 className="font-editorial mt-5 text-[46px] leading-[1.02] text-[#111110]">
-              Welcome <span className="italic">back.</span>
-            </h2>
-            <p className="mt-2.5 text-[14.5px] leading-relaxed text-[#5f5e59]">
-              Sign in with your Supabase admin account to edit projects, images, blog posts, and profile settings.
-            </p>
-
-            <form onSubmit={handleLogin} className="mt-8 space-y-4">
+            <form onSubmit={handleLogin} className="mt-7 space-y-4">
               <div>
-                <label className="mb-1.5 block text-[12.5px] font-semibold text-[#2c2b28]">
+                <label className="mb-1.5 block text-[12px] font-semibold text-[#3b3a36]">
                   Admin Email
                 </label>
                 <div className="relative">
@@ -792,13 +744,13 @@ export default function AdminDashboardClient() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="ridoy101090@gmail.com"
-                    className="w-full rounded-xl border border-[#dfdCD3] bg-[#fafaf8] py-3 pl-10 pr-4 text-[14px] text-[#111110] outline-none transition-all focus:border-[#0d9488] focus:bg-white focus:ring-4 focus:ring-[#0d9488]/10"
+                    className="w-full rounded-xl border border-[#dfdcd3] bg-[#fafaf8] py-3 pl-10 pr-4 text-[14px] text-[#111110] outline-none transition-all focus:border-[#111110] focus:bg-white focus:ring-4 focus:ring-[#111110]/5"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[12.5px] font-semibold text-[#2c2b28]">
+                <label className="mb-1.5 block text-[12px] font-semibold text-[#3b3a36]">
                   Password
                 </label>
                 <div className="relative">
@@ -809,7 +761,7 @@ export default function AdminDashboardClient() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
-                    className="w-full rounded-xl border border-[#dfdCD3] bg-[#fafaf8] py-3 pl-10 pr-11 text-[14px] text-[#111110] outline-none transition-all focus:border-[#0d9488] focus:bg-white focus:ring-4 focus:ring-[#0d9488]/10"
+                    className="w-full rounded-xl border border-[#dfdcd3] bg-[#fafaf8] py-3 pl-10 pr-11 text-[14px] text-[#111110] outline-none transition-all focus:border-[#111110] focus:bg-white focus:ring-4 focus:ring-[#111110]/5"
                   />
                   <button
                     type="button"
@@ -831,18 +783,28 @@ export default function AdminDashboardClient() {
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0d9488] px-6 py-3.5 text-[14px] font-semibold text-white shadow-[0_14px_26px_-12px_rgba(13,148,136,0.65)] transition-all hover:-translate-y-0.5 hover:bg-[#0f766e] disabled:opacity-60"
+                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#111110] px-6 py-3.5 text-[14px] font-semibold text-white shadow-[0_14px_26px_-12px_rgba(17,17,16,0.45)] transition-all hover:-translate-y-0.5 hover:bg-[#2a2a28] disabled:opacity-60"
               >
-                {loading ? 'Signing in...' : 'Sign in to Studio'}
+                {loading ? 'Signing in...' : 'Sign in'}
                 <ArrowUpRight className="h-4 w-4" />
               </button>
             </form>
+
+            <div className="mt-6 flex items-center justify-between border-t border-[#f0eee8] pt-5 text-[12px] text-[#8e8c84]">
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                Supabase Auth
+              </span>
+              <Link href="/" className="inline-flex items-center gap-1 font-semibold text-[#111110] hover:underline">
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Back to site
+              </Link>
+            </div>
           </div>
 
-          <div className="flex items-center justify-between border-t border-[#f0eee8] pt-5 text-[12px] text-[#8e8c84]">
-            <span>Protected by Supabase Auth</span>
-            <span className="font-medium text-[#111110]">irfanhasan.xyz</span>
-          </div>
+          <p className="mt-6 text-center text-[11.5px] text-[#8e8c84]">
+            irfanhasan.xyz · {activeProjects.length} live projects · {portfolio.blog_posts.length} posts
+          </p>
         </div>
       </div>
     );
@@ -911,6 +873,7 @@ export default function AdminDashboardClient() {
                       key={key}
                       type="button"
                       onClick={() => {
+                        setDrawerOpen(false);
                         setTab(key);
                         setSearchQuery('');
                         setMobileNavOpen(false);
@@ -1218,11 +1181,11 @@ export default function AdminDashboardClient() {
                                 <Link
                                   href={`/projects/${p.slug}`}
                                   target="_blank"
-                                  title="Open live page"
-                                  aria-label="Open live page"
+                                  title="View project"
+                                  aria-label="View project"
                                   className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e3dc] text-[#5f5e59] transition-colors hover:border-[#111110] hover:text-[#111110]"
                                 >
-                                  <ExternalLink className="h-3.5 w-3.5" />
+                                  <Eye className="h-3.5 w-3.5" />
                                 </Link>
                               </div>
                             </td>
@@ -1507,7 +1470,7 @@ export default function AdminDashboardClient() {
                         {(p.tech_stack || []).slice(0, 4).map((t: string) => (
                           <span
                             key={t}
-                            className="rounded-md border border-[#e5e3dc] bg-white px-2 py-0.5 text-[10.5px] text-[#5f5e59]"
+                            className={`rounded-md border px-2 py-0.5 text-[10.5px] font-semibold ${getTechBadgeStyle(t)}`}
                           >
                             {t}
                           </span>
@@ -1525,11 +1488,11 @@ export default function AdminDashboardClient() {
                       <Link
                         href={`/projects/${p.slug}`}
                         target="_blank"
-                        title="View live case study"
-                        aria-label="View live case study"
+                        title="View case study"
+                        aria-label="View case study"
                         className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e3dc] text-[#5f5e59] transition-colors hover:border-[#111110] hover:text-[#111110]"
                       >
-                        <ExternalLink className="h-3.5 w-3.5" />
+                        <Eye className="h-3.5 w-3.5" />
                       </Link>
                       <button
                         type="button"
@@ -1557,9 +1520,9 @@ export default function AdminDashboardClient() {
             </div>
           )}
 
-          {/* === BLOG POSTS CARD GRID (with editorial cover diagrams + icon-only actions) === */}
+          {/* === BLOG POSTS CARD GRID (4 cards per row on desktop + cover diagrams + View icon) === */}
           {tab === 'blog_posts' && (
-            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {filteredList(portfolio.blog_posts).map((post) => (
                 <article
                   key={post.id}
@@ -1608,11 +1571,11 @@ export default function AdminDashboardClient() {
                       <Link
                         href={`/blog/${post.slug}`}
                         target="_blank"
-                        title="Open article"
-                        aria-label="Open article"
+                        title="View article"
+                        aria-label="View article"
                         className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e3dc] text-[#5f5e59] transition-colors hover:border-[#111110] hover:text-[#111110]"
                       >
-                        <ExternalLink className="h-3.5 w-3.5" />
+                        <Eye className="h-3.5 w-3.5" />
                       </Link>
                       <button
                         type="button"
@@ -1760,206 +1723,276 @@ export default function AdminDashboardClient() {
         </main>
       </div>
 
-      {/* === RIGHT SLIDE-OVER CREATE / EDIT DRAWER === */}
+      {/* === DEDICATED FULL-PAGE CREATE / EDIT WORKSPACE === */}
       {drawerOpen && (
-        <div className="fixed inset-0 z-[60] flex justify-end bg-black/30 backdrop-blur-[1px]">
-          <form
-            onSubmit={handleSaveDraft}
-            className="flex h-full w-full max-w-xl flex-col bg-white shadow-2xl"
-          >
-            <div className="flex h-16 items-center justify-between border-b border-[#eceae3] px-6">
-              <h2 className="font-editorial text-[30px] leading-none text-[#111110]">
-                {editingId ? 'Edit' : 'Create'} {TAB_META[drawerCollection as TabKey]?.title || 'Item'}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(false)}
-                className="rounded-lg p-1.5 text-[#5f5e59] hover:bg-[#f2f1ed]"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
+        <div className="fixed inset-0 z-[60] flex flex-col bg-[#f6f5f1]">
+          <form onSubmit={handleSaveDraft} className="flex h-full w-full flex-col">
+            {/* Full-Width Sticky Editor Header */}
+            <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-[#e5e3dc] bg-white px-5 lg:px-8">
+              <div className="flex min-w-0 items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#e3e0d8] bg-white px-3.5 py-1.5 text-[12.5px] font-semibold text-[#111110] transition-colors hover:border-[#111110]"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Back
+                </button>
+                <div className="min-w-0 truncate text-[13px] text-[#7c7a72]">
+                  <span className="hidden sm:inline">Admin / {TAB_META[drawerCollection as TabKey]?.title} / </span>
+                  <span className="font-semibold text-[#111110]">
+                    {editingId ? `Edit ${draft.title || draft.job_title || draft.author_name || 'Item'}` : `New ${TAB_META[drawerCollection as TabKey]?.title}`}
+                  </span>
+                </div>
+              </div>
 
-            <div className="flex-1 space-y-4 overflow-y-auto px-6 py-6">
-              {drawerCollection === 'projects' && (
-                <>
-                  <Field label="Cover Image URL" value={draft.cover_image_url} onChange={(v) => setDraft({ ...draft, cover_image_url: v })} placeholder="/images/project-pulseops.jpg or https://..." />
-                  {draft.cover_image_url && (
-                    <div className="overflow-hidden rounded-xl border border-[#eceae3] bg-[#fafaf8]">
-                      <img src={draft.cover_image_url} alt="Cover preview" className="aspect-[16/10] w-full object-cover" />
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  className="hidden rounded-full border border-[#e5e3dc] px-4 py-1.5 text-[12.5px] font-medium text-[#5f5e59] hover:text-[#111110] sm:inline-flex"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingDraft}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#111110] px-5 py-2 text-[12.5px] font-semibold text-white hover:bg-[#2a2a28] disabled:opacity-60"
+                >
+                  <Save className="h-3.5 w-3.5" />
+                  {savingDraft ? 'Saving...' : editingId ? 'Save changes' : 'Create'}
+                </button>
+              </div>
+            </header>
+
+            {/* Full-Page Scrollable 2-Column Workspace */}
+            <div className="flex-1 overflow-y-auto px-5 py-8 lg:px-8">
+              <div className="mx-auto max-w-6xl">
+                <h2 className="font-editorial mb-6 text-[38px] leading-none text-[#111110] md:text-[44px]">
+                  {editingId ? 'Edit' : 'Create'} {TAB_META[drawerCollection as TabKey]?.title || 'Item'}
+                </h2>
+
+                <div className="grid gap-6 lg:grid-cols-12">
+                  {/* Main Content Column */}
+                  <div className="space-y-5 rounded-3xl border border-[#e5e3dc] bg-white p-6 md:p-8 lg:col-span-8">
+                    {drawerCollection === 'projects' && (
+                      <>
+                        <Field label="Title *" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} required />
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <Field label="Slug" value={draft.slug} onChange={(v) => setDraft({ ...draft, slug: v })} placeholder="auto-from-title" />
+                          <Field label="Project Type" value={draft.project_type} onChange={(v) => setDraft({ ...draft, project_type: v })} />
+                          <Field label="Client" value={draft.client_name} onChange={(v) => setDraft({ ...draft, client_name: v })} />
+                          <Field label="Date Range" value={draft.date_range} onChange={(v) => setDraft({ ...draft, date_range: v })} />
+                          <Field label="Status" value={draft.status} onChange={(v) => setDraft({ ...draft, status: v })} />
+                          <Field label="Role" value={draft.role} onChange={(v) => setDraft({ ...draft, role: v })} />
+                        </div>
+                        <RichTextEditor
+                          label="Problem Headline / Summary *"
+                          value={draft.problem_headline || ''}
+                          onChange={(v) => setDraft({ ...draft, problem_headline: v })}
+                          rows={3}
+                          required
+                        />
+                        <RichTextEditor
+                          label="Case Study — In Short"
+                          value={draft.case_study?.in_short || ''}
+                          onChange={(v) => setDraft({ ...draft, case_study: { ...(draft.case_study || {}), in_short: v } })}
+                          rows={4}
+                        />
+                        <RichTextEditor
+                          label="Case Study — My Contribution"
+                          value={draft.case_study?.my_role || ''}
+                          onChange={(v) => setDraft({ ...draft, case_study: { ...(draft.case_study || {}), my_role: v } })}
+                          rows={4}
+                        />
+                        <Field label="Impact Summary" value={draft.impact_summary} onChange={(v) => setDraft({ ...draft, impact_summary: v })} />
+                        <Field label="Tech Stack (comma separated)" value={arrToCsv(draft.tech_stack)} onChange={(v) => setDraft({ ...draft, tech_stack: csvToArr(v) })} />
+                        {(draft.tech_stack || []).length > 0 && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {(draft.tech_stack || []).map((t: string) => (
+                              <span
+                                key={t}
+                                className={`rounded-md border px-2.5 py-0.5 text-[11px] font-semibold ${getTechBadgeStyle(t)}`}
+                              >
+                                {t}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        <Textarea label="Highlights (one per line)" value={arrToLines(draft.highlights)} onChange={(v) => setDraft({ ...draft, highlights: linesToArr(v) })} rows={4} />
+                        <MultiImageManager
+                          images={Array.isArray(draft.case_study?.gallery) ? draft.case_study.gallery : []}
+                          onChange={(gallery) => setDraft({ ...draft, case_study: { ...(draft.case_study || {}), gallery } })}
+                        />
+                      </>
+                    )}
+
+                    {drawerCollection === 'blog_posts' && (
+                      <>
+                        <Field label="Title *" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} required />
+                        <div className="grid gap-4 sm:grid-cols-3">
+                          <Field label="Slug" value={draft.slug} onChange={(v) => setDraft({ ...draft, slug: v })} />
+                          <Field label="Category" value={draft.category} onChange={(v) => setDraft({ ...draft, category: v })} />
+                          <Field label="Read Minutes" type="number" value={draft.read_time_minutes} onChange={(v) => setDraft({ ...draft, read_time_minutes: Number(v) || 5 })} />
+                        </div>
+                        <RichTextEditor label="Excerpt" value={draft.excerpt || ''} onChange={(v) => setDraft({ ...draft, excerpt: v })} rows={3} />
+                        <RichTextEditor label="Content (Markdown editor)" value={draft.content || ''} onChange={(v) => setDraft({ ...draft, content: v })} rows={14} />
+                      </>
+                    )}
+
+                    {drawerCollection === 'experiences' && (
+                      <>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <Field label="Job Title *" value={draft.job_title} onChange={(v) => setDraft({ ...draft, job_title: v })} required />
+                          <Field label="Company Name *" value={draft.company_name} onChange={(v) => setDraft({ ...draft, company_name: v })} required />
+                          <Field label="Location" value={draft.location} onChange={(v) => setDraft({ ...draft, location: v })} />
+                          <Field label="Work Mode" value={draft.work_mode} onChange={(v) => setDraft({ ...draft, work_mode: v })} />
+                          <Field label="Start Date" value={draft.start_date} onChange={(v) => setDraft({ ...draft, start_date: v })} />
+                          <Field label="End Date" value={draft.end_date} onChange={(v) => setDraft({ ...draft, end_date: v })} />
+                        </div>
+                        <RichTextEditor label="Summary" value={draft.summary || ''} onChange={(v) => setDraft({ ...draft, summary: v })} rows={4} />
+                        <Field label="Scope Tags (comma separated)" value={arrToCsv(draft.scope_tags)} onChange={(v) => setDraft({ ...draft, scope_tags: csvToArr(v) })} />
+                        <Textarea label="Responsibilities (one per line)" value={arrToLines(draft.responsibilities)} onChange={(v) => setDraft({ ...draft, responsibilities: linesToArr(v) })} rows={5} />
+                      </>
+                    )}
+
+                    {drawerCollection === 'services' && (
+                      <>
+                        <Field label="Title *" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} required />
+                        <RichTextEditor label="Description *" value={draft.description || ''} onChange={(v) => setDraft({ ...draft, description: v })} required rows={5} />
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <div>
+                            <label className="mb-1.5 block text-[12px] font-medium text-[#5f5e59]">Bento Tier</label>
+                            <select value={draft.layout_tier || 'third'} onChange={(e) => setDraft({ ...draft, layout_tier: e.target.value })} className="w-full rounded-xl border border-[#e2dfd7] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]">
+                              <option value="full">Full Width</option>
+                              <option value="half">Half Width</option>
+                              <option value="third">One Third</option>
+                            </select>
+                          </div>
+                          <Field label="Icon Type" value={draft.illustration_type} onChange={(v) => setDraft({ ...draft, illustration_type: v })} placeholder="ai / fullstack / cms / security" />
+                        </div>
+                      </>
+                    )}
+
+                    {drawerCollection === 'skill_categories' && (
+                      <>
+                        <Field label="Category Name *" value={draft.name} onChange={(v) => setDraft({ ...draft, name: v })} required />
+                        <Textarea label="Primary Skills (comma separated)" value={arrToCsv(draft.primary_skills)} onChange={(v) => setDraft({ ...draft, primary_skills: csvToArr(v) })} rows={3} />
+                        <Textarea label="Secondary Skills (comma separated)" value={arrToCsv(draft.secondary_skills)} onChange={(v) => setDraft({ ...draft, secondary_skills: csvToArr(v) })} rows={3} />
+                      </>
+                    )}
+
+                    {drawerCollection === 'testimonials' && (
+                      <>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <Field label="Author Name *" value={draft.author_name} onChange={(v) => setDraft({ ...draft, author_name: v })} required />
+                          <Field label="Initials" value={draft.initials} onChange={(v) => setDraft({ ...draft, initials: v })} />
+                          <Field label="Role Title" value={draft.role_title} onChange={(v) => setDraft({ ...draft, role_title: v })} />
+                          <Field label="Company" value={draft.company_name} onChange={(v) => setDraft({ ...draft, company_name: v })} />
+                        </div>
+                        <RichTextEditor label="Highlight Quote *" value={draft.highlight_quote || ''} onChange={(v) => setDraft({ ...draft, highlight_quote: v })} required rows={3} />
+                        <RichTextEditor label="Full Quote" value={draft.full_quote || ''} onChange={(v) => setDraft({ ...draft, full_quote: v })} rows={5} />
+                        <Field label="Linked Project Slug" value={draft.linked_project_slug} onChange={(v) => setDraft({ ...draft, linked_project_slug: v })} />
+                      </>
+                    )}
+
+                    {drawerCollection === 'education' && (
+                      <>
+                        <Field label="Degree *" value={draft.degree} onChange={(v) => setDraft({ ...draft, degree: v })} required />
+                        <Field label="Institution *" value={draft.institution} onChange={(v) => setDraft({ ...draft, institution: v })} required />
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <Field label="Dates" value={draft.dates} onChange={(v) => setDraft({ ...draft, dates: v })} />
+                          <Field label="Grade" value={draft.grade} onChange={(v) => setDraft({ ...draft, grade: v })} />
+                        </div>
+                        <RichTextEditor label="Details" value={draft.details || ''} onChange={(v) => setDraft({ ...draft, details: v })} rows={4} />
+                      </>
+                    )}
+
+                    {drawerCollection === 'research_items' && (
+                      <>
+                        <Field label="Title *" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} required />
+                        <RichTextEditor label="Description *" value={draft.description || ''} onChange={(v) => setDraft({ ...draft, description: v })} required rows={5} />
+                      </>
+                    )}
+
+                    {drawerCollection === 'faqs' && (
+                      <>
+                        <Field label="Question *" value={draft.question} onChange={(v) => setDraft({ ...draft, question: v })} required />
+                        <RichTextEditor label="Answer *" value={draft.answer || ''} onChange={(v) => setDraft({ ...draft, answer: v })} required rows={5} />
+                      </>
+                    )}
+                  </div>
+
+                  {/* Sticky Right Sidebar: Media, Links & Publishing */}
+                  <div className="space-y-5 lg:col-span-4">
+                    {(drawerCollection === 'projects' || drawerCollection === 'blog_posts') && (
+                      <div className="rounded-3xl border border-[#e5e3dc] bg-white p-6">
+                        <h3 className="mb-4 text-[14px] font-semibold text-[#111110]">Cover Media</h3>
+                        <Field
+                          label="Cover Image URL"
+                          value={draft.cover_image_url}
+                          onChange={(v) => setDraft({ ...draft, cover_image_url: v })}
+                          placeholder="/images/projects/... or https://..."
+                        />
+                        {draft.cover_image_url ? (
+                          <div className="mt-3 overflow-hidden rounded-2xl border border-[#eceae3] bg-[#fafaf8]">
+                            <img src={draft.cover_image_url} alt="Cover preview" className="aspect-[16/10] w-full object-cover object-top" />
+                          </div>
+                        ) : (
+                          <div className="mt-3 flex aspect-[16/10] items-center justify-center rounded-2xl border border-dashed border-[#d8d5cc] bg-[#fafaf8] text-[12px] text-[#8e8c84]">
+                            Image preview appears here
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {drawerCollection === 'projects' && (
+                      <div className="space-y-4 rounded-3xl border border-[#e5e3dc] bg-white p-6">
+                        <h3 className="text-[14px] font-semibold text-[#111110]">Links &amp; Flags</h3>
+                        <Field label="Live URL" value={draft.live_url} onChange={(v) => setDraft({ ...draft, live_url: v })} placeholder="https://..." />
+                        <Field label="GitHub URL" value={draft.github_url} onChange={(v) => setDraft({ ...draft, github_url: v })} placeholder="Leave empty if private" />
+                        <div className="space-y-2.5 border-t border-[#f0eee8] pt-3 text-[13px]">
+                          <label className="flex items-center gap-2.5"><input type="checkbox" checked={Boolean(draft.featured_on_home)} onChange={(e) => setDraft({ ...draft, featured_on_home: e.target.checked })} /> Featured on home</label>
+                          <label className="flex items-center gap-2.5"><input type="checkbox" checked={Boolean(draft.is_open_source)} onChange={(e) => setDraft({ ...draft, is_open_source: e.target.checked })} /> Open source</label>
+                          <label className="flex items-center gap-2.5"><input type="checkbox" checked={Boolean(draft.is_ai_featured)} onChange={(e) => setDraft({ ...draft, is_ai_featured: e.target.checked })} /> Applied AI featured</label>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="space-y-4 rounded-3xl border border-[#e5e3dc] bg-white p-6">
+                      <h3 className="text-[14px] font-semibold text-[#111110]">Publishing</h3>
+                      {drawerCollection === 'blog_posts' && (
+                        <div className="space-y-2.5 text-[13px]">
+                          <label className="flex items-center gap-2.5"><input type="checkbox" checked={draft.is_published !== false} onChange={(e) => setDraft({ ...draft, is_published: e.target.checked })} /> Published live</label>
+                          <label className="flex items-center gap-2.5"><input type="checkbox" checked={Boolean(draft.featured_on_home)} onChange={(e) => setDraft({ ...draft, featured_on_home: e.target.checked })} /> Featured on home</label>
+                        </div>
+                      )}
+                      {drawerCollection === 'experiences' && (
+                        <label className="flex items-center gap-2.5 text-[13px]"><input type="checkbox" checked={Boolean(draft.is_current)} onChange={(e) => setDraft({ ...draft, is_current: e.target.checked })} /> Current role</label>
+                      )}
+                      <Field
+                        label="Display Order"
+                        type="number"
+                        value={draft.display_order ?? 1}
+                        onChange={(v) => setDraft({ ...draft, display_order: Number(v) || 1 })}
+                      />
                     </div>
-                  )}
-                  <Field label="Title *" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} required />
-                  <div className="grid grid-cols-2 gap-3">
-                    <Field label="Slug" value={draft.slug} onChange={(v) => setDraft({ ...draft, slug: v })} placeholder="auto-from-title" />
-                    <Field label="Project Type" value={draft.project_type} onChange={(v) => setDraft({ ...draft, project_type: v })} />
-                    <Field label="Client" value={draft.client_name} onChange={(v) => setDraft({ ...draft, client_name: v })} />
-                    <Field label="Date Range" value={draft.date_range} onChange={(v) => setDraft({ ...draft, date_range: v })} />
-                    <Field label="Status" value={draft.status} onChange={(v) => setDraft({ ...draft, status: v })} />
-                    <Field label="Role" value={draft.role} onChange={(v) => setDraft({ ...draft, role: v })} />
                   </div>
-                  <Textarea label="Problem Headline *" value={draft.problem_headline} onChange={(v) => setDraft({ ...draft, problem_headline: v })} required />
-                  <Textarea
-                    label="Case Study — In Short"
-                    value={draft.case_study?.in_short || ''}
-                    onChange={(v) => setDraft({ ...draft, case_study: { ...(draft.case_study || {}), in_short: v } })}
-                    rows={3}
-                  />
-                  <Textarea
-                    label="Case Study — My Contribution"
-                    value={draft.case_study?.my_role || ''}
-                    onChange={(v) => setDraft({ ...draft, case_study: { ...(draft.case_study || {}), my_role: v } })}
-                    rows={3}
-                  />
-                  <Field label="Impact Summary" value={draft.impact_summary} onChange={(v) => setDraft({ ...draft, impact_summary: v })} />
-                  <Field label="Tech Stack (comma separated)" value={arrToCsv(draft.tech_stack)} onChange={(v) => setDraft({ ...draft, tech_stack: csvToArr(v) })} />
-                  <Textarea label="Highlights (one per line)" value={arrToLines(draft.highlights)} onChange={(v) => setDraft({ ...draft, highlights: linesToArr(v) })} rows={3} />
-                  <div className="grid grid-cols-2 gap-3">
-                    <Field label="Live URL" value={draft.live_url} onChange={(v) => setDraft({ ...draft, live_url: v })} />
-                    <Field label="GitHub URL" value={draft.github_url} onChange={(v) => setDraft({ ...draft, github_url: v })} />
-                  </div>
-                  <div className="flex flex-wrap gap-5 pt-2 text-[13px]">
-                    <label className="inline-flex items-center gap-2"><input type="checkbox" checked={Boolean(draft.featured_on_home)} onChange={(e) => setDraft({ ...draft, featured_on_home: e.target.checked })} /> Featured on home</label>
-                    <label className="inline-flex items-center gap-2"><input type="checkbox" checked={Boolean(draft.is_open_source)} onChange={(e) => setDraft({ ...draft, is_open_source: e.target.checked })} /> Open source</label>
-                    <label className="inline-flex items-center gap-2"><input type="checkbox" checked={Boolean(draft.is_ai_featured)} onChange={(e) => setDraft({ ...draft, is_ai_featured: e.target.checked })} /> Applied AI featured</label>
-                  </div>
-                </>
-              )}
-
-              {drawerCollection === 'blog_posts' && (
-                <>
-                  <Field label="Cover Image URL" value={draft.cover_image_url} onChange={(v) => setDraft({ ...draft, cover_image_url: v })} placeholder="https://... or /images/..." />
-                  {draft.cover_image_url && (
-                    <div className="overflow-hidden rounded-xl border border-[#eceae3] bg-[#fafaf8]">
-                      <img src={draft.cover_image_url} alt="Cover preview" className="aspect-[16/9] w-full object-cover" />
-                    </div>
-                  )}
-                  <Field label="Title *" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} required />
-                  <div className="grid grid-cols-3 gap-3">
-                    <Field label="Slug" value={draft.slug} onChange={(v) => setDraft({ ...draft, slug: v })} />
-                    <Field label="Category" value={draft.category} onChange={(v) => setDraft({ ...draft, category: v })} />
-                    <Field label="Read Minutes" type="number" value={draft.read_time_minutes} onChange={(v) => setDraft({ ...draft, read_time_minutes: Number(v) || 5 })} />
-                  </div>
-                  <Textarea label="Excerpt" value={draft.excerpt} onChange={(v) => setDraft({ ...draft, excerpt: v })} rows={2} />
-                  <Textarea label="Content (Markdown headings supported)" value={draft.content} onChange={(v) => setDraft({ ...draft, content: v })} rows={10} />
-                  <div className="flex gap-5 text-[13px]">
-                    <label className="inline-flex items-center gap-2"><input type="checkbox" checked={draft.is_published !== false} onChange={(e) => setDraft({ ...draft, is_published: e.target.checked })} /> Published</label>
-                    <label className="inline-flex items-center gap-2"><input type="checkbox" checked={Boolean(draft.featured_on_home)} onChange={(e) => setDraft({ ...draft, featured_on_home: e.target.checked })} /> Featured on home</label>
-                  </div>
-                </>
-              )}
-
-              {drawerCollection === 'experiences' && (
-                <>
-                  <Field label="Job Title *" value={draft.job_title} onChange={(v) => setDraft({ ...draft, job_title: v })} required />
-                  <Field label="Company Name *" value={draft.company_name} onChange={(v) => setDraft({ ...draft, company_name: v })} required />
-                  <div className="grid grid-cols-2 gap-3">
-                    <Field label="Location" value={draft.location} onChange={(v) => setDraft({ ...draft, location: v })} />
-                    <Field label="Work Mode" value={draft.work_mode} onChange={(v) => setDraft({ ...draft, work_mode: v })} />
-                    <Field label="Start Date" value={draft.start_date} onChange={(v) => setDraft({ ...draft, start_date: v })} />
-                    <Field label="End Date" value={draft.end_date} onChange={(v) => setDraft({ ...draft, end_date: v })} />
-                  </div>
-                  <Textarea label="Summary" value={draft.summary} onChange={(v) => setDraft({ ...draft, summary: v })} />
-                  <Field label="Scope Tags (comma separated)" value={arrToCsv(draft.scope_tags)} onChange={(v) => setDraft({ ...draft, scope_tags: csvToArr(v) })} />
-                  <Textarea label="Responsibilities (one per line)" value={arrToLines(draft.responsibilities)} onChange={(v) => setDraft({ ...draft, responsibilities: linesToArr(v) })} rows={4} />
-                  <label className="inline-flex items-center gap-2 text-[13px]"><input type="checkbox" checked={Boolean(draft.is_current)} onChange={(e) => setDraft({ ...draft, is_current: e.target.checked })} /> Current role</label>
-                </>
-              )}
-
-              {drawerCollection === 'services' && (
-                <>
-                  <Field label="Title *" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} required />
-                  <Textarea label="Description *" value={draft.description} onChange={(v) => setDraft({ ...draft, description: v })} required rows={4} />
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="mb-1.5 block text-[12px] font-medium text-[#5f5e59]">Bento Tier</label>
-                      <select value={draft.layout_tier || 'third'} onChange={(e) => setDraft({ ...draft, layout_tier: e.target.value })} className="w-full rounded-xl border border-[#e2dfd7] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]">
-                        <option value="full">Full Width</option>
-                        <option value="half">Half Width</option>
-                        <option value="third">One Third</option>
-                      </select>
-                    </div>
-                    <Field label="Icon Type" value={draft.illustration_type} onChange={(v) => setDraft({ ...draft, illustration_type: v })} placeholder="ai / fullstack / cms / security" />
-                  </div>
-                </>
-              )}
-
-              {drawerCollection === 'skill_categories' && (
-                <>
-                  <Field label="Category Name *" value={draft.name} onChange={(v) => setDraft({ ...draft, name: v })} required />
-                  <Textarea label="Primary Skills (comma separated)" value={arrToCsv(draft.primary_skills)} onChange={(v) => setDraft({ ...draft, primary_skills: csvToArr(v) })} rows={2} />
-                  <Textarea label="Secondary Skills (comma separated)" value={arrToCsv(draft.secondary_skills)} onChange={(v) => setDraft({ ...draft, secondary_skills: csvToArr(v) })} rows={2} />
-                </>
-              )}
-
-              {drawerCollection === 'testimonials' && (
-                <>
-                  <div className="grid grid-cols-2 gap-3">
-                    <Field label="Author Name *" value={draft.author_name} onChange={(v) => setDraft({ ...draft, author_name: v })} required />
-                    <Field label="Initials" value={draft.initials} onChange={(v) => setDraft({ ...draft, initials: v })} />
-                    <Field label="Role Title" value={draft.role_title} onChange={(v) => setDraft({ ...draft, role_title: v })} />
-                    <Field label="Company" value={draft.company_name} onChange={(v) => setDraft({ ...draft, company_name: v })} />
-                  </div>
-                  <Textarea label="Highlight Quote *" value={draft.highlight_quote} onChange={(v) => setDraft({ ...draft, highlight_quote: v })} required rows={2} />
-                  <Textarea label="Full Quote" value={draft.full_quote} onChange={(v) => setDraft({ ...draft, full_quote: v })} rows={4} />
-                  <Field label="Linked Project Slug" value={draft.linked_project_slug} onChange={(v) => setDraft({ ...draft, linked_project_slug: v })} />
-                </>
-              )}
-
-              {drawerCollection === 'education' && (
-                <>
-                  <Field label="Degree *" value={draft.degree} onChange={(v) => setDraft({ ...draft, degree: v })} required />
-                  <Field label="Institution *" value={draft.institution} onChange={(v) => setDraft({ ...draft, institution: v })} required />
-                  <div className="grid grid-cols-2 gap-3">
-                    <Field label="Dates" value={draft.dates} onChange={(v) => setDraft({ ...draft, dates: v })} />
-                    <Field label="Grade" value={draft.grade} onChange={(v) => setDraft({ ...draft, grade: v })} />
-                  </div>
-                  <Textarea label="Details" value={draft.details} onChange={(v) => setDraft({ ...draft, details: v })} />
-                </>
-              )}
-
-              {drawerCollection === 'research_items' && (
-                <>
-                  <Field label="Title *" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} required />
-                  <Textarea label="Description *" value={draft.description} onChange={(v) => setDraft({ ...draft, description: v })} required rows={4} />
-                </>
-              )}
-
-              {drawerCollection === 'faqs' && (
-                <>
-                  <Field label="Question *" value={draft.question} onChange={(v) => setDraft({ ...draft, question: v })} required />
-                  <Textarea label="Answer *" value={draft.answer} onChange={(v) => setDraft({ ...draft, answer: v })} required rows={4} />
-                </>
-              )}
-
-              <Field
-                label="Display Order"
-                type="number"
-                value={draft.display_order ?? 1}
-                onChange={(v) => setDraft({ ...draft, display_order: Number(v) || 1 })}
-              />
-            </div>
-
-            <div className="flex items-center justify-end gap-3 border-t border-[#eceae3] px-6 py-4">
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(false)}
-                className="rounded-full border border-[#e5e3dc] px-5 py-2 text-[13px] font-medium text-[#5f5e59] hover:text-[#111110]"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={savingDraft}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#111110] px-6 py-2 text-[13px] font-medium text-white hover:bg-[#2a2a28] disabled:opacity-60"
-              >
-                <Save className="h-3.5 w-3.5" />
-                {savingDraft ? 'Saving...' : editingId ? 'Save changes' : 'Create'}
-              </button>
+                </div>
+              </div>
             </div>
           </form>
         </div>
       )}
+
+      {/* Custom Delete Confirmation Modal (replaces browser alert/confirm) */}
+      <DeleteConfirmModal
+        open={Boolean(deleteTarget)}
+        label={deleteTarget?.label || ''}
+        deleting={deletingItem}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

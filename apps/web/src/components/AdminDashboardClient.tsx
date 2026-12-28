@@ -38,9 +38,11 @@ import {
 import BrandLogo from './BrandLogo';
 import BlogCoverVisual from './BlogCoverVisual';
 import {
+  CoverImagePicker,
   DeleteConfirmModal,
   MultiImageManager,
   RichTextEditor,
+  TechStackPicker,
   getTechBadgeStyle,
 } from './AdminHelpers';
 import { API_BASE_URL } from '@/lib/api';
@@ -1020,8 +1022,10 @@ export default function AdminDashboardClient() {
           </div>
         </header>
 
-        {/* FULL-WIDTH WORKSPACE BODY */}
+        {/* FULL-WIDTH WORKSPACE BODY (Sidebar + Top bar ALWAYS visible!) */}
         <main className="flex-1 px-5 py-7 lg:px-8">
+          {!drawerOpen && (
+          <>
           {/* Page Header */}
           <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -1720,270 +1724,266 @@ export default function AdminDashboardClient() {
               )}
             </div>
           )}
+          </>
+          )}
+
+          {/* === INLINE ADD / EDIT WORKSPACE (Sidebar & Top Bar remain visible!) === */}
+          {drawerOpen && (
+            <form onSubmit={handleSaveDraft} className="space-y-6">
+              {/* Inline Editor Header */}
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e5e3dc] bg-white px-5 py-4">
+                <div className="flex min-w-0 items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setDrawerOpen(false)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#e3e0d8] bg-[#fafaf8] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#111110] transition-colors hover:border-[#111110]"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    Back
+                  </button>
+                  <div className="min-w-0 truncate">
+                    <p className="text-[11.5px] text-[#7c7a72]">
+                      {TAB_META[drawerCollection as TabKey]?.title} / {editingId ? 'Edit' : 'Create'}
+                    </p>
+                    <h2 className="font-editorial truncate text-[30px] leading-none text-[#111110]">
+                      {editingId
+                        ? draft.title || draft.job_title || draft.author_name || 'Edit Item'
+                        : `New ${TAB_META[drawerCollection as TabKey]?.title || 'Item'}`}
+                    </h2>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setDrawerOpen(false)}
+                    className="rounded-full border border-[#e5e3dc] px-4 py-2 text-[12.5px] font-medium text-[#5f5e59] hover:border-[#111110] hover:text-[#111110]"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingDraft}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#111110] px-5 py-2 text-[12.5px] font-semibold text-white hover:bg-[#2a2a28] disabled:opacity-60"
+                  >
+                    <Save className="h-3.5 w-3.5" />
+                    {savingDraft ? 'Saving...' : editingId ? 'Save changes' : 'Create'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid gap-6 lg:grid-cols-12">
+                {/* Main Content Column */}
+                <div className="space-y-5 rounded-3xl border border-[#e5e3dc] bg-white p-6 md:p-8 lg:col-span-8">
+                  {drawerCollection === 'projects' && (
+                    <>
+                      <Field label="Title *" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} required />
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <Field label="Slug" value={draft.slug} onChange={(v) => setDraft({ ...draft, slug: v })} placeholder="auto-from-title" />
+                        <Field label="Project Type" value={draft.project_type} onChange={(v) => setDraft({ ...draft, project_type: v })} />
+                        <Field label="Client" value={draft.client_name} onChange={(v) => setDraft({ ...draft, client_name: v })} />
+                        <Field label="Date Range" value={draft.date_range} onChange={(v) => setDraft({ ...draft, date_range: v })} />
+                        <Field label="Status" value={draft.status} onChange={(v) => setDraft({ ...draft, status: v })} />
+                        <Field label="Role" value={draft.role} onChange={(v) => setDraft({ ...draft, role: v })} />
+                      </div>
+                      <RichTextEditor
+                        label="Problem Headline / Summary *"
+                        value={draft.problem_headline || ''}
+                        onChange={(v) => setDraft({ ...draft, problem_headline: v })}
+                        rows={3}
+                        required
+                      />
+                      <RichTextEditor
+                        label="Case Study — In Short"
+                        value={draft.case_study?.in_short || ''}
+                        onChange={(v) => setDraft({ ...draft, case_study: { ...(draft.case_study || {}), in_short: v } })}
+                        rows={4}
+                      />
+                      <RichTextEditor
+                        label="Case Study — My Contribution"
+                        value={draft.case_study?.my_role || ''}
+                        onChange={(v) => setDraft({ ...draft, case_study: { ...(draft.case_study || {}), my_role: v } })}
+                        rows={4}
+                      />
+                      <Field label="Impact Summary" value={draft.impact_summary} onChange={(v) => setDraft({ ...draft, impact_summary: v })} />
+                      <TechStackPicker
+                        selected={Array.isArray(draft.tech_stack) ? draft.tech_stack : []}
+                        onChange={(next) => setDraft({ ...draft, tech_stack: next })}
+                      />
+                      <Textarea label="Highlights (one per line)" value={arrToLines(draft.highlights)} onChange={(v) => setDraft({ ...draft, highlights: linesToArr(v) })} rows={4} />
+                      <MultiImageManager
+                        images={Array.isArray(draft.case_study?.gallery) ? draft.case_study.gallery : []}
+                        onChange={(gallery) => setDraft({ ...draft, case_study: { ...(draft.case_study || {}), gallery } })}
+                        onSetCover={(url) => setDraft({ ...draft, cover_image_url: url })}
+                        supabaseUrl={SUPABASE_URL}
+                        anonKey={SUPABASE_ANON_KEY}
+                        authToken={token}
+                        onNotify={notify}
+                      />
+                    </>
+                  )}
+
+                  {drawerCollection === 'blog_posts' && (
+                    <>
+                      <Field label="Title *" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} required />
+                      <div className="grid gap-4 sm:grid-cols-3">
+                        <Field label="Slug" value={draft.slug} onChange={(v) => setDraft({ ...draft, slug: v })} />
+                        <Field label="Category" value={draft.category} onChange={(v) => setDraft({ ...draft, category: v })} />
+                        <Field label="Read Minutes" type="number" value={draft.read_time_minutes} onChange={(v) => setDraft({ ...draft, read_time_minutes: Number(v) || 5 })} />
+                      </div>
+                      <RichTextEditor label="Excerpt" value={draft.excerpt || ''} onChange={(v) => setDraft({ ...draft, excerpt: v })} rows={3} />
+                      <RichTextEditor label="Content (Markdown editor)" value={draft.content || ''} onChange={(v) => setDraft({ ...draft, content: v })} rows={14} />
+                      <MultiImageManager
+                        images={Array.isArray(draft.gallery) ? draft.gallery : []}
+                        onChange={(gallery) => setDraft({ ...draft, gallery })}
+                        onSetCover={(url) => setDraft({ ...draft, cover_image_url: url })}
+                        supabaseUrl={SUPABASE_URL}
+                        anonKey={SUPABASE_ANON_KEY}
+                        authToken={token}
+                        onNotify={notify}
+                      />
+                    </>
+                  )}
+
+                  {drawerCollection === 'experiences' && (
+                    <>
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <Field label="Job Title *" value={draft.job_title} onChange={(v) => setDraft({ ...draft, job_title: v })} required />
+                        <Field label="Company Name *" value={draft.company_name} onChange={(v) => setDraft({ ...draft, company_name: v })} required />
+                        <Field label="Location" value={draft.location} onChange={(v) => setDraft({ ...draft, location: v })} />
+                        <Field label="Work Mode" value={draft.work_mode} onChange={(v) => setDraft({ ...draft, work_mode: v })} />
+                        <Field label="Start Date" value={draft.start_date} onChange={(v) => setDraft({ ...draft, start_date: v })} />
+                        <Field label="End Date" value={draft.end_date} onChange={(v) => setDraft({ ...draft, end_date: v })} />
+                      </div>
+                      <RichTextEditor label="Summary" value={draft.summary || ''} onChange={(v) => setDraft({ ...draft, summary: v })} rows={4} />
+                      <TechStackPicker
+                        selected={Array.isArray(draft.scope_tags) ? draft.scope_tags : []}
+                        onChange={(scope_tags) => setDraft({ ...draft, scope_tags })}
+                      />
+                      <Textarea label="Responsibilities (one per line)" value={arrToLines(draft.responsibilities)} onChange={(v) => setDraft({ ...draft, responsibilities: linesToArr(v) })} rows={5} />
+                    </>
+                  )}
+
+                  {drawerCollection === 'services' && (
+                    <>
+                      <Field label="Title *" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} required />
+                      <RichTextEditor label="Description *" value={draft.description || ''} onChange={(v) => setDraft({ ...draft, description: v })} required rows={5} />
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <div>
+                          <label className="mb-1.5 block text-[12px] font-medium text-[#5f5e59]">Bento Tier</label>
+                          <select value={draft.layout_tier || 'third'} onChange={(e) => setDraft({ ...draft, layout_tier: e.target.value })} className="w-full rounded-xl border border-[#e2dfd7] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]">
+                            <option value="full">Full Width</option>
+                            <option value="half">Half Width</option>
+                            <option value="third">One Third</option>
+                          </select>
+                        </div>
+                        <Field label="Icon Type" value={draft.illustration_type} onChange={(v) => setDraft({ ...draft, illustration_type: v })} placeholder="ai / fullstack / cms / security" />
+                      </div>
+                    </>
+                  )}
+
+                  {drawerCollection === 'skill_categories' && (
+                    <>
+                      <Field label="Category Name *" value={draft.name} onChange={(v) => setDraft({ ...draft, name: v })} required />
+                      <TechStackPicker
+                        selected={Array.isArray(draft.primary_skills) ? draft.primary_skills : []}
+                        onChange={(primary_skills) => setDraft({ ...draft, primary_skills })}
+                      />
+                      <Textarea label="Secondary Skills (comma separated)" value={arrToCsv(draft.secondary_skills)} onChange={(v) => setDraft({ ...draft, secondary_skills: csvToArr(v) })} rows={3} />
+                    </>
+                  )}
+
+                  {drawerCollection === 'testimonials' && (
+                    <>
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <Field label="Author Name *" value={draft.author_name} onChange={(v) => setDraft({ ...draft, author_name: v })} required />
+                        <Field label="Initials" value={draft.initials} onChange={(v) => setDraft({ ...draft, initials: v })} />
+                        <Field label="Role Title" value={draft.role_title} onChange={(v) => setDraft({ ...draft, role_title: v })} />
+                        <Field label="Company" value={draft.company_name} onChange={(v) => setDraft({ ...draft, company_name: v })} />
+                      </div>
+                      <RichTextEditor label="Highlight Quote *" value={draft.highlight_quote || ''} onChange={(v) => setDraft({ ...draft, highlight_quote: v })} required rows={3} />
+                      <RichTextEditor label="Full Quote" value={draft.full_quote || ''} onChange={(v) => setDraft({ ...draft, full_quote: v })} rows={5} />
+                      <Field label="Linked Project Slug" value={draft.linked_project_slug} onChange={(v) => setDraft({ ...draft, linked_project_slug: v })} />
+                    </>
+                  )}
+
+                  {drawerCollection === 'education' && (
+                    <>
+                      <Field label="Degree *" value={draft.degree} onChange={(v) => setDraft({ ...draft, degree: v })} required />
+                      <Field label="Institution *" value={draft.institution} onChange={(v) => setDraft({ ...draft, institution: v })} required />
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <Field label="Dates" value={draft.dates} onChange={(v) => setDraft({ ...draft, dates: v })} />
+                        <Field label="Grade" value={draft.grade} onChange={(v) => setDraft({ ...draft, grade: v })} />
+                      </div>
+                      <RichTextEditor label="Details" value={draft.details || ''} onChange={(v) => setDraft({ ...draft, details: v })} rows={4} />
+                    </>
+                  )}
+
+                  {drawerCollection === 'research_items' && (
+                    <>
+                      <Field label="Title *" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} required />
+                      <RichTextEditor label="Description *" value={draft.description || ''} onChange={(v) => setDraft({ ...draft, description: v })} required rows={5} />
+                    </>
+                  )}
+
+                  {drawerCollection === 'faqs' && (
+                    <>
+                      <Field label="Question *" value={draft.question} onChange={(v) => setDraft({ ...draft, question: v })} required />
+                      <RichTextEditor label="Answer *" value={draft.answer || ''} onChange={(v) => setDraft({ ...draft, answer: v })} required rows={5} />
+                    </>
+                  )}
+                </div>
+
+                {/* Sticky Right Sidebar: Upload Media, Links & Publishing */}
+                <div className="space-y-5 lg:col-span-4">
+                  {(drawerCollection === 'projects' || drawerCollection === 'blog_posts') && (
+                    <CoverImagePicker
+                      value={draft.cover_image_url || ''}
+                      onChange={(cover_image_url) => setDraft({ ...draft, cover_image_url })}
+                      supabaseUrl={SUPABASE_URL}
+                      anonKey={SUPABASE_ANON_KEY}
+                      authToken={token}
+                      onNotify={notify}
+                    />
+                  )}
+
+                  {drawerCollection === 'projects' && (
+                    <div className="space-y-4 rounded-3xl border border-[#e5e3dc] bg-white p-6">
+                      <h3 className="text-[14px] font-semibold text-[#111110]">Links &amp; Flags</h3>
+                      <Field label="Live URL" value={draft.live_url} onChange={(v) => setDraft({ ...draft, live_url: v })} placeholder="https://..." />
+                      <Field label="GitHub URL" value={draft.github_url} onChange={(v) => setDraft({ ...draft, github_url: v })} placeholder="Leave empty if private" />
+                      <div className="space-y-2.5 border-t border-[#f0eee8] pt-3 text-[13px]">
+                        <label className="flex items-center gap-2.5"><input type="checkbox" checked={Boolean(draft.featured_on_home)} onChange={(e) => setDraft({ ...draft, featured_on_home: e.target.checked })} /> Featured on home</label>
+                        <label className="flex items-center gap-2.5"><input type="checkbox" checked={Boolean(draft.is_open_source)} onChange={(e) => setDraft({ ...draft, is_open_source: e.target.checked })} /> Open source</label>
+                        <label className="flex items-center gap-2.5"><input type="checkbox" checked={Boolean(draft.is_ai_featured)} onChange={(e) => setDraft({ ...draft, is_ai_featured: e.target.checked })} /> Applied AI featured</label>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="space-y-4 rounded-3xl border border-[#e5e3dc] bg-white p-6">
+                    <h3 className="text-[14px] font-semibold text-[#111110]">Publishing</h3>
+                    {drawerCollection === 'blog_posts' && (
+                      <div className="space-y-2.5 text-[13px]">
+                        <label className="flex items-center gap-2.5"><input type="checkbox" checked={draft.is_published !== false} onChange={(e) => setDraft({ ...draft, is_published: e.target.checked })} /> Published live</label>
+                        <label className="flex items-center gap-2.5"><input type="checkbox" checked={Boolean(draft.featured_on_home)} onChange={(e) => setDraft({ ...draft, featured_on_home: e.target.checked })} /> Featured on home</label>
+                      </div>
+                    )}
+                    {drawerCollection === 'experiences' && (
+                      <label className="flex items-center gap-2.5 text-[13px]"><input type="checkbox" checked={Boolean(draft.is_current)} onChange={(e) => setDraft({ ...draft, is_current: e.target.checked })} /> Current role</label>
+                    )}
+                    <Field
+                      label="Display Order"
+                      type="number"
+                      value={draft.display_order ?? 1}
+                      onChange={(v) => setDraft({ ...draft, display_order: Number(v) || 1 })}
+                    />
+                  </div>
+                </div>
+              </div>
+            </form>
+          )}
         </main>
       </div>
-
-      {/* === DEDICATED FULL-PAGE CREATE / EDIT WORKSPACE === */}
-      {drawerOpen && (
-        <div className="fixed inset-0 z-[60] flex flex-col bg-[#f6f5f1]">
-          <form onSubmit={handleSaveDraft} className="flex h-full w-full flex-col">
-            {/* Full-Width Sticky Editor Header */}
-            <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-[#e5e3dc] bg-white px-5 lg:px-8">
-              <div className="flex min-w-0 items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setDrawerOpen(false)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#e3e0d8] bg-white px-3.5 py-1.5 text-[12.5px] font-semibold text-[#111110] transition-colors hover:border-[#111110]"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  Back
-                </button>
-                <div className="min-w-0 truncate text-[13px] text-[#7c7a72]">
-                  <span className="hidden sm:inline">Admin / {TAB_META[drawerCollection as TabKey]?.title} / </span>
-                  <span className="font-semibold text-[#111110]">
-                    {editingId ? `Edit ${draft.title || draft.job_title || draft.author_name || 'Item'}` : `New ${TAB_META[drawerCollection as TabKey]?.title}`}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setDrawerOpen(false)}
-                  className="hidden rounded-full border border-[#e5e3dc] px-4 py-1.5 text-[12.5px] font-medium text-[#5f5e59] hover:text-[#111110] sm:inline-flex"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingDraft}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#111110] px-5 py-2 text-[12.5px] font-semibold text-white hover:bg-[#2a2a28] disabled:opacity-60"
-                >
-                  <Save className="h-3.5 w-3.5" />
-                  {savingDraft ? 'Saving...' : editingId ? 'Save changes' : 'Create'}
-                </button>
-              </div>
-            </header>
-
-            {/* Full-Page Scrollable 2-Column Workspace */}
-            <div className="flex-1 overflow-y-auto px-5 py-8 lg:px-8">
-              <div className="mx-auto max-w-6xl">
-                <h2 className="font-editorial mb-6 text-[38px] leading-none text-[#111110] md:text-[44px]">
-                  {editingId ? 'Edit' : 'Create'} {TAB_META[drawerCollection as TabKey]?.title || 'Item'}
-                </h2>
-
-                <div className="grid gap-6 lg:grid-cols-12">
-                  {/* Main Content Column */}
-                  <div className="space-y-5 rounded-3xl border border-[#e5e3dc] bg-white p-6 md:p-8 lg:col-span-8">
-                    {drawerCollection === 'projects' && (
-                      <>
-                        <Field label="Title *" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} required />
-                        <div className="grid gap-4 sm:grid-cols-2">
-                          <Field label="Slug" value={draft.slug} onChange={(v) => setDraft({ ...draft, slug: v })} placeholder="auto-from-title" />
-                          <Field label="Project Type" value={draft.project_type} onChange={(v) => setDraft({ ...draft, project_type: v })} />
-                          <Field label="Client" value={draft.client_name} onChange={(v) => setDraft({ ...draft, client_name: v })} />
-                          <Field label="Date Range" value={draft.date_range} onChange={(v) => setDraft({ ...draft, date_range: v })} />
-                          <Field label="Status" value={draft.status} onChange={(v) => setDraft({ ...draft, status: v })} />
-                          <Field label="Role" value={draft.role} onChange={(v) => setDraft({ ...draft, role: v })} />
-                        </div>
-                        <RichTextEditor
-                          label="Problem Headline / Summary *"
-                          value={draft.problem_headline || ''}
-                          onChange={(v) => setDraft({ ...draft, problem_headline: v })}
-                          rows={3}
-                          required
-                        />
-                        <RichTextEditor
-                          label="Case Study — In Short"
-                          value={draft.case_study?.in_short || ''}
-                          onChange={(v) => setDraft({ ...draft, case_study: { ...(draft.case_study || {}), in_short: v } })}
-                          rows={4}
-                        />
-                        <RichTextEditor
-                          label="Case Study — My Contribution"
-                          value={draft.case_study?.my_role || ''}
-                          onChange={(v) => setDraft({ ...draft, case_study: { ...(draft.case_study || {}), my_role: v } })}
-                          rows={4}
-                        />
-                        <Field label="Impact Summary" value={draft.impact_summary} onChange={(v) => setDraft({ ...draft, impact_summary: v })} />
-                        <Field label="Tech Stack (comma separated)" value={arrToCsv(draft.tech_stack)} onChange={(v) => setDraft({ ...draft, tech_stack: csvToArr(v) })} />
-                        {(draft.tech_stack || []).length > 0 && (
-                          <div className="flex flex-wrap gap-1.5">
-                            {(draft.tech_stack || []).map((t: string) => (
-                              <span
-                                key={t}
-                                className={`rounded-md border px-2.5 py-0.5 text-[11px] font-semibold ${getTechBadgeStyle(t)}`}
-                              >
-                                {t}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                        <Textarea label="Highlights (one per line)" value={arrToLines(draft.highlights)} onChange={(v) => setDraft({ ...draft, highlights: linesToArr(v) })} rows={4} />
-                        <MultiImageManager
-                          images={Array.isArray(draft.case_study?.gallery) ? draft.case_study.gallery : []}
-                          onChange={(gallery) => setDraft({ ...draft, case_study: { ...(draft.case_study || {}), gallery } })}
-                        />
-                      </>
-                    )}
-
-                    {drawerCollection === 'blog_posts' && (
-                      <>
-                        <Field label="Title *" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} required />
-                        <div className="grid gap-4 sm:grid-cols-3">
-                          <Field label="Slug" value={draft.slug} onChange={(v) => setDraft({ ...draft, slug: v })} />
-                          <Field label="Category" value={draft.category} onChange={(v) => setDraft({ ...draft, category: v })} />
-                          <Field label="Read Minutes" type="number" value={draft.read_time_minutes} onChange={(v) => setDraft({ ...draft, read_time_minutes: Number(v) || 5 })} />
-                        </div>
-                        <RichTextEditor label="Excerpt" value={draft.excerpt || ''} onChange={(v) => setDraft({ ...draft, excerpt: v })} rows={3} />
-                        <RichTextEditor label="Content (Markdown editor)" value={draft.content || ''} onChange={(v) => setDraft({ ...draft, content: v })} rows={14} />
-                      </>
-                    )}
-
-                    {drawerCollection === 'experiences' && (
-                      <>
-                        <div className="grid gap-4 sm:grid-cols-2">
-                          <Field label="Job Title *" value={draft.job_title} onChange={(v) => setDraft({ ...draft, job_title: v })} required />
-                          <Field label="Company Name *" value={draft.company_name} onChange={(v) => setDraft({ ...draft, company_name: v })} required />
-                          <Field label="Location" value={draft.location} onChange={(v) => setDraft({ ...draft, location: v })} />
-                          <Field label="Work Mode" value={draft.work_mode} onChange={(v) => setDraft({ ...draft, work_mode: v })} />
-                          <Field label="Start Date" value={draft.start_date} onChange={(v) => setDraft({ ...draft, start_date: v })} />
-                          <Field label="End Date" value={draft.end_date} onChange={(v) => setDraft({ ...draft, end_date: v })} />
-                        </div>
-                        <RichTextEditor label="Summary" value={draft.summary || ''} onChange={(v) => setDraft({ ...draft, summary: v })} rows={4} />
-                        <Field label="Scope Tags (comma separated)" value={arrToCsv(draft.scope_tags)} onChange={(v) => setDraft({ ...draft, scope_tags: csvToArr(v) })} />
-                        <Textarea label="Responsibilities (one per line)" value={arrToLines(draft.responsibilities)} onChange={(v) => setDraft({ ...draft, responsibilities: linesToArr(v) })} rows={5} />
-                      </>
-                    )}
-
-                    {drawerCollection === 'services' && (
-                      <>
-                        <Field label="Title *" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} required />
-                        <RichTextEditor label="Description *" value={draft.description || ''} onChange={(v) => setDraft({ ...draft, description: v })} required rows={5} />
-                        <div className="grid gap-4 sm:grid-cols-2">
-                          <div>
-                            <label className="mb-1.5 block text-[12px] font-medium text-[#5f5e59]">Bento Tier</label>
-                            <select value={draft.layout_tier || 'third'} onChange={(e) => setDraft({ ...draft, layout_tier: e.target.value })} className="w-full rounded-xl border border-[#e2dfd7] bg-[#fafaf8] px-3.5 py-2.5 text-[13.5px]">
-                              <option value="full">Full Width</option>
-                              <option value="half">Half Width</option>
-                              <option value="third">One Third</option>
-                            </select>
-                          </div>
-                          <Field label="Icon Type" value={draft.illustration_type} onChange={(v) => setDraft({ ...draft, illustration_type: v })} placeholder="ai / fullstack / cms / security" />
-                        </div>
-                      </>
-                    )}
-
-                    {drawerCollection === 'skill_categories' && (
-                      <>
-                        <Field label="Category Name *" value={draft.name} onChange={(v) => setDraft({ ...draft, name: v })} required />
-                        <Textarea label="Primary Skills (comma separated)" value={arrToCsv(draft.primary_skills)} onChange={(v) => setDraft({ ...draft, primary_skills: csvToArr(v) })} rows={3} />
-                        <Textarea label="Secondary Skills (comma separated)" value={arrToCsv(draft.secondary_skills)} onChange={(v) => setDraft({ ...draft, secondary_skills: csvToArr(v) })} rows={3} />
-                      </>
-                    )}
-
-                    {drawerCollection === 'testimonials' && (
-                      <>
-                        <div className="grid gap-4 sm:grid-cols-2">
-                          <Field label="Author Name *" value={draft.author_name} onChange={(v) => setDraft({ ...draft, author_name: v })} required />
-                          <Field label="Initials" value={draft.initials} onChange={(v) => setDraft({ ...draft, initials: v })} />
-                          <Field label="Role Title" value={draft.role_title} onChange={(v) => setDraft({ ...draft, role_title: v })} />
-                          <Field label="Company" value={draft.company_name} onChange={(v) => setDraft({ ...draft, company_name: v })} />
-                        </div>
-                        <RichTextEditor label="Highlight Quote *" value={draft.highlight_quote || ''} onChange={(v) => setDraft({ ...draft, highlight_quote: v })} required rows={3} />
-                        <RichTextEditor label="Full Quote" value={draft.full_quote || ''} onChange={(v) => setDraft({ ...draft, full_quote: v })} rows={5} />
-                        <Field label="Linked Project Slug" value={draft.linked_project_slug} onChange={(v) => setDraft({ ...draft, linked_project_slug: v })} />
-                      </>
-                    )}
-
-                    {drawerCollection === 'education' && (
-                      <>
-                        <Field label="Degree *" value={draft.degree} onChange={(v) => setDraft({ ...draft, degree: v })} required />
-                        <Field label="Institution *" value={draft.institution} onChange={(v) => setDraft({ ...draft, institution: v })} required />
-                        <div className="grid gap-4 sm:grid-cols-2">
-                          <Field label="Dates" value={draft.dates} onChange={(v) => setDraft({ ...draft, dates: v })} />
-                          <Field label="Grade" value={draft.grade} onChange={(v) => setDraft({ ...draft, grade: v })} />
-                        </div>
-                        <RichTextEditor label="Details" value={draft.details || ''} onChange={(v) => setDraft({ ...draft, details: v })} rows={4} />
-                      </>
-                    )}
-
-                    {drawerCollection === 'research_items' && (
-                      <>
-                        <Field label="Title *" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} required />
-                        <RichTextEditor label="Description *" value={draft.description || ''} onChange={(v) => setDraft({ ...draft, description: v })} required rows={5} />
-                      </>
-                    )}
-
-                    {drawerCollection === 'faqs' && (
-                      <>
-                        <Field label="Question *" value={draft.question} onChange={(v) => setDraft({ ...draft, question: v })} required />
-                        <RichTextEditor label="Answer *" value={draft.answer || ''} onChange={(v) => setDraft({ ...draft, answer: v })} required rows={5} />
-                      </>
-                    )}
-                  </div>
-
-                  {/* Sticky Right Sidebar: Media, Links & Publishing */}
-                  <div className="space-y-5 lg:col-span-4">
-                    {(drawerCollection === 'projects' || drawerCollection === 'blog_posts') && (
-                      <div className="rounded-3xl border border-[#e5e3dc] bg-white p-6">
-                        <h3 className="mb-4 text-[14px] font-semibold text-[#111110]">Cover Media</h3>
-                        <Field
-                          label="Cover Image URL"
-                          value={draft.cover_image_url}
-                          onChange={(v) => setDraft({ ...draft, cover_image_url: v })}
-                          placeholder="/images/projects/... or https://..."
-                        />
-                        {draft.cover_image_url ? (
-                          <div className="mt-3 overflow-hidden rounded-2xl border border-[#eceae3] bg-[#fafaf8]">
-                            <img src={draft.cover_image_url} alt="Cover preview" className="aspect-[16/10] w-full object-cover object-top" />
-                          </div>
-                        ) : (
-                          <div className="mt-3 flex aspect-[16/10] items-center justify-center rounded-2xl border border-dashed border-[#d8d5cc] bg-[#fafaf8] text-[12px] text-[#8e8c84]">
-                            Image preview appears here
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {drawerCollection === 'projects' && (
-                      <div className="space-y-4 rounded-3xl border border-[#e5e3dc] bg-white p-6">
-                        <h3 className="text-[14px] font-semibold text-[#111110]">Links &amp; Flags</h3>
-                        <Field label="Live URL" value={draft.live_url} onChange={(v) => setDraft({ ...draft, live_url: v })} placeholder="https://..." />
-                        <Field label="GitHub URL" value={draft.github_url} onChange={(v) => setDraft({ ...draft, github_url: v })} placeholder="Leave empty if private" />
-                        <div className="space-y-2.5 border-t border-[#f0eee8] pt-3 text-[13px]">
-                          <label className="flex items-center gap-2.5"><input type="checkbox" checked={Boolean(draft.featured_on_home)} onChange={(e) => setDraft({ ...draft, featured_on_home: e.target.checked })} /> Featured on home</label>
-                          <label className="flex items-center gap-2.5"><input type="checkbox" checked={Boolean(draft.is_open_source)} onChange={(e) => setDraft({ ...draft, is_open_source: e.target.checked })} /> Open source</label>
-                          <label className="flex items-center gap-2.5"><input type="checkbox" checked={Boolean(draft.is_ai_featured)} onChange={(e) => setDraft({ ...draft, is_ai_featured: e.target.checked })} /> Applied AI featured</label>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="space-y-4 rounded-3xl border border-[#e5e3dc] bg-white p-6">
-                      <h3 className="text-[14px] font-semibold text-[#111110]">Publishing</h3>
-                      {drawerCollection === 'blog_posts' && (
-                        <div className="space-y-2.5 text-[13px]">
-                          <label className="flex items-center gap-2.5"><input type="checkbox" checked={draft.is_published !== false} onChange={(e) => setDraft({ ...draft, is_published: e.target.checked })} /> Published live</label>
-                          <label className="flex items-center gap-2.5"><input type="checkbox" checked={Boolean(draft.featured_on_home)} onChange={(e) => setDraft({ ...draft, featured_on_home: e.target.checked })} /> Featured on home</label>
-                        </div>
-                      )}
-                      {drawerCollection === 'experiences' && (
-                        <label className="flex items-center gap-2.5 text-[13px]"><input type="checkbox" checked={Boolean(draft.is_current)} onChange={(e) => setDraft({ ...draft, is_current: e.target.checked })} /> Current role</label>
-                      )}
-                      <Field
-                        label="Display Order"
-                        type="number"
-                        value={draft.display_order ?? 1}
-                        onChange={(v) => setDraft({ ...draft, display_order: Number(v) || 1 })}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </form>
-        </div>
-      )}
 
       {/* Custom Delete Confirmation Modal (replaces browser alert/confirm) */}
       <DeleteConfirmModal

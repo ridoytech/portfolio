@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import {
+  ArrowLeft,
   ArrowUpRight,
   Award,
   BookOpen,
@@ -10,6 +11,8 @@ import {
   Check,
   Database,
   ExternalLink,
+  Eye,
+  EyeOff,
   FileText,
   FolderKanban,
   GraduationCap,
@@ -17,7 +20,9 @@ import {
   Inbox,
   Layers,
   LayoutDashboard,
+  Lock,
   LogOut,
+  Mail,
   Menu,
   MessageSquareQuote,
   Pencil,
@@ -26,10 +31,13 @@ import {
   Save,
   Search,
   Settings,
+  ShieldCheck,
   Trash2,
   Wrench,
   X,
 } from 'lucide-react';
+import BrandLogo, { HridoyMark } from './BrandLogo';
+import BlogCoverVisual from './BlogCoverVisual';
 import { API_BASE_URL } from '@/lib/api';
 import { DEFAULT_PORTFOLIO } from '@/lib/default-data';
 import type { PortfolioPayload, InquiryItem } from '@/lib/types';
@@ -113,7 +121,7 @@ const EMPTY_TEMPLATES: Record<string, Record<string, any>> = {
     client_name: '',
     industry: '',
     category: 'Full-Stack',
-    role: 'Lead Full-Stack Engineer',
+    role: 'Junior Software Developer (Contributor)',
     date_range: '2026',
     status: 'Live',
     impact_summary: '',
@@ -237,10 +245,12 @@ export default function AdminDashboardClient() {
   const [userEmail, setUserEmail] = useState<string>('');
   const [email, setEmail] = useState('ridoy101090@gmail.com');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const [tab, setTab] = useState<TabKey>('overview');
+  const [projectFilter, setProjectFilter] = useState<'active' | 'archived'>('active');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [portfolio, setPortfolio] = useState<PortfolioPayload>(DEFAULT_PORTFOLIO);
@@ -274,6 +284,39 @@ export default function AdminDashboardClient() {
     [],
   );
 
+  const refreshSupabaseSession = useCallback(async (): Promise<string> => {
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return '';
+    const rt = window.localStorage.getItem('irfan_admin_refresh_token') || '';
+    if (!rt) return '';
+    try {
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY },
+        body: JSON.stringify({ refresh_token: rt }),
+      });
+      if (!res.ok) return '';
+      const data = await res.json().catch(() => ({}));
+      if (!data.access_token) return '';
+      window.localStorage.setItem('irfan_admin_token', data.access_token);
+      if (data.refresh_token) {
+        window.localStorage.setItem('irfan_admin_refresh_token', data.refresh_token);
+      }
+      setToken(data.access_token);
+      return data.access_token as string;
+    } catch {
+      return '';
+    }
+  }, []);
+
+  const clearAuthSession = useCallback((expiredMsg?: string) => {
+    window.localStorage.removeItem('irfan_admin_token');
+    window.localStorage.removeItem('irfan_admin_refresh_token');
+    window.localStorage.removeItem('irfan_admin_email');
+    setToken('');
+    setUserEmail('');
+    if (expiredMsg) setLoginError(expiredMsg);
+  }, []);
+
   const loadData = useCallback(
     async (authToken: string) => {
       setRefreshing(true);
@@ -302,9 +345,25 @@ export default function AdminDashboardClient() {
 
       if (SUPABASE_URL && SUPABASE_ANON_KEY) {
         try {
+          let activeToken = authToken;
+          // If an auth token exists, verify it isn't expired (prevents silent 401 empty dashboard!)
+          const probe = await fetch(`${SUPABASE_URL}/rest/v1/site_settings?select=*&id=eq.1`, {
+            headers: supaHeaders(activeToken),
+            cache: 'no-store',
+          });
+          if (probe.status === 401 && activeToken) {
+            const renewed = await refreshSupabaseSession();
+            if (renewed) {
+              activeToken = renewed;
+            } else {
+              activeToken = '';
+              clearAuthSession('Your session expired. Please sign in again to manage your site.');
+            }
+          }
+
           const fetchTbl = async (tbl: string, q = 'select=*&order=display_order.asc') => {
             const r = await fetch(`${SUPABASE_URL}/rest/v1/${tbl}?${q}`, {
-              headers: supaHeaders(authToken),
+              headers: supaHeaders(activeToken),
               cache: 'no-store',
             });
             return r.ok ? r.json() : null;
@@ -338,7 +397,7 @@ export default function AdminDashboardClient() {
             fetchTbl('blog_posts'),
             fetchTbl('research_items'),
             fetchTbl('faqs'),
-            authToken ? fetchTbl('contact_inquiries', 'select=*&order=created_at.desc') : Promise.resolve([]),
+            activeToken ? fetchTbl('contact_inquiries', 'select=*&order=created_at.desc') : Promise.resolve([]),
           ]);
 
           if (settingsRows && settingsRows[0]) {
@@ -368,7 +427,7 @@ export default function AdminDashboardClient() {
       }
       setRefreshing(false);
     },
-    [supaHeaders],
+    [supaHeaders, refreshSupabaseSession, clearAuthSession],
   );
 
   useEffect(() => {
@@ -422,6 +481,9 @@ export default function AdminDashboardClient() {
           return;
         }
         window.localStorage.setItem('irfan_admin_token', data.access_token);
+        if (data.refresh_token) {
+          window.localStorage.setItem('irfan_admin_refresh_token', data.refresh_token);
+        }
         window.localStorage.setItem('irfan_admin_email', data.user?.email || email);
         setToken(data.access_token);
         setUserEmail(data.user?.email || email);
@@ -434,10 +496,33 @@ export default function AdminDashboardClient() {
   };
 
   const handleLogout = () => {
-    window.localStorage.removeItem('irfan_admin_token');
-    window.localStorage.removeItem('irfan_admin_email');
-    setToken('');
-    setUserEmail('');
+    clearAuthSession();
+  };
+
+  const supaMutate = async (path: string, method: 'POST' | 'PATCH' | 'DELETE', body?: any) => {
+    let activeToken = token;
+    const doReq = (t: string) =>
+      fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+        method,
+        headers:
+          method === 'DELETE'
+            ? supaHeaders(t)
+            : { ...supaHeaders(t), Prefer: 'return=representation' },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      });
+
+    let res = await doReq(activeToken);
+    if (res.status === 401) {
+      const renewed = await refreshSupabaseSession();
+      if (renewed) {
+        activeToken = renewed;
+        res = await doReq(activeToken);
+      } else {
+        clearAuthSession('Your session expired. Please sign in again.');
+        throw new Error('Session expired');
+      }
+    }
+    return res;
   };
 
   const handleSaveSettings = async (e?: React.FormEvent) => {
@@ -452,11 +537,7 @@ export default function AdminDashboardClient() {
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
             body: JSON.stringify(settingsForm),
           })
-        : await fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.1`, {
-            method: 'PATCH',
-            headers: { ...supaHeaders(token), Prefer: 'return=representation' },
-            body: JSON.stringify(payload),
-          });
+        : await supaMutate('site_settings?id=eq.1', 'PATCH', payload);
       if (!res.ok) throw new Error(await res.text());
       notify('Hero & profile settings saved.');
       fetch('/api/revalidate', { method: 'POST' }).catch(() => {});
@@ -518,11 +599,7 @@ export default function AdminDashboardClient() {
               headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
               body: JSON.stringify(payload),
             })
-          : await fetch(`${SUPABASE_URL}/rest/v1/${drawerCollection}?id=eq.${encodeURIComponent(editingId)}`, {
-              method: 'PATCH',
-              headers: { ...supaHeaders(token), Prefer: 'return=representation' },
-              body: JSON.stringify(payload),
-            });
+          : await supaMutate(`${drawerCollection}?id=eq.${encodeURIComponent(editingId)}`, 'PATCH', payload);
       } else {
         res = USE_NEST
           ? await fetch(`${API_BASE_URL}/${drawerCollection}`, {
@@ -530,11 +607,7 @@ export default function AdminDashboardClient() {
               headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
               body: JSON.stringify(payload),
             })
-          : await fetch(`${SUPABASE_URL}/rest/v1/${drawerCollection}`, {
-              method: 'POST',
-              headers: { ...supaHeaders(token), Prefer: 'return=representation' },
-              body: JSON.stringify(payload),
-            });
+          : await supaMutate(drawerCollection, 'POST', payload);
       }
 
       if (!res.ok) throw new Error(await res.text());
@@ -556,10 +629,7 @@ export default function AdminDashboardClient() {
             method: 'DELETE',
             headers: { Authorization: `Bearer ${token}` },
           })
-        : await fetch(`${SUPABASE_URL}/rest/v1/${collection}?id=eq.${encodeURIComponent(id)}`, {
-            method: 'DELETE',
-            headers: supaHeaders(token),
-          });
+        : await supaMutate(`${collection}?id=eq.${encodeURIComponent(id)}`, 'DELETE');
       if (!res.ok) throw new Error('Delete failed');
       notify('Deleted from database.');
       fetch('/api/revalidate', { method: 'POST' }).catch(() => {});
@@ -577,11 +647,7 @@ export default function AdminDashboardClient() {
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
             body: JSON.stringify({ status }),
           })
-        : await fetch(`${SUPABASE_URL}/rest/v1/contact_inquiries?id=eq.${encodeURIComponent(id)}`, {
-            method: 'PATCH',
-            headers: { ...supaHeaders(token), Prefer: 'return=representation' },
-            body: JSON.stringify({ status }),
-          });
+        : await supaMutate(`contact_inquiries?id=eq.${encodeURIComponent(id)}`, 'PATCH', { status });
       if (!res.ok) throw new Error('Update failed');
       notify(`Marked as ${status}.`);
       await loadData(token);
@@ -590,9 +656,19 @@ export default function AdminDashboardClient() {
     }
   };
 
+  const activeProjects = useMemo(
+    () => portfolio.projects.filter((p) => p.status !== 'Archived'),
+    [portfolio.projects],
+  );
+  const archivedProjects = useMemo(
+    () => portfolio.projects.filter((p) => p.status === 'Archived'),
+    [portfolio.projects],
+  );
+
   const getCount = (countKey?: keyof PortfolioPayload | 'inquiries') => {
     if (!countKey) return null;
     if (countKey === 'inquiries') return inquiries.length;
+    if (countKey === 'projects') return activeProjects.length;
     const val = portfolio[countKey];
     return Array.isArray(val) ? val.length : null;
   };
@@ -609,71 +685,163 @@ export default function AdminDashboardClient() {
     return list.filter((item) => JSON.stringify(item).toLowerCase().includes(q));
   };
 
-  // === LOGIN SCREEN ===
+  // === LOGIN SCREEN (Editorial Split-Screen Studio CMS) ===
   if (!token) {
     return (
-      <div className="flex min-h-screen w-full items-center justify-center bg-[#f6f5f1] px-5">
-        <div className="w-full max-w-md rounded-3xl border border-[#e7e5df] bg-white p-8 shadow-[0_24px_60px_-30px_rgba(17,17,16,0.16)] md:p-10">
-          <div className="flex items-center justify-between">
-            <Link href="/" className="text-[20px] font-semibold tracking-tight text-[#111110]">
-              Irfan<span className="ml-0.5 inline-block h-1.5 w-1.5 rounded-full bg-[#111110] align-super" />
+      <div className="grid min-h-screen w-full bg-[#ffffff] lg:grid-cols-12">
+        {/* Left Dark Teal-Obsidian Showcase Panel */}
+        <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0d2424] via-[#0a1c1e] to-[#061213] p-12 text-white lg:col-span-6 lg:flex xl:p-16">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#0d9488]/25 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-24 left-8 h-72 w-72 rounded-full bg-[#2563eb]/20 blur-3xl"
+          />
+
+          <div className="relative flex items-center justify-between">
+            <Link href="/" className="inline-flex items-center gap-2.5 text-white transition-opacity hover:opacity-85">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/10">
+                <HridoyMark className="h-6 w-6 text-white" />
+              </span>
+              <span className="text-[15px] font-semibold uppercase tracking-[0.28em]">HRIDOY</span>
             </Link>
-            <span className="rounded-full bg-[#f2f1ed] px-3 py-1 text-[11px] font-medium text-[#5f5e59]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-teal-400/25 bg-teal-400/10 px-3.5 py-1 text-[11.5px] font-semibold text-teal-200">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#0d9488]" />
               Studio CMS
             </span>
           </div>
-          <h1 className="font-editorial mt-7 text-[44px] leading-none text-[#111110]">
-            Welcome <span className="italic">back.</span>
-          </h1>
-          <p className="mt-2 text-[14px] leading-relaxed text-[#5f5e59]">
-            Sign in with your Supabase admin account to manage irfanhasan.xyz live.
-          </p>
 
-          <form onSubmit={handleLogin} className="mt-7 space-y-4">
-            <div>
-              <label className="mb-1.5 block text-[12.5px] font-medium text-[#3b3a36]">
-                Admin Email
-              </label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-[#e2dfd7] bg-[#fafaf8] px-4 py-2.5 text-[14px] text-[#111110] outline-none transition-colors focus:border-[#111110] focus:bg-white"
-              />
+          <div className="relative max-w-lg">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-teal-300/90">
+              irfanhasan.xyz
+            </p>
+            <h1 className="font-editorial mt-3 text-[54px] leading-[1.02] tracking-[-0.02em] text-white xl:text-[62px]">
+              Manage your portfolio, <span className="italic text-teal-300">live.</span>
+            </h1>
+            <p className="mt-5 text-[15.5px] leading-relaxed text-[#b9cecd]">
+              Edit projects, upload cover mockups, publish engineering notes, update contact details, and reply to inquiries — synced instantly to Supabase PostgreSQL.
+            </p>
+
+            <div className="mt-9 grid grid-cols-3 gap-3.5">
+              {[
+                { label: 'Live Projects', value: activeProjects.length },
+                { label: 'Blog Notes', value: portfolio.blog_posts.length },
+                { label: 'Skills Groups', value: portfolio.skill_categories.length },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  className="rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3.5 backdrop-blur-sm"
+                >
+                  <p className="font-editorial text-[34px] leading-none text-white">{stat.value}</p>
+                  <p className="mt-1.5 text-[11.5px] text-teal-100/75">{stat.label}</p>
+                </div>
+              ))}
             </div>
-            <div>
-              <label className="mb-1.5 block text-[12.5px] font-medium text-[#3b3a36]">
-                Password
-              </label>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
-                className="w-full rounded-xl border border-[#e2dfd7] bg-[#fafaf8] px-4 py-2.5 text-[14px] text-[#111110] outline-none transition-colors focus:border-[#111110] focus:bg-white"
-              />
+          </div>
+
+          <div className="relative flex flex-wrap items-center gap-5 text-[12px] text-teal-100/70">
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="h-4 w-4 text-teal-400" />
+              Supabase Auth + RLS
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Database className="h-4 w-4 text-teal-400" />
+              Instant ISR Revalidation
+            </span>
+          </div>
+        </div>
+
+        {/* Right Crisp White Sign-In Form */}
+        <div className="flex flex-col justify-between bg-[#ffffff] px-6 py-10 sm:px-12 lg:col-span-6 lg:px-16 xl:px-24">
+          <div className="flex items-center justify-between">
+            <div className="lg:hidden">
+              <BrandLogo layout="inline" />
             </div>
-            {loginError && (
-              <p className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[12.5px] text-red-700">
-                {loginError}
-              </p>
-            )}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-full bg-[#111110] px-6 py-3 text-[14px] font-medium text-white transition-colors hover:bg-[#2a2a28] disabled:opacity-60"
+            <Link
+              href="/"
+              className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#e3e0d8] bg-white px-4 py-1.5 text-[12.5px] font-medium text-[#5f5e59] transition-colors hover:border-[#111110] hover:text-[#111110]"
             >
-              {loading ? 'Signing in...' : 'Sign in to Admin'}
-            </button>
-          </form>
-
-          <div className="mt-6 flex items-center justify-between border-t border-[#f0eee8] pt-5 text-[12px] text-[#8e8c84]">
-            <span>Supabase Auth &amp; Postgres</span>
-            <Link href="/" className="font-medium text-[#111110] hover:underline">
+              <ArrowLeft className="h-3.5 w-3.5" />
               Back to site
             </Link>
+          </div>
+
+          <div className="mx-auto my-12 w-full max-w-[400px]">
+            <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[#99f6e4] bg-[#f0fdfa] text-[#0f766e]">
+              <Lock className="h-5 w-5" />
+            </div>
+            <h2 className="font-editorial mt-5 text-[46px] leading-[1.02] text-[#111110]">
+              Welcome <span className="italic">back.</span>
+            </h2>
+            <p className="mt-2.5 text-[14.5px] leading-relaxed text-[#5f5e59]">
+              Sign in with your Supabase admin account to edit projects, images, blog posts, and profile settings.
+            </p>
+
+            <form onSubmit={handleLogin} className="mt-8 space-y-4">
+              <div>
+                <label className="mb-1.5 block text-[12.5px] font-semibold text-[#2c2b28]">
+                  Admin Email
+                </label>
+                <div className="relative">
+                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8e8c84]" />
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="ridoy101090@gmail.com"
+                    className="w-full rounded-xl border border-[#dfdCD3] bg-[#fafaf8] py-3 pl-10 pr-4 text-[14px] text-[#111110] outline-none transition-all focus:border-[#0d9488] focus:bg-white focus:ring-4 focus:ring-[#0d9488]/10"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-[12.5px] font-semibold text-[#2c2b28]">
+                  Password
+                </label>
+                <div className="relative">
+                  <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8e8c84]" />
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    className="w-full rounded-xl border border-[#dfdCD3] bg-[#fafaf8] py-3 pl-10 pr-11 text-[14px] text-[#111110] outline-none transition-all focus:border-[#0d9488] focus:bg-white focus:ring-4 focus:ring-[#0d9488]/10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-[#7c7a72] transition-colors hover:text-[#111110]"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {loginError && (
+                <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[12.5px] leading-snug text-rose-700">
+                  {loginError}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0d9488] px-6 py-3.5 text-[14px] font-semibold text-white shadow-[0_14px_26px_-12px_rgba(13,148,136,0.65)] transition-all hover:-translate-y-0.5 hover:bg-[#0f766e] disabled:opacity-60"
+              >
+                {loading ? 'Signing in...' : 'Sign in to Studio'}
+                <ArrowUpRight className="h-4 w-4" />
+              </button>
+            </form>
+          </div>
+
+          <div className="flex items-center justify-between border-t border-[#f0eee8] pt-5 text-[12px] text-[#8e8c84]">
+            <span>Protected by Supabase Auth</span>
+            <span className="font-medium text-[#111110]">irfanhasan.xyz</span>
           </div>
         </div>
       </div>
@@ -712,11 +880,9 @@ export default function AdminDashboardClient() {
       >
         {/* Sidebar Header */}
         <div className="flex h-16 items-center justify-between border-b border-[#eceae3] px-5">
-          <Link href="/" className="flex items-center gap-2 text-[19px] font-semibold tracking-tight text-[#111110]">
-            <span>
-              Irfan<span className="ml-0.5 inline-block h-1.5 w-1.5 rounded-full bg-[#111110] align-super" />
-            </span>
-            <span className="rounded-md bg-[#f2f1ed] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#5f5e59]">
+          <Link href="/" className="flex items-center gap-2">
+            <BrandLogo layout="inline" />
+            <span className="rounded-md bg-[#f0fdfa] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#0f766e]">
               CMS
             </span>
           </Link>
@@ -913,7 +1079,7 @@ export default function AdminDashboardClient() {
               {/* 5 Full-Width KPI Cards */}
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
                 {[
-                  { label: 'Projects', value: portfolio.projects.length, sub: `${portfolio.projects.filter((p) => p.featured_on_home).length} featured`, icon: FolderKanban, target: 'projects' as TabKey },
+                  { label: 'Projects', value: activeProjects.length, sub: `${activeProjects.filter((p) => p.featured_on_home).length} featured · ${archivedProjects.length} archived`, icon: FolderKanban, target: 'projects' as TabKey },
                   { label: 'Blog Posts', value: portfolio.blog_posts.length, sub: `${portfolio.blog_posts.filter((b) => b.is_published !== false).length} published`, icon: FileText, target: 'blog_posts' as TabKey },
                   { label: 'Experience', value: portfolio.experiences.length, sub: 'Career roles', icon: Briefcase, target: 'experiences' as TabKey },
                   { label: 'Testimonials', value: portfolio.testimonials.length, sub: 'Client quotes', icon: Award, target: 'testimonials' as TabKey },
@@ -1004,11 +1170,28 @@ export default function AdminDashboardClient() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#f2f0ea]">
-                        {portfolio.projects.slice(0, 6).map((p) => (
+                        {activeProjects.slice(0, 7).map((p) => (
                           <tr key={p.id} className="hover:bg-[#fafaf8]">
                             <td className="px-6 py-3.5">
-                              <p className="font-semibold text-[#111110]">{p.title}</p>
-                              <p className="text-[12px] text-[#8e8c84]">{p.slug}</p>
+                              <div className="flex items-center gap-3.5">
+                                <div className="h-10 w-16 shrink-0 overflow-hidden rounded-lg border border-[#e5e3dc] bg-[#f6f5f1]">
+                                  {p.cover_image_url ? (
+                                    <img
+                                      src={p.cover_image_url}
+                                      alt={p.title}
+                                      className="h-full w-full object-cover object-top"
+                                    />
+                                  ) : (
+                                    <div className="flex h-full w-full items-center justify-center text-[9px] text-[#9c9a92]">
+                                      No img
+                                    </div>
+                                  )}
+                                </div>
+                                <div className="min-w-0">
+                                  <p className="truncate font-semibold text-[#111110]">{p.title}</p>
+                                  <p className="truncate text-[12px] text-[#8e8c84]">{p.slug}</p>
+                                </div>
+                              </div>
                             </td>
                             <td className="px-4 py-3.5">
                               <span className="rounded-full bg-[#f2f1ed] px-2.5 py-0.5 text-[11.5px] text-[#5f5e59]">
@@ -1228,27 +1411,58 @@ export default function AdminDashboardClient() {
             </form>
           )}
 
-          {/* === PROJECTS CARD GRID (with icon-only actions) === */}
+          {/* === PROJECTS CARD GRID (Active/Archived toggle + real thumbnails + icon-only actions) === */}
           {tab === 'projects' && (
-            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {filteredList(portfolio.projects).map((p) => (
-                <article
-                  key={p.id}
-                  className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#e5e3dc] bg-white transition-all hover:border-[#d2cfc6] hover:shadow-[0_18px_40px_-28px_rgba(17,17,16,0.2)]"
-                >
-                  <div>
-                    <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#eceae3] bg-[#f6f5f1]">
-                      {p.cover_image_url ? (
-                        <img
-                          src={p.cover_image_url}
-                          alt={`${p.title} cover`}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center text-[12px] text-[#9c9a92]">
-                          No cover image
-                        </div>
-                      )}
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="inline-flex items-center gap-1 rounded-full border border-[#e3e0d8] bg-white p-1">
+                  <button
+                    type="button"
+                    onClick={() => setProjectFilter('active')}
+                    className={`rounded-full px-4 py-1.5 text-[12.5px] font-semibold transition-colors ${
+                      projectFilter === 'active'
+                        ? 'bg-[#111110] text-white'
+                        : 'text-[#5f5e59] hover:text-[#111110]'
+                    }`}
+                  >
+                    Live Projects ({activeProjects.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setProjectFilter('archived')}
+                    className={`rounded-full px-4 py-1.5 text-[12.5px] font-semibold transition-colors ${
+                      projectFilter === 'archived'
+                        ? 'bg-[#111110] text-white'
+                        : 'text-[#5f5e59] hover:text-[#111110]'
+                    }`}
+                  >
+                    Archived ({archivedProjects.length})
+                  </button>
+                </div>
+                <p className="text-[12px] text-[#7c7a72]">
+                  Showing {projectFilter === 'active' ? activeProjects.length : archivedProjects.length} projects from Supabase
+                </p>
+              </div>
+
+              <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                {filteredList(projectFilter === 'active' ? activeProjects : archivedProjects).map((p) => (
+                  <article
+                    key={p.id}
+                    className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#e5e3dc] bg-white transition-all hover:border-[#d2cfc6] hover:shadow-[0_18px_40px_-28px_rgba(17,17,16,0.2)]"
+                  >
+                    <div>
+                      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#eceae3] bg-[#f6f5f1]">
+                        {p.cover_image_url ? (
+                          <img
+                            src={p.cover_image_url}
+                            alt={`${p.title} cover`}
+                            className="h-full w-full object-cover object-top"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-[12px] text-[#9c9a92]">
+                            No cover image
+                          </div>
+                        )}
                       <div className="absolute left-3 top-3 flex flex-wrap gap-1">
                         {p.featured_on_home && (
                           <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#2d4a1e] shadow-xs backdrop-blur-sm">
@@ -1339,10 +1553,11 @@ export default function AdminDashboardClient() {
                   </div>
                 </article>
               ))}
+              </div>
             </div>
           )}
 
-          {/* === BLOG POSTS CARD GRID (with icon-only actions) === */}
+          {/* === BLOG POSTS CARD GRID (with editorial cover diagrams + icon-only actions) === */}
           {tab === 'blog_posts' && (
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {filteredList(portfolio.blog_posts).map((post) => (
@@ -1351,15 +1566,15 @@ export default function AdminDashboardClient() {
                   className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#e5e3dc] bg-white transition-all hover:border-[#d2cfc6] hover:shadow-[0_18px_40px_-28px_rgba(17,17,16,0.2)]"
                 >
                   <div>
-                    {post.cover_image_url && (
-                      <div className="aspect-[16/9] w-full overflow-hidden border-b border-[#eceae3] bg-[#f6f5f1]">
-                        <img
-                          src={post.cover_image_url}
-                          alt={`${post.title} cover`}
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                    )}
+                    <div className="p-3 pb-0">
+                      <BlogCoverVisual
+                        slug={post.slug}
+                        title={post.title}
+                        category={post.category}
+                        coverImageUrl={post.cover_image_url}
+                        size="card"
+                      />
+                    </div>
                     <div className="p-6">
                       <div className="flex items-center justify-between gap-2">
                         <span className="rounded-full bg-[#f2f1ed] px-2.5 py-0.5 text-[11px] font-medium text-[#5f5e59]">
@@ -1584,6 +1799,18 @@ export default function AdminDashboardClient() {
                     <Field label="Role" value={draft.role} onChange={(v) => setDraft({ ...draft, role: v })} />
                   </div>
                   <Textarea label="Problem Headline *" value={draft.problem_headline} onChange={(v) => setDraft({ ...draft, problem_headline: v })} required />
+                  <Textarea
+                    label="Case Study — In Short"
+                    value={draft.case_study?.in_short || ''}
+                    onChange={(v) => setDraft({ ...draft, case_study: { ...(draft.case_study || {}), in_short: v } })}
+                    rows={3}
+                  />
+                  <Textarea
+                    label="Case Study — My Contribution"
+                    value={draft.case_study?.my_role || ''}
+                    onChange={(v) => setDraft({ ...draft, case_study: { ...(draft.case_study || {}), my_role: v } })}
+                    rows={3}
+                  />
                   <Field label="Impact Summary" value={draft.impact_summary} onChange={(v) => setDraft({ ...draft, impact_summary: v })} />
                   <Field label="Tech Stack (comma separated)" value={arrToCsv(draft.tech_stack)} onChange={(v) => setDraft({ ...draft, tech_stack: csvToArr(v) })} />
                   <Textarea label="Highlights (one per line)" value={arrToLines(draft.highlights)} onChange={(v) => setDraft({ ...draft, highlights: linesToArr(v) })} rows={3} />

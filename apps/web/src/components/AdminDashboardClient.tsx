@@ -1411,7 +1411,7 @@ export default function AdminDashboardClient() {
                 </p>
               </div>
 
-              <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {filteredList(projectFilter === 'active' ? activeProjects : archivedProjects).map((p) => (
                   <article
                     key={p.id}
@@ -1430,7 +1430,7 @@ export default function AdminDashboardClient() {
                             No cover image
                           </div>
                         )}
-                      <div className="absolute left-3 top-3 flex flex-wrap gap-1">
+                      <div className="absolute bottom-2.5 right-2.5 flex flex-wrap justify-end gap-1">
                         {p.featured_on_home && (
                           <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#2d4a1e] shadow-xs backdrop-blur-sm">
                             Home
@@ -1449,18 +1449,18 @@ export default function AdminDashboardClient() {
                       </div>
                     </div>
 
-                    <div className="p-5">
+                    <div className="p-4">
                       <div className="flex items-center justify-between gap-2">
                         <span className="rounded-full bg-[#f2f1ed] px-2.5 py-0.5 text-[11px] font-medium text-[#5f5e59]">
                           {p.project_type}
                         </span>
-                        <span className="text-[11.5px] text-[#8e8c84]">{p.date_range}</span>
+                        <span className="text-[11px] text-[#8e8c84]">{p.date_range}</span>
                       </div>
 
-                      <h3 className="mt-3 text-[17px] font-semibold leading-snug text-[#111110]">
+                      <h3 className="mt-2.5 text-[15.5px] font-semibold leading-snug text-[#111110]">
                         {p.title}
                       </h3>
-                      <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-[#5f5e59]">
+                      <p className="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-[#5f5e59]">
                         {p.problem_headline}
                       </p>
 

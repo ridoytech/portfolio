@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import Reveal from '@/components/Reveal';
 import { fetchPortfolio } from '@/lib/api';
 
 export const revalidate = 60;
@@ -42,11 +43,14 @@ export default async function AboutPage() {
       )}
       <Navbar settings={s} />
       <section className="mx-auto max-w-5xl px-5 py-16 md:px-8 md:py-20">
-        <span className="inline-flex rounded-full border border-[#e7e5df] bg-white px-3.5 py-1 text-[12px] font-medium text-[#5f5e59]">
+        <span
+          className="hero-enter inline-flex rounded-full border border-[#e7e5df] bg-white px-3.5 py-1 text-[12px] font-medium text-[#5f5e59]"
+          style={{ animationDelay: '40ms' }}
+        >
           About me
         </span>
         <div className="mt-6 grid gap-10 md:grid-cols-5 md:items-center">
-          <div className="md:col-span-3">
+          <div className="hero-enter md:col-span-3" style={{ animationDelay: '100ms' }}>
             <h1 className="font-editorial text-[50px] leading-[1.02] text-[#111110] md:text-[64px]">
               Hi, I&apos;m <span className="italic">{s.owner_name}.</span>
             </h1>
@@ -65,7 +69,10 @@ export default async function AboutPage() {
             <p className="mt-4 text-[15px] leading-relaxed text-[#5f5e59]">{s.hero_subtitle}</p>
             <p className="mt-4 text-[15px] leading-relaxed text-[#5f5e59]">{s.footer_bio}</p>
           </div>
-          <div className="overflow-hidden rounded-[28px] border border-[#e7e5df] bg-white p-4 md:col-span-2">
+          <div
+            className="hero-enter-scale overflow-hidden rounded-[28px] border border-[#e7e5df] bg-white p-4 md:col-span-2"
+            style={{ animationDelay: '180ms' }}
+          >
             <img
               src={s.portrait_url || '/images/irfan-portrait.png'}
               alt={`${s.owner_name} (Hridoy) — Junior Software Developer`}
@@ -74,13 +81,17 @@ export default async function AboutPage() {
           </div>
         </div>
 
-        <h2 className="font-editorial mt-20 text-[40px] text-[#111110]">Quick answers</h2>
+        <Reveal delay={80}>
+          <h2 className="font-editorial mt-20 text-[40px] text-[#111110]">Quick answers</h2>
+        </Reveal>
         <div className="mt-6 space-y-4">
-          {data.faqs.map((faq) => (
-            <div key={faq.id} className="card-elevated rounded-2xl p-6">
-              <h3 className="text-[16px] font-semibold text-[#111110]">{faq.question}</h3>
-              <p className="mt-2 text-[14.5px] leading-relaxed text-[#5f5e59]">{faq.answer}</p>
-            </div>
+          {data.faqs.map((faq, idx) => (
+            <Reveal key={faq.id} delay={Math.min(idx * 65, 320)} variant="up">
+              <div className="card-elevated rounded-2xl p-6">
+                <h3 className="text-[16px] font-semibold text-[#111110]">{faq.question}</h3>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-[#5f5e59]">{faq.answer}</p>
+              </div>
+            </Reveal>
           ))}
         </div>
       </section>

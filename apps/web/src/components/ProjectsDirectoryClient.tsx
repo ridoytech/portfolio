@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import ProjectCard from './ProjectCard';
+import Reveal from './Reveal';
 import type { ProjectItem } from '@/lib/types';
 
 export default function ProjectsDirectoryClient({ projects }: { projects: ProjectItem[] }) {
@@ -13,7 +14,7 @@ export default function ProjectsDirectoryClient({ projects }: { projects: Projec
 
   return (
     <div>
-      <div className="mt-10 flex flex-wrap gap-2">
+      <div className="hero-enter mt-10 flex flex-wrap gap-2" style={{ animationDelay: '120ms' }}>
         {categories.map((cat) => (
           <button
             key={cat}
@@ -31,8 +32,10 @@ export default function ProjectsDirectoryClient({ projects }: { projects: Projec
       </div>
 
       <div className="mt-12 grid gap-x-7 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((project) => (
-          <ProjectCard key={project.id} project={project} headingLevel="h2" />
+        {filtered.map((project, idx) => (
+          <Reveal key={project.id} delay={Math.min(idx * 70, 350)} variant="up">
+            <ProjectCard project={project} headingLevel="h2" />
+          </Reveal>
         ))}
       </div>
     </div>

@@ -9,6 +9,7 @@ import BlogCoverVisual, { getBlogAccent } from '@/components/BlogCoverVisual';
 import ReadingProgress from '@/components/ReadingProgress';
 import CodeBlock from '@/components/CodeBlock';
 import ArticleToc from '@/components/ArticleToc';
+import Reveal from '@/components/Reveal';
 import { fetchPortfolio, fetchBlogBySlug } from '@/lib/api';
 
 export const revalidate = 60;
@@ -268,15 +269,21 @@ export default async function BlogDetailPage({
         </div>
 
         {/* Title & Meta */}
-        <h1 className="font-editorial mt-5 max-w-4xl text-[44px] leading-[1.03] tracking-[-0.015em] text-[#111110] md:text-[64px]">
+        <h1
+          className="hero-enter font-editorial mt-5 max-w-4xl text-[44px] leading-[1.03] tracking-[-0.015em] text-[#111110] md:text-[64px]"
+          style={{ animationDelay: '60ms' }}
+        >
           {post.title}
         </h1>
-        <p className="mt-4 max-w-2xl text-[17.5px] leading-relaxed text-[#5f5e59]">
+        <p
+          className="hero-enter mt-4 max-w-2xl text-[17.5px] leading-relaxed text-[#5f5e59]"
+          style={{ animationDelay: '120ms' }}
+        >
           {post.excerpt}
         </p>
 
         {/* Refined Author Meta Strip */}
-        <div className="mt-6 flex flex-wrap items-center gap-3.5">
+        <div className="hero-enter mt-6 flex flex-wrap items-center gap-3.5" style={{ animationDelay: '160ms' }}>
           <div className="h-9 w-9 overflow-hidden rounded-full border border-[#e3e0d8] bg-[#fafaf8]">
             <img
               src={data.site_settings.portrait_url || '/images/irfan-portrait.png'}
@@ -293,7 +300,7 @@ export default async function BlogDetailPage({
         </div>
 
         {/* Full-Width Split Cover Visual */}
-        <div className="mt-9">
+        <div className="hero-enter-scale mt-9" style={{ animationDelay: '210ms' }}>
           <BlogCoverVisual
             slug={post.slug}
             title={post.title}
@@ -308,28 +315,30 @@ export default async function BlogDetailPage({
           {/* Left 8-Col Main Narrative */}
           <div className="lg:col-span-8">
             {/* In short card with subtle left accent */}
-            <div
-              className="card-elevated relative overflow-hidden rounded-[22px] p-6 md:p-7"
-              style={{ borderLeft: `4px solid ${accent.hex}` }}
-            >
-              <div className="flex items-center gap-2">
-                <span className={`h-2 w-2 rounded-full ${accent.dot}`} />
-                <h2 className="font-editorial text-[28px] leading-none text-[#111110]">
-                  In short
-                </h2>
+            <Reveal variant="up" delay={60}>
+              <div
+                className="card-elevated relative overflow-hidden rounded-[22px] p-6 md:p-7"
+                style={{ borderLeft: `4px solid ${accent.hex}` }}
+              >
+                <div className="flex items-center gap-2">
+                  <span className={`h-2 w-2 rounded-full ${accent.dot}`} />
+                  <h2 className="font-editorial text-[28px] leading-none text-[#111110]">
+                    In short
+                  </h2>
+                </div>
+                <p className="mt-3.5 text-[15px] leading-[1.72] text-[#3b3a36]">{post.excerpt}</p>
+                <p className="mt-4 border-t border-[#f0eee8] pt-3.5 text-[12.5px] text-[#7c7a72]">
+                  Related work:{' '}
+                  <Link
+                    href="/projects"
+                    className={`inline-flex items-center gap-1 font-semibold underline underline-offset-4 ${accent.text}`}
+                  >
+                    Browse commercial case studies
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </Link>
+                </p>
               </div>
-              <p className="mt-3.5 text-[15px] leading-[1.72] text-[#3b3a36]">{post.excerpt}</p>
-              <p className="mt-4 border-t border-[#f0eee8] pt-3.5 text-[12.5px] text-[#7c7a72]">
-                Related work:{' '}
-                <Link
-                  href="/projects"
-                  className={`inline-flex items-center gap-1 font-semibold underline underline-offset-4 ${accent.text}`}
-                >
-                  Browse commercial case studies
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </Link>
-              </p>
-            </div>
+            </Reveal>
 
             {/* Structured Markdown Content */}
             <div className="mt-10 space-y-5 text-[15.5px] leading-[1.78] text-[#2c2b28]">

@@ -9,6 +9,7 @@ import ArchitectureDiagram from '@/components/ArchitectureDiagram';
 import BeforeAfterDiagram, { type BeforeAfterData } from '@/components/BeforeAfterDiagram';
 import ReadingProgress from '@/components/ReadingProgress';
 import ArticleToc from '@/components/ArticleToc';
+import Reveal from '@/components/Reveal';
 import { fetchPortfolio, fetchProjectBySlug } from '@/lib/api';
 
 export const revalidate = 60;
@@ -305,7 +306,10 @@ export default async function ProjectDetailPage({
         </div>
 
         {/* Hero Header Card */}
-        <header className="card-elevated mt-5 rounded-[28px] p-7 md:p-10">
+        <header
+          className="hero-enter card-elevated mt-5 rounded-[28px] p-7 md:p-10"
+          style={{ animationDelay: '50ms' }}
+        >
           <div className="flex flex-wrap items-center gap-2.5">
             <span
               className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11.5px] font-semibold ${accent.pill}`}
@@ -382,7 +386,7 @@ export default async function ProjectDetailPage({
         </header>
 
         {/* Full-Width Device Showcase Banner */}
-        <div className="mt-7">
+        <div className="hero-enter-scale mt-7" style={{ animationDelay: '160ms' }}>
           <DeviceShowcase
             title={project.title}
             coverImage={project.cover_image_url}
@@ -399,16 +403,18 @@ export default async function ProjectDetailPage({
           {/* Left 8-Col Main Narrative */}
           <div className="space-y-6 lg:col-span-8">
             {/* 1. In short */}
-            <section
-              id="in-short"
-              className="card-elevated scroll-mt-24 overflow-hidden rounded-[24px] p-7 md:p-8"
-              style={{ borderLeft: `4px solid ${accent.hex}` }}
-            >
-              <SectionTitle dotClass={accent.dot}>In short</SectionTitle>
-              <p className="mt-3.5 text-[15.5px] leading-[1.72] text-[#3b3a36]">
-                {cs.in_short || project.problem_headline}
-              </p>
-            </section>
+            <Reveal variant="up" delay={60}>
+              <section
+                id="in-short"
+                className="card-elevated scroll-mt-24 overflow-hidden rounded-[24px] p-7 md:p-8"
+                style={{ borderLeft: `4px solid ${accent.hex}` }}
+              >
+                <SectionTitle dotClass={accent.dot}>In short</SectionTitle>
+                <p className="mt-3.5 text-[15.5px] leading-[1.72] text-[#3b3a36]">
+                  {cs.in_short || project.problem_headline}
+                </p>
+              </section>
+            </Reveal>
 
             {/* 2. Project phases */}
             {phases.length > 0 && (
